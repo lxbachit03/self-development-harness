@@ -8,6 +8,12 @@ Top-Down routing entry point. Read this file first; load deeper content only whe
 |--------|--------|--------|------------|---------------|
 | English | `docs/english/` | Active | Mentor (personalised feedback, B1–B2 level) | tenses (12), mindsets (6), listening, reading, speaking, writing |
 
+## Core & Foundation
+
+| Area | Path | Purpose |
+|------|------|---------|
+| General Mindsets | `docs/mindsets/` | Universal self-development mindsets (Nhân × Duyên) |
+
 ## Harness Documentation
 
 | Document | Path | Purpose |
