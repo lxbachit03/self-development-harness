@@ -1,0 +1,5 @@
+# Override global gitignore — track all harness files in this repo
+!AGENTS.md
+!docs-harness/
+!.agents/skills/*
+!.agents/validators
