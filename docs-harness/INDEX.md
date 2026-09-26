@@ -7,6 +7,7 @@ Top-Down routing entry point. Read this file first; load deeper content only whe
 | Domain | Folder | Status | Agent Role | Content Areas |
 |--------|--------|--------|------------|---------------|
 | English | `docs/english/` | Active | Mentor (personalised feedback, B1–B2 level) | tenses (12), mindsets (6), practical-experience, listening, reading, speaking, writing |
+| Health | `docs/health/` | Active (Scaffolded) | Advisor (khoa học não bộ, tối ưu thể chất & tinh thần) | mind-body connection, brain reactions, bottom-up/top-down interventions, session audits |
 
 ## Core & Foundation
 
@@ -24,6 +25,6 @@ Top-Down routing entry point. Read this file first; load deeper content only whe
 
 ## Quick State
 
-- **Active domains**: 1 (English)
+- **Active domains**: 2 (English, Health)
 - **Total skills**: 5 (improve-self-development-harness, init-harness, utilizing-tools-agy, writing-for-agents, goal-griller)
 - **Last improvement**: 2026-09-20 (bootstrap-harness)
