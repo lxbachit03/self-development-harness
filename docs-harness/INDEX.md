@@ -6,7 +6,7 @@ Top-Down routing entry point. Read this file first; load deeper content only whe
 
 | Domain | Folder | Status | Agent Role | Content Areas |
 |--------|--------|--------|------------|---------------|
-| English | `docs/english/` | Active | Mentor (personalised feedback, B1–B2 level) | tenses (12), mindsets (6), listening, reading, speaking, writing |
+| English | `docs/english/` | Active | Mentor (personalised feedback, B1–B2 level) | tenses (12), mindsets (6), practical-experience, listening, reading, speaking, writing |
 
 ## Core & Foundation
 
