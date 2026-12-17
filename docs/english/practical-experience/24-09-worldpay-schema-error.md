@@ -10,7 +10,7 @@
 * ❌ **Câu gốc**:  
   > *"Please help us check this error "World Pay Error: bodyDoesNotMatchSchema" this error occur in the Sandbox after submiting OTP"*
 * 🔍 **Lỗi Grammar & Điểm chưa tự nhiên**:
-  * **Lỗi câu ghép thiếu liên từ (Run-on sentence)**: Ghép 2 câu hoàn chỉnh mà không có dấu câu ngăn cách. Tách thành 2 câu hoặc dùng `which occurs...` *(Chưa có bài học ➔ Đã lưu vào [lacking-knowledge.md](lacking-knowledge.md#8-lỗi-2-động-từ-chính--câu-ghép-run-on--double-verbs))*.
+  * **Lỗi câu ghép thiếu liên từ (Run-on sentence)**: Ghép 2 câu hoàn chỉnh mà không có dấu câu ngăn cách. Tách thành 2 câu hoặc dùng `which occurs...` *(Chưa có bài học ➔ Đã lưu vào [lacking-knowledge.md](lacking-knowledge.md#-bảng-tổng-hợp-kiến-thức-cần-học-grammar-backlog))*.
   * `this error occur`: Sai hòa hợp chủ vị ➔ **this error occurs** *(Tham chiếu: [Simple Present Tense](../tenses/simple-present/README.md))* hoặc quá khứ: **occurred** *(Tham chiếu: [Simple Past Tense](../tenses/simple-past/README.md))*.
   * `submiting`: Sai chính tả ➔ **submitting** (gấp đôi chữ t).
   * `after submiting OTP`: Cần mạo từ ➔ **after submitting the OTP**.

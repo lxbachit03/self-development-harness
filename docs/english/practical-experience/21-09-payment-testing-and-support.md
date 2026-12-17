@@ -49,7 +49,7 @@
   > *"We try with different wallet ID, specificly wallet ID: 126439 which include "APPLEPAY" in the methods list and it processed successfully on Terminal 126439 (created transaction 24944159) Note: this just a try"*
 * 🔍 **Lỗi Grammar & Điểm chưa tự nhiên**:
   * `We try`: Sai thì (hành động đã làm xong trong quá khứ) ➔ **We tried / We tested** *(Tham chiếu bài học: [Simple Past Tense](../tenses/simple-past/README.md))*.
-  * `different wallet ID`: Thiếu mạo từ ➔ **a different wallet ID** *(Chưa có bài học ➔ Đã lưu vào [lacking-knowledge.md](lacking-knowledge.md#7-mạo-từ--danh-từ-đếm-được-articles--countable-nouns))*.
+  * `different wallet ID`: Thiếu mạo từ ➔ **a different wallet ID** *(Chưa có bài học ➔ Đã lưu vào [lacking-knowledge.md](lacking-knowledge.md#-bảng-tổng-hợp-kiến-thức-cần-học-grammar-backlog))*.
   * `specificly`: Sai chính tả ➔ **specifically**.
   * `which include`: Sai hòa hợp chủ-vị (wallet ID là số ít) ➔ **which includes** *(Tham chiếu quy tắc chia động từ ngôi 3 số ít: [Simple Present Tense](../tenses/simple-present/README.md))*.
   * `created transaction...`: Mệnh đề thiếu kết nối ➔ **resulting in transaction...** hoặc **(Transaction ID: ...)**.

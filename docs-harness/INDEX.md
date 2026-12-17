@@ -19,6 +19,7 @@ Top-Down routing entry point. Read this file first; load deeper content only whe
 
 | Document | Path | Purpose |
 |----------|------|---------|
+| Writing mindsets (English) | `docs-harness/mindsets/english/` | Agent-facing mindsets: natural fluent writing, collocations, lexical chunks, sentence mining |
 | Improvement audits (general) | `docs-harness/harness-improvements/general/` | Track harness-wide changes |
 | Improvement audits (English) | `docs-harness/harness-improvements/english/` | Track English domain changes |
 | Audit template | `docs-harness/harness-improvements/general/_TEMPLATE.md` | Template for improvement logs |
