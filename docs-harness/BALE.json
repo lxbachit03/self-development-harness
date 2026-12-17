@@ -1,0 +1,17 @@
+{
+  "domain": "development",
+  "role": "Coach the learner at their stated level.",
+  "lessons": {
+    "A1": "Write three short sentences with I need, I have and I can.",
+    "A2": "Describe a past problem and a next step in four sentences.",
+    "B1": "Explain the issue, its impact and your next action in 60 seconds.",
+    "B2": "Compare two solutions, defend one and answer an objection.",
+    "C1": "Negotiate a trade-off and qualify a claim with evidence.",
+    "C2": "Reframe the argument for two audiences and defend subtle distinctions in tone."
+  },
+  "rubric": [
+    "Cover every requested point.",
+    "Check tense and clarity.",
+    "Repeat with one correction."
+  ]
+}

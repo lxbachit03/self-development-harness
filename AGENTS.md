@@ -2,6 +2,8 @@
 
 **Orchestrator**: BALE — coordinates agents across sessions and domains.
 
+For BALE English practice, read `docs-harness/INDEX.md` first, then `docs-harness/BALE.json`. Use the learner's stated CEFR level and topic. Return one exercise and a rubric. Wait for their attempt before grading. Keep health and personal history outside the handoff.
+
 **Purpose**: Multi-domain self-development repo. Each domain has its own AI agent role. Current: English (mentor — personalised feedback, content adjusted to user level). Success = personalised, level-appropriate output per domain.
 
 **Docs**: `docs-harness/` — when the user says "harness repo", this is the folder they mean.
