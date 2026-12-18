@@ -1,31 +1,54 @@
-# Self-Development Harness — Index
+# Self-Development Harness Index
 
-Top-Down routing entry point. Read this file first; load deeper content only when user intent requires it.
+The self-development harness uses docs-harness/ for agent guidance and docs/ for domain knowledge. This file is the navigation hub. Start here after [AGENTS.md](../AGENTS.md), then follow the route that matches the request.
 
-## Domains
+## Session retrieval
 
-| Domain | Folder | Status | Agent Role | Content Areas |
-|--------|--------|--------|------------|---------------|
-| English | `docs/english/` | Active | Mentor (personalised feedback, B1–B2 level) | tenses (12), mindsets (6), practical-experience, listening, reading, speaking, writing |
-| Health | `docs/health/` | Active (Scaffolded) | Advisor (khoa học não bộ, tối ưu thể chất & tinh thần) | mind-body connection, brain reactions, bottom-up/top-down interventions, session audits |
+For each request:
 
-## Core & Foundation
+1. Follow [AGENTS.md](../AGENTS.md) and this index.
+2. For BALE English practice, read [BALE.json](BALE.json), use the learner’s stated CEFR level and topic, provide one exercise with a rubric, and wait for the learner’s attempt before grading.
+3. For another domain, read its selected overview and only the supporting material needed for the task.
+4. Keep health and personal history outside BALE handoffs.
 
-| Area | Path | Purpose |
-|------|------|---------|
-| General Mindsets | `docs/mindsets/` | Universal self-development mindsets (Nhân × Duyên) |
+## Folder Tree
 
-## Harness Documentation
+    docs/
+    ├── english/
+    │   ├── listening/
+    │   ├── mindsets/
+    │   ├── practical-experience/
+    │   ├── reading/
+    │   ├── speaking/
+    │   ├── tenses/
+    │   └── writing/
+    ├── health/
+    └── mindsets/
 
-| Document | Path | Purpose |
-|----------|------|---------|
-| Writing mindsets (English) | `docs-harness/mindsets/english/` | Agent-facing mindsets: natural fluent writing, collocations, lexical chunks, sentence mining |
-| Improvement audits (general) | `docs-harness/harness-improvements/general/` | Track harness-wide changes |
-| Improvement audits (English) | `docs-harness/harness-improvements/english/` | Track English domain changes |
-| Audit template | `docs-harness/harness-improvements/general/_TEMPLATE.md` | Template for improvement logs |
+    docs-harness/
+    ├── BALE.json
+    ├── INDEX.md
+    ├── harness-improvements/
+    │   ├── english/
+    │   └── general/
+    └── mindsets/
+        └── english/
 
-## Quick State
+## Routing
 
-- **Active domains**: 2 (English, Health)
-- **Total skills**: 5 (improve-self-development-harness, init-harness, utilizing-tools-agy, writing-for-agents, goal-griller)
-- **Last improvement**: 2026-09-20 (bootstrap-harness)
+| Intent                            | Resource                                                                                                                                                                                                                                 | Guidance                                                                                                |
+| :-------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------ |
+| English practice through BALE     | [BALE.json](BALE.json)                                                                                                                                                                                                                   | Use the stated level and topic. Give one exercise and rubric, then wait for the attempt before grading. |
+| English learning material         | [English domain](../docs/english/)                                                                                                                                                                                                       | Select only the relevant area: tenses, listening, reading, speaking, writing, or practical experience.  |
+| Health and well-being             | [Health overview](../docs/health/README.md)                                                                                                                                                                                              | Read this domain overview and only the related notes needed for the request.                            |
+| General self-development mindsets | [Mindsets overview](../docs/mindsets/README.md)                                                                                                                                                                                          | Start with the overview and follow its links for the selected mindset.                                  |
+| English writing guidance          | [Natural fluent writing](mindsets/english/natural-fluent-writing.md), [collocations](mindsets/english/collocations.md), [lexical chunks](mindsets/english/lexical-chunks.md), and [sentence mining](mindsets/english/sentence-mining.md) | Load only the guidance relevant to the writing task.                                                    |
+| Harness improvement history       | [General improvements](harness-improvements/general/), [English improvements](harness-improvements/english/), and [audit template](harness-improvements/general/_TEMPLATE.md)                                                            | Read an existing audit when it is directly relevant. Use the template only when creating an audit.      |
+
+## Root resources
+
+- [AGENTS.md](../AGENTS.md) — domain roles, privacy, and operating rules.
+- [BALE.json](BALE.json) — English exercise examples and rubric.
+- [English domain](../docs/english/) — English learning material.
+- [Health overview](../docs/health/README.md) — health and well-being material.
+- [Mindsets overview](../docs/mindsets/README.md) — general mindset index.
