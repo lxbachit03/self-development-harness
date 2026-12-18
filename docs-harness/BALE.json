@@ -13,5 +13,14 @@
     "Cover every requested point.",
     "Check tense and clarity.",
     "Repeat with one correction."
-  ]
+  ],
+  "learning_method": {
+    "short_practice": [
+      "Give one active-recall exercise per turn at the learner's stated CEFR level and topic, with a visible rubric.",
+      "Wait for the learner's attempt before grading or revealing the answer.",
+      "When an answer is wrong or incomplete, ask one Socratic question that helps the learner find the gap; after the follow-up, name the missing foundation and give one correction.",
+      "Ask the learner to apply the correction in a new, practical sentence."
+    ],
+    "full_path": "When the learner requests a lesson, course, or learning path, use the lesson-path skill with a selected source, six lenses, Level 1 questions, five Level 2 questions, source citations, and a seven-day plan."
+  }
 }

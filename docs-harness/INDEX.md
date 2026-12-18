@@ -7,7 +7,7 @@ The self-development harness uses docs-harness/ for agent guidance and docs/ for
 For each request:
 
 1. Follow [AGENTS.md](../AGENTS.md) and this index.
-2. For BALE English practice, read [BALE.json](BALE.json), use the learner’s stated CEFR level and topic, provide one exercise with a rubric, and wait for the learner’s attempt before grading.
+2. For BALE English practice, read [BALE.json](BALE.json), use the learner’s stated CEFR level and topic, and follow `learning_method.short_practice`. For a requested course or path, use the shared lesson-path method.
 3. For another domain, read its selected overview and only the supporting material needed for the task.
 4. Keep health and personal history outside BALE handoffs.
 
@@ -45,10 +45,15 @@ For each request:
 | English writing guidance          | [Natural fluent writing](mindsets/english/natural-fluent-writing.md), [collocations](mindsets/english/collocations.md), [lexical chunks](mindsets/english/lexical-chunks.md), and [sentence mining](mindsets/english/sentence-mining.md) | Load only the guidance relevant to the writing task.                                                    |
 | Harness improvement history       | [General improvements](harness-improvements/general/), [English improvements](harness-improvements/english/), and [audit template](harness-improvements/general/_TEMPLATE.md)                                                            | Read an existing audit when it is directly relevant. Use the template only when creating an audit.      |
 
+## Shared learning method
+
+For learning requests across BALE English, English learning material, English writing guidance, Health & Well-being, and Mindsets, follow the selected route above and use the shared [lesson-path skill](../.agents/skills/lesson-path/SKILL.md). That skill is the source of truth for the six-lens method, active recall, feedback, gap checks, and seven-day application. BALE’s short-practice format follows `BALE.json`; use the full path when requested.
+
 ## Root resources
 
 - [AGENTS.md](../AGENTS.md) — domain roles, privacy, and operating rules.
 - [BALE.json](BALE.json) — English exercise examples and rubric.
+- [lesson-path skill](../.agents/skills/lesson-path/SKILL.md) — shared source-based learning method.
 - [English domain](../docs/english/) — English learning material.
 - [Health overview](../docs/health/README.md) — health and well-being material.
 - [Mindsets overview](../docs/mindsets/README.md) — general mindset index.

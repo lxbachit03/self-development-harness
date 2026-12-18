@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: sdh-mindsets
+expected_outcome: |
+  Build a Vietnamese beginner path from docs/mindsets/nhan-duyen.md. Cover the six
+  lenses, active recall, error-led feedback, gap checks, five Level 2 A/B/C/D
+  questions, source citations, and a seven-day application plan without adding
+  claims absent from the source.
+---
+tags: [lesson-path, sdh-learning, mindsets]
+max_turns: 80
+timeout_seconds: 3600
+allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]

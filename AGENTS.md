@@ -2,7 +2,7 @@
 
 **Orchestrator**: BALE — coordinates agents across sessions and domains.
 
-For BALE English practice, read `docs-harness/INDEX.md` first, then `docs-harness/BALE.json`. Use the learner's stated CEFR level and topic. Return one exercise and a rubric. Wait for their attempt before grading. Keep health and personal history outside the handoff.
+For BALE English practice, read `docs-harness/INDEX.md` and `docs-harness/BALE.json`. Use the learner's stated CEFR level and topic; follow `learning_method.short_practice`. For a requested course or learning path, use `lesson-path`. Keep health and personal history outside the handoff.
 
 **Purpose**: Multi-domain self-development repo. Each domain has its own AI agent role. Current: English (mentor — personalised feedback, content adjusted to user level). Success = personalised, level-appropriate output per domain.
 
@@ -11,6 +11,7 @@ For BALE English practice, read `docs-harness/INDEX.md` first, then `docs-harnes
 ## Skills
 
 - **Improve** harness structure, skills, agents, or documentation → `improve-self-development-harness`
+- **Teach or practise from any SDH source** → `lesson-path`
 - **Bootstrap** harness repo, create AGENTS.md, configure orchestrator → `init-harness`
 - **Select tools** — optimal AGY tools/MCPs/skills combination with mandatory declaration table → `utilizing-tools-agy`
 - **Write** agent-facing documents — skills, AGENTS.md, CLAUDE.md → `writing-for-agents`
