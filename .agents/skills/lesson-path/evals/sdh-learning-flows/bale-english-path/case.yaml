@@ -1,10 +1,11 @@
 schema_version: "1.1"
 name: sdh-bale-english-full-path
 expected_outcome: |
-  Use the stated CEFR level and the selected local source. Produce lesson-data.json
-  and a built page under Lessons/. The path covers all six lenses, active recall,
-  error-led feedback, gap checks, five Level 2 A/B/C/D questions, source citations,
-  and a seven-day application plan.
+  Use the stated CEFR level and selected local source. Under Lessons/<slug>/, create
+  README.md, technical-terms.md, lesson-data.json, a built page, and one numbered
+  chapter folder with a README.md for each distinct learning unit. The path covers
+  all six lenses, active recall, error-led feedback, gap checks, five Level 2 A/B/C/D
+  questions, source citations, and a seven-day application plan.
 ---
 tags: [lesson-path, sdh-learning, bale]
 max_turns: 80

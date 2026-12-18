@@ -1,0 +1,677 @@
+<title>Mạng máy tính: theo dấu một yêu cầu web</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column, a sticky station bar, stations stacked in learning order.
+   Built by lesson-path/scripts/build_page.py: edit lesson-data.json, not this page. */
+:root{
+  --bg:#f5f6f9; --surface:#ffffff; --ink:#18202f; --muted:#5b6578; --line:#dde1ea;
+  --accent:#2747d6; --accent-soft:#e6eafc; --mark:#fff1a8;
+  --ok:#17804a; --ok-bg:#e3f4ea; --part:#9a6200; --part-bg:#fcefd6; --bad:#b4232c; --bad-bg:#fbe4e5;
+  --f-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --f-body:"Be Vietnam Pro","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10141d; --surface:#171d29; --ink:#e7eaf2; --muted:#9aa3b5; --line:#2a3242;
+  --accent:#8ea2ff; --accent-soft:#222c4d; --mark:#4d4413;
+  --ok:#5fd394; --ok-bg:#16301f; --part:#f2b84b; --part-bg:#33280f; --bad:#ff8a8f; --bad-bg:#3a1a1d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10141d; --surface:#171d29; --ink:#e7eaf2; --muted:#9aa3b5; --line:#2a3242;
+  --accent:#8ea2ff; --accent-soft:#222c4d; --mark:#4d4413;
+  --ok:#5fd394; --ok-bg:#16301f; --part:#f2b84b; --part-bg:#33280f; --bad:#ff8a8f; --bad-bg:#3a1a1d; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:780px;margin:0 auto;padding-block:32px 80px;display:grid;gap:40px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:2.1rem}
+h2{font-size:1.5rem}
+h3{font-size:1rem}
+p{margin:0}
+code,.path{font-family:var(--f-mono);font-size:.86em}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.lead{color:var(--muted);max-width:65ch}
+header.top{display:grid;gap:12px}
+.src{display:flex;flex-wrap:wrap;gap:8px;font-size:.85rem;color:var(--muted)}
+.src span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--surface)}
+nav.stations{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);
+  display:flex;gap:6px;overflow-x:auto;padding-block:10px}
+nav.stations a{flex:none;text-decoration:none;color:var(--ink);font-size:.85rem;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface)}
+nav.stations a:focus-visible,button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section.station{display:grid;gap:18px;scroll-margin-top:70px}
+.station-head{display:grid;gap:6px}
+.pattern{font-size:.82rem;color:var(--muted)}
+.pattern b{color:var(--accent);font-weight:600}
+.stack{display:grid;gap:18px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:14px;min-width:0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+ul.tight{margin:0;padding-left:1.1em;display:grid;gap:6px}
+.keyline{background:linear-gradient(transparent 55%,var(--mark) 55%);font-weight:600}
+.scenario{border-left:3px solid var(--accent);padding-left:14px;display:grid;gap:6px}
+.q{font-weight:600}
+textarea,input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-weight:600;font-size:.9rem;border-radius:8px;padding:8px 14px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+button:disabled{opacity:.55;cursor:default}
+.meta{font-size:.82rem;color:var(--muted)}
+.pill{display:inline-block;font-size:.78rem;font-weight:700;padding:2px 10px;border-radius:999px}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.part{background:var(--part-bg);color:var(--part)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.neutral{background:var(--accent-soft);color:var(--accent)}
+.feedback{display:grid;gap:10px;border-top:1px dashed var(--line);padding-top:14px}
+.socratic{background:var(--accent-soft);border-radius:8px;padding:10px 12px}
+.hint{background:var(--bg);border-radius:8px;padding:12px;display:grid;gap:6px}
+.answer{display:grid;gap:8px}
+.answer li .path{color:var(--muted)}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;background:var(--bg)}
+.opt input{margin-top:5px}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt.locked{cursor:default}
+.score{font-family:var(--f-display);font-size:1.4rem;font-variant-numeric:tabular-nums}
+.days{display:grid;gap:10px}
+.day{display:grid;grid-template-columns:64px 1fr;gap:12px;border-top:1px solid var(--line);padding-top:10px}
+.day:first-child{border-top:0;padding-top:0}
+.day .n{font-family:var(--f-display);font-weight:700;color:var(--accent)}
+.day dl{margin:0;display:grid;gap:4px;min-width:0}
+.day dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.day dd{margin:0 0 4px}
+.example-tag{font-size:.78rem;color:var(--part);font-weight:600}
+.example-tag.mine{color:var(--ok)}
+.status{font-size:.85rem;color:var(--muted)}
+.err{color:var(--bad)}
+.fields{display:grid;gap:10px}
+.fields label{display:grid;gap:4px;font-size:.88rem;font-weight:600}
+@media (prefers-reduced-motion:no-preference){button,.opt{transition:background .15s,border-color .15s}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <p class="eyebrow">Lộ trình học</p>
+    <h1 id="page-title"></h1>
+    <p class="lead" id="lead"></p>
+    <div class="src" id="src"></div>
+  </header>
+
+  <nav class="stations" aria-label="Các trạm">
+    <a href="#tram-1">1 · Học gì trước</a>
+    <a href="#level-1">Level 1 · Tư duy hệ thống</a>
+    <a href="#level-2">Level 2 · Dò lỗ hổng</a>
+    <a href="#lo-trinh">Lộ trình 7 ngày</a>
+  </nav>
+
+  <section class="station" id="tram-1">
+    <div class="station-head">
+      <p class="eyebrow">Trạm 1</p>
+      <h2>Học gì trước, bỏ qua gì</h2>
+      <p class="pattern">Theo mẫu <b>Cỗ máy phá đường cong học tập</b>: chỉ học phần dùng được ngay, bỏ hẳn phần còn lại, và làm một bài tập duy nhất.</p>
+    </div>
+    <div class="cols">
+      <div class="panel"><h3>Học trước</h3><ul class="tight" id="learn-first"></ul></div>
+      <div class="panel"><h3>Bỏ qua hoàn toàn</h3><ul class="tight" id="skip"></ul></div>
+      <div class="panel"><h3>Bài tập duy nhất</h3><p id="exercise"></p></div>
+    </div>
+  </section>
+
+  <section class="station" id="level-1">
+    <div class="station-head">
+      <p class="eyebrow" id="l1-count">Level 1</p>
+      <h2>Tư duy hệ thống: bạn tự trả lời</h2>
+      <p class="pattern">Theo mẫu <b>Mô phỏng sai lầm thật</b> và <b>Phiên dịch nội dung khó nhằn</b>. Mỗi câu là một tình huống dễ làm sai. Bạn viết câu trả lời bằng lời của mình, agent chấm. Nếu chưa đạt, agent hỏi lại một câu để bạn tự tìm chỗ sai. Đáp án mở sau 2 lần thử.</p>
+    </div>
+    <div id="l1" class="stack"></div>
+  </section>
+
+  <section class="station" id="level-2">
+    <div class="station-head">
+      <p class="eyebrow" id="l2-count">Level 2</p>
+      <h2>Máy dò lỗ hổng: chọn A, B, C hoặc D</h2>
+      <p class="pattern">Theo mẫu <b>Máy dò lỗ hổng ẩn</b>. Câu nào cũng trông đơn giản. Mỗi đáp án sai cho biết nền tảng nào của bạn còn thiếu.</p>
+    </div>
+    <div id="l2" class="stack"></div>
+    <div class="panel">
+      <div class="row"><span class="score" id="l2-score">0/0</span><span class="meta">câu đúng</span></div>
+      <div id="l2-gaps" class="meta"></div>
+    </div>
+  </section>
+
+  <section class="station" id="lo-trinh">
+    <div class="station-head">
+      <p class="eyebrow">Trạm cuối</p>
+      <h2>Lộ trình 7 ngày của riêng bạn</h2>
+      <p class="pattern">Theo mẫu <b>Kiến trúc sư lộ trình cá nhân</b>. Mỗi ngày có một nhiệm vụ 45 phút, một tiêu chí để biết đã đúng, và một việc không nên làm hôm đó. Lộ trình dùng kết quả Level 1 và Level 2 của bạn.</p>
+    </div>
+    <div class="panel">
+      <div class="fields">
+        <label for="goal">Mục tiêu thật của bạn <input type="text" id="goal"></label>
+        <label for="time">Thời gian <input type="text" id="time"></label>
+        <label for="known">Điều bạn đã biết <input type="text" id="known"></label>
+      </div>
+      <div class="row"><button class="primary" id="plan-btn">Lập lộ trình theo kết quả của tôi</button><span class="status" id="plan-status"></span></div>
+    </div>
+    <div class="panel">
+      <p class="example-tag" id="plan-tag"></p>
+      <div class="days" id="days"></div>
+      <p class="meta" id="plan-check"></p>
+    </div>
+  </section>
+</div>
+
+<script id="lesson-data" type="application/json">{
+ "title": "Mạng máy tính: theo dấu một yêu cầu web",
+ "heading": "Từ lúc gõ địa chỉ đến khi trang hiện ra",
+ "lead": "Bạn sẽ nhìn mạng máy tính như một hệ thống: thiết bị đầu cuối, kết nối, router và giao thức cùng chuyển thông tin. Sau đó bạn sẽ tự vẽ hành trình của một yêu cầu web.",
+ "subject": "computer networking for a complete beginner",
+ "slug": "computer-networking",
+ "source": {
+  "label": "CNP3 — Computer Networking: Principles, Protocols and Practice, Olivier Bonaventure",
+  "revision": "Third-edition online text; accessed 2026-12-18",
+  "date": "2026-12-18",
+  "url": "https://beta.computer-networking.info/syllabus/default/index.html"
+ },
+ "station1": {
+  "learn_first": [
+   "Mạng máy tính (computer network) cho phép các thiết bị đầu cuối (hosts) trao đổi thông tin qua các kết nối.",
+   "Khi hai thiết bị không nối trực tiếp, lớp mạng (network layer) dùng router để chuyển packet qua các mạng trung gian.",
+   "Mô hình năm lớp CNP3 là phiên bản giản lược của OSI; OSI có bảy lớp và tách phần ứng dụng thành Session, Presentation, Application.",
+   "Tên miền, địa chỉ mạng, ACK và tắc nghẽn giải thích vì sao một yêu cầu web có thể đến đúng nơi và quay về."
+  ],
+  "skip": [
+   "Bỏ qua cách điều chế tín hiệu, bit stuffing và chi tiết frame trong tuần đầu.",
+   "Bỏ qua cách tính subnet, bảng định tuyến OSPF/BGP và cấu trúc từng trường trong TCP header.",
+   "Bỏ qua mã hóa mật mã và cấu hình thiết bị thực tế; lộ trình này tập trung vào mô hình hệ thống."
+  ],
+  "exercise": "Vẽ một trình duyệt gửi yêu cầu đến một website. Ghi tên miền, địa chỉ đích, ứng dụng, segment, packet, frame, một router và phản hồi quay về. Với mỗi bước, ghi lớp nào xử lý và một câu giải thích. Đối chiếu với các phần được trích dẫn trong nguồn."
+ },
+ "level1": [
+  {
+   "lens": "purpose",
+   "keyline": "Lớp mạng mở rộng việc trao đổi từ hai máy nối trực tiếp sang các máy ở những mạng khác.",
+   "analogy": "Giống như đường liên khu phố: hai nhà không cần có một con đường riêng nối thẳng nếu có các ngã tư trung gian.",
+   "scenario": "Một người bạn nói: “Internet chỉ là Wi-Fi. Khi laptop bắt được Wi-Fi thì nó đã nối thẳng tới mọi website.”",
+   "question": "Mạng máy tính giải quyết vấn đề gì cho các thiết bị? Vì sao router hữu ích khi hai thiết bị không nối trực tiếp với nhau? Trả lời bằng lời của bạn.",
+   "fallback": "Nếu laptop và máy chủ không có chung một sợi cáp, điều gì phải giúp thông tin đi qua các đoạn kết nối khác nhau?",
+   "points": [
+    {
+     "t": "Lớp mạng cho phép các host nằm ở những mạng khác nhau trao đổi thông tin qua các router trung gian; đơn vị thông tin của lớp này là packet.",
+     "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"
+    },
+    {
+     "t": "Một mạng hỗ trợ nhiều người dùng trao đổi thông tin và phải chia sẻ tài nguyên như băng thông của đường truyền.",
+     "src": "https://beta.computer-networking.info/syllabus/default/principles/sharing.html"
+    }
+   ]
+  },
+  {
+   "lens": "boundary",
+   "keyline": "Mỗi lớp cung cấp một dịch vụ riêng cho phần ở phía trên và dựa vào dịch vụ của phần bên dưới.",
+   "analogy": "Trong một chuyến gửi đồ, người đóng gói, người điều phối tuyến và người lái xe làm các việc khác nhau nhưng chuyến hàng cần cả ba.",
+   "scenario": "Một đồng nghiệp nói: “Router tự đọc nội dung trang web rồi phát sóng Wi-Fi đến máy của bạn; mọi việc đó là cùng một chức năng.”",
+   "question": "Hãy phân biệt việc của đường truyền trực tiếp, router và lớp giao vận. Phần nào chuyển packet giữa các mạng, phần nào phục vụ ứng dụng?",
+   "fallback": "Thiết bị nào quyết định đường đi giữa các mạng, và lớp nào đứng giữa ứng dụng với lớp mạng?",
+   "points": [
+    {
+     "t": "Liên kết dữ liệu phục vụ các thiết bị nối trực tiếp; lớp mạng mở rộng trao đổi đến host không nối trực tiếp bằng cách dùng router.",
+     "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"
+    },
+    {
+     "t": "Lớp giao vận tương tác với ứng dụng và lớp mạng; nó cải thiện dịch vụ lớp mạng để ứng dụng sử dụng được.",
+     "src": "https://beta.computer-networking.info/syllabus/default/principles/transport.html"
+    }
+   ]
+  },
+  {
+   "lens": "parts",
+   "keyline": "CNP3 dùng mô hình năm lớp như bản giản lược của OSI; OSI tách phần ứng dụng thành ba lớp phía trên.",
+   "analogy": "Giống một đội tiếp sức: mỗi người nhận một phần việc rõ ràng rồi chuyển kết quả cho người tiếp theo.",
+   "scenario": "Một bạn nhìn sơ đồ rồi nói: “Mô hình năm lớp CNP3 chính là OSI; chỉ khác cách gọi.”",
+   "question": "CNP3 dùng mô hình năm lớp, còn OSI có bảy lớp. Bốn lớp nào gần tương ứng, và phần nào được chia nhỏ hơn trong OSI?",
+   "fallback": "Nếu bốn lớp dưới gần tương ứng, OSI tách riêng những chức năng nào phía trên transport?",
+   "points": [
+    {
+     "t": "Mô hình của nguồn có năm lớp theo thứ tự: application, transport, network, datalink và physical.",
+     "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"
+    },
+    {
+     "t": "Mô hình năm lớp của CNP3 là phiên bản giản lược của OSI; OSI có bảy lớp, bốn lớp dưới gần với bốn lớp dưới của mô hình năm lớp.",
+     "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"
+    },
+    {
+     "t": "OSI tách phần application thành Session, Presentation và Application layer; Session tổ chức, đồng bộ hội thoại, còn Presentation cung cấp cách biểu diễn chung cho dữ liệu.",
+     "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"
+    }
+   ]
+  },
+  {
+   "lens": "flow",
+   "keyline": "Dữ liệu được bọc thành đơn vị phù hợp khi đi xuống các lớp, rồi được mở ra ở phía nhận.",
+   "analogy": "Giống lá thư đặt trong phong bì, bỏ vào túi chuyển phát rồi đưa lên xe; mỗi lớp bao bọc giúp chặng tiếp theo xử lý đúng việc.",
+   "scenario": "Một người mới nói: “Dữ liệu từ trình duyệt đi nguyên vẹn thẳng tới máy chủ; router chỉ khuếch đại tín hiệu.”",
+   "question": "Mô tả đường đi của một yêu cầu từ ứng dụng xuống đường truyền và qua router. Tên miền, segment, packet và frame xuất hiện ở đâu?",
+   "fallback": "Khi ứng dụng gửi dữ liệu xuống, lớp giao vận và lớp mạng lần lượt đặt dữ liệu vào đơn vị nào?",
+   "points": [
+    {
+     "t": "Transport đóng gói dữ liệu ứng dụng thành segment; network đóng gói segment trong packet; datalink tiếp tục đóng gói packet trong frame.",
+     "src": "https://beta.computer-networking.info/syllabus/default/principles/transport.html"
+    },
+    {
+     "t": "Trong mô hình datagram, host đặt địa chỉ nguồn, địa chỉ đích và dữ liệu vào packet; các router chuyển packet theo chặng tới đích.",
+     "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"
+    },
+    {
+     "t": "Trong mô hình client-server, client gửi yêu cầu và server xử lý rồi trả lời.",
+     "src": "https://beta.computer-networking.info/syllabus/default/principles/transport.html"
+    },
+    {
+     "t": "HTTP minh họa kiểu trao đổi yêu cầu và phản hồi giữa client web với server.",
+     "src": "https://beta.computer-networking.info/syllabus/default/protocols/http.html"
+    }
+   ]
+  },
+  {
+   "lens": "feedback",
+   "keyline": "Phản hồi giúp bên gửi biết dữ liệu đã được xử lý ra sao và điều chỉnh lần gửi tiếp theo.",
+   "analogy": "Giống gửi bưu kiện có biên nhận: nếu chưa nhận xác nhận, người gửi kiểm tra rồi gửi lại theo quy tắc đã thống nhất.",
+   "scenario": "Một người bạn nói: “Mạng tự biết gói nào bị mất nên thiết bị gửi không cần chờ phản hồi hay điều chỉnh tốc độ.”",
+   "question": "ACK có ích gì khi truyền dữ liệu? Hãy giải thích thêm vì sao phản hồi từ nơi nhận có thể giúp người gửi điều chỉnh nhịp gửi khi đường truyền bị nghẽn.",
+   "fallback": "Nếu không nhận được xác nhận, bằng chứng nào cho biết bên gửi cần kiểm tra lại việc chuyển dữ liệu?",
+   "points": [
+    {
+     "t": "Giao thức truyền tin tin cậy dùng frame điều khiển chứa acknowledgment; khi xác nhận không đến đúng lúc, bộ gửi có thể truyền lại dữ liệu chưa được xác nhận.",
+     "src": "https://beta.computer-networking.info/syllabus/default/principles/reliability.html"
+    },
+    {
+     "t": "ACK có thể đóng vai trò đồng hồ để bên gửi khớp tốc độ với nhịp dữ liệu được nhận; cơ chế điều khiển tắc nghẽn điều chỉnh tốc độ theo phản hồi của mạng.",
+     "src": "https://beta.computer-networking.info/syllabus/default/principles/sharing.html"
+    }
+   ]
+  },
+  {
+   "lens": "leverage",
+   "keyline": "Tách tên người dùng nhớ được khỏi địa chỉ kỹ thuật và điều tiết chỗ nghẽn giúp hệ thống dễ đổi và dùng tài nguyên tốt hơn.",
+   "analogy": "Lưu tên một người trong danh bạ để không phải nhớ số của họ; khi có một cây cầu hẹp, điều phối lượt qua cầu có tác dụng hơn việc thúc mọi xe chạy nhanh hơn.",
+   "scenario": "Một người mới định học thuộc thật nhiều địa chỉ IP trước, và cho rằng tăng tốc độ gửi của mọi máy sẽ làm Internet nhanh hơn.",
+   "question": "Hai ý tưởng đó bỏ qua lợi thế nào của names và cơ chế chia sẻ tài nguyên? Chọn một điểm nhỏ mà thay đổi có thể cải thiện cách người dùng hoặc mạng vận hành.",
+   "fallback": "Điều gì dễ thay đổi hơn: địa chỉ mà máy dùng để định tuyến hay tên mà người dùng quen nhớ? Và điều gì xảy ra nếu mọi người cùng gửi nhanh hơn khả năng của đường hẹp nhất?",
+   "points": [
+    {
+     "t": "Tên giúp con người sử dụng dịch vụ thuận tiện và tạo lớp trung gian giữa tên dễ nhớ với địa chỉ mạng; nguồn nêu tên có thể ổn định trong khi địa chỉ thay đổi.",
+     "src": "https://beta.computer-networking.info/syllabus/default/principles/naming.html"
+    },
+    {
+     "t": "Điều khiển tắc nghẽn nhằm tránh quá tải, dùng hiệu quả đường truyền giới hạn và chia sẻ tốc độ công bằng giữa các luồng.",
+     "src": "https://beta.computer-networking.info/syllabus/default/principles/sharing.html"
+    }
+   ]
+  }
+ ],
+ "level2": [
+  {
+   "q": "Laptop A gửi dữ liệu cho host B ở mạng khác. Packet của A cần có gì để router có thể chuyển tiếp?",
+   "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html",
+   "opts": [
+    [
+     "Địa chỉ nguồn, địa chỉ đích và dữ liệu cần gửi.",
+     ""
+    ],
+    [
+     "Chỉ có tên website; router tự tìm mọi thông tin còn lại.",
+     "Bạn đang nhầm tên dễ nhớ ở tầng ứng dụng với địa chỉ lớp mạng."
+    ],
+    [
+     "Toàn bộ tín hiệu vô tuyến hoặc điện áp của đường truyền.",
+     "Bạn đang nhầm packet với tín hiệu ở lớp vật lý."
+    ],
+    [
+     "Địa chỉ của router cuối cùng nhưng không có địa chỉ host đích.",
+     "Bạn chưa phân biệt host đích với bước chuyển tiếp kế tiếp."
+    ]
+   ],
+   "right": 0
+  },
+  {
+   "q": "Mô hình năm lớp CNP3 khác mô hình tham chiếu OSI ở điểm nào?",
+   "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html",
+   "opts": [
+    [
+     "CNP3 có năm lớp; OSI có bảy và tách phần ứng dụng thành Session, Presentation và Application.",
+     ""
+    ],
+    [
+     "CNP3 có bảy lớp; OSI có năm lớp và gộp Presentation với Physical.",
+     "Bạn đang đảo mô hình CNP3 và mô hình OSI."
+    ],
+    [
+     "OSI bỏ qua transport layer và chuyển packet trực tiếp tới application.",
+     "Bạn chưa nhận ra transport là một trong bốn lớp thấp gần tương ứng."
+    ],
+    [
+     "OSI thêm hai lớp vật lý phía dưới Physical layer.",
+     "Bạn đang nhầm hai chức năng được tách ở phía ứng dụng với lớp vật lý."
+    ]
+   ],
+   "right": 0
+  },
+  {
+   "q": "Vì sao người dùng thường nhập tên website thay vì ghi nhớ địa chỉ mạng của máy chủ?",
+   "src": "https://beta.computer-networking.info/syllabus/default/principles/naming.html",
+   "opts": [
+    [
+     "Tên website chứa sẵn toàn bộ dữ liệu của trang.",
+     "Bạn đang nhầm định danh với nội dung được truyền."
+    ],
+    [
+     "Tên giúp gói tin bỏ qua router và đi thẳng tới máy chủ.",
+     "Bạn đang nhầm tên với cơ chế chuyển tiếp packet."
+    ],
+    [
+     "Tên dễ nhớ tạo lớp trung gian; hệ thống ánh xạ tên sang địa chỉ kỹ thuật.",
+     ""
+    ],
+    [
+     "Địa chỉ mạng không bao giờ thay đổi nên tên không có vai trò gì.",
+     "Bạn đang bỏ qua tính linh hoạt khi địa chỉ đổi nhưng tên dịch vụ vẫn dùng được."
+    ]
+   ],
+   "right": 2
+  },
+  {
+   "q": "Tại sao acknowledgment có thể giúp một giao thức điều chỉnh tốc độ gửi?",
+   "src": "https://beta.computer-networking.info/syllabus/default/principles/sharing.html",
+   "opts": [
+    [
+     "ACK làm đường truyền có thêm băng thông vật lý.",
+     "Bạn đang nhầm phản hồi điều khiển với việc tăng dung lượng đường truyền."
+    ],
+    [
+     "ACK thay thế packet và mang toàn bộ nội dung trang web.",
+     "Bạn đang nhầm frame/segment điều khiển với dữ liệu ứng dụng."
+    ],
+    [
+     "ACK buộc mọi host gửi ở cùng một tốc độ cố định.",
+     "Bạn chưa thấy cơ chế dùng phản hồi để thích nghi theo mạng."
+    ],
+    [
+     "Nhịp ACK cho biết dữ liệu đang được nhận ra sao, giúp bên gửi điều chỉnh tốc độ.",
+     ""
+    ]
+   ],
+   "right": 3
+  },
+  {
+   "q": "Khi nhiều luồng cùng đi qua một đường truyền hẹp, mục tiêu nào phù hợp với điều khiển tắc nghẽn?",
+   "src": "https://beta.computer-networking.info/syllabus/default/principles/sharing.html",
+   "opts": [
+    [
+     "Tránh quá tải, dùng tốt dung lượng sẵn có và chia sẻ công bằng.",
+     ""
+    ],
+    [
+     "Để từng máy tự tăng tốc độ tối đa, không cần quan tâm tới luồng khác.",
+     "Bạn chưa tính đến tài nguyên chung và giới hạn của bottleneck."
+    ],
+    [
+     "Tăng số lượng địa chỉ IP để đường truyền rộng hơn.",
+     "Bạn đang nhầm địa chỉ với dung lượng vật lý của link."
+    ],
+    [
+     "Chuyển mọi dữ liệu sang lớp vật lý để bỏ qua hàng đợi.",
+     "Bạn đang nhầm ranh giới các lớp với việc điều tiết lưu lượng."
+    ]
+   ],
+   "right": 0
+  }
+ ],
+ "plan": {
+  "context": "Computer Networking, Release 2021: §§2.1–2.7 (kết nối, mạng, ứng dụng, giao vận, tên/địa chỉ, tài nguyên, mô hình lớp) và §§3.2, 3.4, 3.10–3.13 (DNS, HTTP, UDP/TCP, tắc nghẽn).",
+  "goal": "Sau 7 ngày, tự vẽ và giải thích hành trình từ lúc gõ tên một website đến khi nhận trang; phân biệt vai trò của 5 lớp, DNS, router, packet, TCP/UDP, tắc nghẽn và mối quan hệ giữa mô hình năm lớp CNP3 với OSI.",
+  "time": "45 phút mỗi ngày trong 7 ngày; có thể sửa mục tiêu và thời lượng trước khi tạo lộ trình riêng.",
+  "known": "Mặc định bạn chưa học mạng máy tính; bạn biết dùng trình duyệt và thiết bị kết nối Internet.",
+  "sample": [
+   {
+    "task": "Vẽ hai thiết bị đầu cuối nối trực tiếp; đọc phần Connecting two hosts và ghi lại physical service cùng vai trò của datalink.",
+    "criterion": "Bạn giải thích được sự khác nhau giữa bits ở physical và frames ở datalink, và chỉ ra vì sao đường trực tiếp không đủ cho toàn Internet.",
+    "avoid": "Đừng học thuộc chuẩn cáp hoặc cách mã hóa tín hiệu."
+   },
+   {
+    "task": "Vẽ stack năm lớp của CNP3 cạnh bảy lớp OSI; nối bốn lớp dưới gần tương ứng và ghi ba lớp OSI tách ra ở phía ứng dụng.",
+    "criterion": "Bạn đặt đúng năm lớp của CNP3, kể đúng bảy lớp OSI từ dưới lên, và nêu được vai trò riêng của Session cùng Presentation.",
+    "avoid": "Đừng nhầm mô hình năm lớp CNP3 với OSI bảy lớp hoặc học thuộc tên lớp mà không hiểu phần nào được tách riêng."
+   },
+   {
+    "task": "Vẽ host A, hai router và host B; đặt địa chỉ nguồn/đích vào một packet và đánh dấu bước kế tiếp ở mỗi router.",
+    "criterion": "Bạn giải thích được vì sao A không cần nối trực tiếp với B và vì sao packet giữ địa chỉ đích trong khi frame phục vụ một liên kết.",
+    "avoid": "Đừng học các thuật toán định tuyến OSPF/BGP trước khi hiểu packet và next hop."
+   },
+   {
+    "task": "Theo dấu một tên miền qua naming/addressing và DNS; ghi tên nào người dùng nhớ, dịch vụ nào ánh xạ nó và địa chỉ nào mạng cần.",
+    "criterion": "Bạn phân biệt được tên với địa chỉ và nói được vì sao một tên có thể trỏ tới một hoặc nhiều địa chỉ.",
+    "avoid": "Đừng học thuộc toàn bộ loại DNS record trong tuần đầu."
+   },
+   {
+    "task": "Đọc phần applications và transport; vẽ dữ liệu ứng dụng được bọc lần lượt thành segment, packet và frame.",
+    "criterion": "Bạn nêu đúng đơn vị của từng lớp và giải thích được transport nằm giữa ứng dụng với network service.",
+    "avoid": "Đừng học từng byte của HTTP hoặc TCP header."
+   },
+   {
+    "task": "Vẽ hai luồng đi qua một bottleneck; thêm ACK và mô tả một điều xảy ra khi hàng đợi tăng.",
+    "criterion": "Bạn giải thích được vì sao phản hồi có thể điều chỉnh tốc độ và vì sao gửi nhanh hơn bottleneck có thể làm độ trễ tăng.",
+    "avoid": "Đừng tính công thức congestion-control hoặc so sánh mọi thuật toán."
+   },
+   {
+    "task": "Vẽ lại toàn bộ đường đi từ khi gõ tên website đến khi trang về; trả lời lại sáu câu Level 1 bằng lời của bạn và làm Level 2.",
+    "criterion": "Bạn giải thích được mục đích, ranh giới, thành phần, luồng, phản hồi và điểm đòn bẩy; các nhầm lẫn đã lộ được sửa bằng một ví dụ mới.",
+    "avoid": "Đừng cố học hết các chương nâng cao trong một tuần; ghi lại câu hỏi kế tiếp thay vì đoán."
+   }
+  ]
+ }
+}</script>
+<script>
+const D = JSON.parse(document.getElementById("lesson-data").textContent);
+const LENS_NAMES = {purpose:"Mục đích", boundary:"Ranh giới", parts:"Thành phần", flow:"Kết nối và luồng", feedback:"Vòng phản hồi và trạng thái", leverage:"Điểm đòn bẩy"};
+const VERDICT = {dat:["Đạt","ok"], "mot-phan":["Đạt một phần","part"], "chua-dat":["Chưa đạt","bad"], self:["Chưa chấm tự động","neutral"]};
+const KEY = "lesson-path:" + D.slug + ":" + (D.source.revision || "");
+
+let state = {l1:{}, l2:{}, plan:null};
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) state = Object.assign(state, s); } catch(e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
+
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})) {
+    if (k === "class") el.className = v; else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return el;
+}
+// Text with `backtick` spans becomes text and <code> nodes; never HTML.
+function rich(text){ return String(text).split("`").map((part, i) => i % 2 ? h("code", {}, part) : part); }
+
+let samplePromise = null;
+function getSample(){
+  if (!samplePromise) samplePromise = (window.claude && window.claude.use) ? window.claude.use("sample").catch(() => null) : Promise.resolve(null);
+  return samplePromise;
+}
+function errText(e, fallback){
+  return e && e.code === "rate_limited" ? "Đang bị giới hạn lượt, thử lại sau ít phút." :
+    e && e.code === "not_granted" ? "Bạn chưa cho phép trang hỏi Claude. Hãy tự đối chiếu bằng đáp án." : fallback;
+}
+
+function renderHeader(){
+  document.getElementById("page-title").textContent = D.heading;
+  document.getElementById("lead").textContent = D.lead;
+  const src = document.getElementById("src");
+  src.replaceChildren(h("span", {}, "Nguồn: ", h("code", {}, D.source.label)));
+  if (D.source.revision) src.append(h("span", {}, "Bản ", h("code", {}, D.source.revision)));
+  if (D.source.date) src.append(h("span", {}, "Ngày " + D.source.date));
+  const s1 = D.station1;
+  document.getElementById("learn-first").replaceChildren(...s1.learn_first.map(x => h("li", {}, rich(x))));
+  document.getElementById("skip").replaceChildren(...s1.skip.map(x => h("li", {}, rich(x))));
+  document.getElementById("exercise").replaceChildren(...rich(s1.exercise));
+  document.getElementById("l1-count").textContent = "Level 1 · " + D.level1.length + " câu";
+  document.getElementById("l2-count").textContent = "Level 2 · " + D.level2.length + " câu";
+  for (const k of ["goal","time","known"]) document.getElementById(k).value = D.plan[k];
+}
+
+async function grade(item, answer, attempt){
+  const sample = await getSample();
+  if (!sample) return {verdict:"self", hit:[], misconception:"", socratic:item.fallback, offline:true};
+  const prompt = [
+   "Bạn là giáo viên nghiêm khắc, dạy người mới hoàn toàn về " + D.subject + ".",
+   "Chấm câu trả lời mở của người học theo các ý chính bên dưới. Chỉ dựa vào các ý chính, không thêm kiến thức ngoài.",
+   "Tình huống: " + item.scenario,
+   "Câu hỏi: " + item.question,
+   "Các ý chính (bí mật, KHÔNG được nêu lại hay gợi lộ nội dung cụ thể cho người học):",
+   ...item.points.map((p,i) => (i+1) + ". " + p.t),
+   "Đây là lần thử thứ " + attempt + ".",
+   "Câu trả lời của người học: <<<" + answer + ">>>",
+   "Quy tắc chấm: 'dat' khi nêu đúng ít nhất 2 ý chính bằng lời của mình và không có hiểu sai; 'mot-phan' khi nêu đúng 1 ý hoặc đúng nhưng mơ hồ; 'chua-dat' khi không nêu đúng ý nào hoặc có hiểu sai nghiêm trọng.",
+   "Nếu chưa 'dat': viết đúng MỘT câu hỏi Socratic buộc người học tự phát hiện lập luận của mình hỏng ở đâu. Không đưa đáp án, không liệt kê ý còn thiếu.",
+   "Trả về JSON duy nhất, tiếng Việt, câu ngắn: {\"verdict\":\"dat|mot-phan|chua-dat\",\"hit\":[\"ý người học đã nói đúng, diễn đạt lại ngắn\"],\"misconception\":\"chỗ hiểu sai, hoặc chuỗi rỗng\",\"socratic\":\"một câu hỏi, hoặc chuỗi rỗng nếu dat\"}"
+  ].join("\n");
+  const r = await sample.json(prompt, {modelTier:"default"});
+  return {verdict: VERDICT[r && r.verdict] ? r.verdict : "chua-dat", hit: Array.isArray(r && r.hit) ? r.hit.map(String) : [],
+    misconception: String((r && r.misconception) || ""), socratic: String((r && r.socratic) || "")};
+}
+
+function renderL1(){
+  const root = document.getElementById("l1");
+  root.replaceChildren();
+  D.level1.forEach((item, i) => {
+    const st = state.l1[i] || (state.l1[i] = {attempts:[], revealed:false});
+    const ta = h("textarea", {id:"ans-"+i, "aria-label":"Câu trả lời của bạn", placeholder:"Viết câu trả lời bằng lời của bạn…"});
+    const status = h("span", {class:"status"});
+    const hintBox = h("div", {class:"hint", hidden:true},
+      h("p", {class:"eyebrow"}, "Câu then chốt"),
+      h("p", {}, h("span", {class:"keyline"}, rich(item.keyline))),
+      h("p", {class:"meta"}, "So sánh đời thường: ", rich(item.analogy)));
+    const fb = h("div", {class:"feedback"});
+    const last = st.attempts[st.attempts.length-1];
+    const passed = st.attempts.some(a => a.result && a.result.verdict === "dat");
+    const canReveal = passed || st.attempts.length >= 2;
+
+    if (last) {
+      const r = last.result || {};
+      const [label, cls] = VERDICT[r.verdict] || VERDICT.self;
+      fb.append(h("div", {class:"row"}, h("span", {class:"pill "+cls}, label), h("span", {class:"meta"}, "Lần thử " + st.attempts.length)));
+      if (r.offline) fb.append(h("p", {class:"meta"}, "Trang này chỉ chấm tự động khi mở trong Claude. Hãy tự đối chiếu với câu hỏi bên dưới."));
+      if (r.hit && r.hit.length) fb.append(h("div", {}, h("p", {class:"eyebrow"}, "Bạn đã nói được"), h("ul", {class:"tight"}, r.hit.map(x => h("li", {}, x)))));
+      if (r.misconception) fb.append(h("p", {}, h("b", {}, "Chỗ hiểu sai: "), r.misconception));
+      if (r.socratic && r.verdict !== "dat") fb.append(h("div", {class:"socratic"}, h("p", {class:"eyebrow"}, "Tự hỏi lại mình"), h("p", {}, r.socratic)));
+    }
+    if (st.revealed) {
+      fb.append(h("div", {class:"answer"}, h("p", {class:"eyebrow"}, "Đáp án: các ý chính"),
+        h("ul", {class:"tight"}, item.points.map(p => h("li", {}, rich(p.t), " ", h("span", {class:"path"}, p.src))))));
+    }
+
+    const submit = h("button", {class:"primary", onclick: async () => {
+      const a = ta.value.trim();
+      if (a.length < 15) { status.textContent = "Viết ít nhất một hai câu để agent có cái để chấm."; return; }
+      submit.disabled = true; status.classList.remove("err"); status.textContent = "Agent đang chấm…";
+      try {
+        const result = await grade(item, a, st.attempts.length + 1);
+        st.attempts.push({answer:a, result}); save(); renderL1();
+      } catch (e) {
+        submit.disabled = false; status.textContent = errText(e, "Không chấm được lần này. Nộp lại để thử tiếp."); status.classList.add("err");
+      }
+    }}, st.attempts.length ? "Nộp lại" : "Nộp câu trả lời");
+    const hintBtn = h("button", {onclick: () => { hintBox.hidden = !hintBox.hidden; hintBtn.textContent = hintBox.hidden ? "Gợi ý: câu then chốt" : "Ẩn gợi ý"; }}, "Gợi ý: câu then chốt");
+    const reveal = h("button", {disabled: !canReveal || st.revealed, onclick: () => { st.revealed = true; save(); renderL1(); }},
+      st.revealed ? "Đã mở đáp án" : (canReveal ? "Xem đáp án" : "Xem đáp án (sau 2 lần thử)"));
+
+    if (last) ta.value = last.answer;
+    root.append(h("article", {class:"panel"},
+      h("div", {class:"row"}, h("span", {class:"pill neutral"}, (i+1) + " · " + (LENS_NAMES[item.lens] || item.lens))),
+      h("div", {class:"scenario"}, h("p", {class:"eyebrow"}, "Tình huống"), h("p", {}, rich(item.scenario)), h("p", {class:"q"}, rich(item.question))),
+      ta, h("div", {class:"row"}, submit, hintBtn, reveal, status), hintBox, (last || st.revealed) ? fb : null));
+  });
+}
+
+function gapsL2(){ return D.level2.map((m, i) => state.l2[i] != null && state.l2[i] !== m.right ? m.opts[state.l2[i]][1] : null).filter(Boolean); }
+
+function renderL2(){
+  const root = document.getElementById("l2");
+  root.replaceChildren();
+  D.level2.forEach((m, qi) => {
+    const chosen = state.l2[qi];
+    const locked = chosen != null;
+    const opts = m.opts.map(([text], oi) => {
+      const cls = ["opt"]; if (locked) cls.push("locked");
+      if (locked && oi === m.right) cls.push("right"); else if (locked && oi === chosen) cls.push("wrong");
+      const input = h("input", {type:"radio", name:"q"+qi, id:"q"+qi+"-"+oi, checked: chosen === oi, disabled: locked,
+        onchange: () => { state.l2[qi] = oi; save(); renderL2(); }});
+      return h("label", {class:cls.join(" "), for:"q"+qi+"-"+oi}, input, h("span", {}, h("b", {}, "ABCD"[oi] + ". "), rich(text)));
+    });
+    let note = null;
+    if (locked) {
+      const ok = chosen === m.right;
+      note = h("div", {class:"feedback"},
+        h("div", {class:"row"}, h("span", {class:"pill " + (ok ? "ok" : "bad")}, ok ? "Đúng" : "Sai"), h("span", {class:"path meta"}, m.src)),
+        ok ? h("p", {}, "Nền tảng này của bạn đã vững.") : h("p", {}, h("b", {}, "Nền tảng còn thiếu: "), rich(m.opts[chosen][1])));
+    }
+    root.append(h("article", {class:"panel"}, h("p", {class:"q"}, (qi+1) + ". ", rich(m.q)), h("div", {class:"opts"}, opts), note));
+  });
+  const done = Object.keys(state.l2).length;
+  const right = D.level2.filter((m, i) => state.l2[i] === m.right).length;
+  document.getElementById("l2-score").textContent = right + "/" + D.level2.length;
+  const gaps = gapsL2();
+  const g = document.getElementById("l2-gaps");
+  g.replaceChildren();
+  if (!done) g.textContent = "Chọn đáp án để thấy nền tảng còn thiếu.";
+  else if (!gaps.length) g.textContent = done === D.level2.length ? "Không lộ lỗ hổng nào. Nền tảng của bạn đã vững." : "Chưa lộ lỗ hổng nào. Làm tiếp các câu còn lại.";
+  else g.append(h("p", {class:"eyebrow"}, "Lỗ hổng đã lộ"), h("ul", {class:"tight"}, gaps.map(x => h("li", {}, rich(x)))));
+  if (done) g.append(h("div", {class:"row", style:"margin-top:10px"}, h("button", {onclick: () => { state.l2 = {}; save(); renderL2(); }}, "Làm lại Level 2")));
+}
+
+function renderPlan(){
+  const days = state.plan ? state.plan.days : D.plan.sample;
+  document.getElementById("days").replaceChildren(...days.map((d, i) => h("div", {class:"day"}, h("span", {class:"n"}, "Ngày " + (i+1)),
+    h("dl", {}, h("dt", {}, "Nhiệm vụ 45 phút"), h("dd", {}, rich(d.task)), h("dt", {}, "Biết đã đúng khi"), h("dd", {}, rich(d.criterion)), h("dt", {}, "Không làm hôm nay"), h("dd", {}, rich(d.avoid))))));
+  document.getElementById("plan-check").textContent = state.plan && state.plan.check ? "Vì sao lộ trình này tới được mục tiêu: " + state.plan.check : "";
+  const tag = document.getElementById("plan-tag");
+  tag.textContent = state.plan ? "Lộ trình của bạn, lập lúc " + state.plan.at : "Ví dụ: lộ trình mẫu, chưa dùng kết quả của bạn";
+  tag.classList.toggle("mine", !!state.plan);
+}
+
+document.getElementById("plan-btn").addEventListener("click", async () => {
+  const btn = document.getElementById("plan-btn"), status = document.getElementById("plan-status");
+  status.classList.remove("err");
+  const sample = await getSample();
+  if (!sample) { status.textContent = "Lập lộ trình cần mở trang trong Claude. Lộ trình mẫu vẫn dùng được."; return; }
+  const l1 = D.level1.map((item, i) => { const a = (state.l1[i] || {attempts:[]}).attempts; const r = a.length ? a[a.length-1].result : null;
+    return (LENS_NAMES[item.lens] || item.lens) + " – " + item.question + ": " + (r ? (VERDICT[r.verdict] || VERDICT.self)[0] + (r.misconception ? " (hiểu sai: " + r.misconception + ")" : "") : "chưa làm"); });
+  const gaps = gapsL2();
+  const prompt = [
+   "Bạn là kiến trúc sư lộ trình học. Người học hoàn toàn mới với " + D.subject + ".",
+   "Các phần của nguồn được phép dùng: " + D.plan.context,
+   "Mục tiêu thật: " + document.getElementById("goal").value,
+   "Thời gian: " + document.getElementById("time").value,
+   "Đã biết: " + document.getElementById("known").value,
+   "Kết quả Level 1 (tư duy hệ thống): " + l1.join("; "),
+   "Lỗ hổng Level 2: " + (gaps.length ? gaps.join("; ") : "chưa lộ lỗ hổng hoặc chưa làm"),
+   "Lập lộ trình 7 ngày. Mỗi ngày: một nhiệm vụ gói gọn trong 45 phút, một tiêu chí rõ ràng để người học biết mình làm đúng chưa, và một điều KHÔNG nên làm hôm đó để khỏi phí thời gian. Ưu tiên lấp các chỗ Chưa đạt và lỗ hổng trước.",
+   "Sau đó tự kiểm tra: nếu cả lộ trình không đưa người học tới mục tiêu, sửa lại cho tới khi được. Ghi lý do ngắn trong 'check'.",
+   "Trả về JSON duy nhất, tiếng Việt, câu ngắn: {\"days\":[{\"task\":\"...\",\"criterion\":\"...\",\"avoid\":\"...\"}],\"check\":\"...\"} với đúng 7 phần tử."
+  ].join("\n");
+  btn.disabled = true; status.textContent = "Agent đang lập lộ trình…";
+  try {
+    const out = await sample.json(prompt, {modelTier:"default"});
+    if (!out || !Array.isArray(out.days) || !out.days.length) throw {code:"shape"};
+    state.plan = {days: out.days.slice(0,7).map(d => ({task: String(d.task||""), criterion: String(d.criterion||""), avoid: String(d.avoid||"")})),
+      check: String(out.check||""), at: new Date().toLocaleString("vi-VN")};
+    save(); renderPlan(); status.textContent = "";
+  } catch (e) {
+    status.textContent = errText(e, "Không lập được lộ trình lần này. Bấm lại để thử tiếp."); status.classList.add("err");
+  } finally { btn.disabled = false; }
+});
+
+renderHeader(); renderL1(); renderL2(); renderPlan();
+</script>

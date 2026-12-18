@@ -1,0 +1,249 @@
+{
+  "title": "Mạng máy tính: theo dấu một yêu cầu web",
+  "heading": "Từ lúc gõ địa chỉ đến khi trang hiện ra",
+  "lead": "Bạn sẽ nhìn mạng máy tính như một hệ thống: thiết bị đầu cuối, kết nối, router và giao thức cùng chuyển thông tin. Sau đó bạn sẽ tự vẽ hành trình của một yêu cầu web.",
+  "subject": "computer networking for a complete beginner",
+  "slug": "computer-networking",
+  "source": {
+    "label": "CNP3 — Computer Networking: Principles, Protocols and Practice, Olivier Bonaventure",
+    "revision": "Third-edition online text; accessed 2026-12-18",
+    "date": "2026-12-18",
+    "url": "https://beta.computer-networking.info/syllabus/default/index.html"
+  },
+  "station1": {
+    "learn_first": [
+      "Mạng máy tính (computer network) cho phép các thiết bị đầu cuối (hosts) trao đổi thông tin qua các kết nối.",
+      "Khi hai thiết bị không nối trực tiếp, lớp mạng (network layer) dùng router để chuyển packet qua các mạng trung gian.",
+      "Mô hình năm lớp CNP3 là phiên bản giản lược của OSI; OSI có bảy lớp và tách phần ứng dụng thành Session, Presentation, Application.",
+      "Tên miền, địa chỉ mạng, ACK và tắc nghẽn giải thích vì sao một yêu cầu web có thể đến đúng nơi và quay về."
+    ],
+    "skip": [
+      "Bỏ qua cách điều chế tín hiệu, bit stuffing và chi tiết frame trong tuần đầu.",
+      "Bỏ qua cách tính subnet, bảng định tuyến OSPF/BGP và cấu trúc từng trường trong TCP header.",
+      "Bỏ qua mã hóa mật mã và cấu hình thiết bị thực tế; lộ trình này tập trung vào mô hình hệ thống."
+    ],
+    "exercise": "Vẽ một trình duyệt gửi yêu cầu đến một website. Ghi tên miền, địa chỉ đích, ứng dụng, segment, packet, frame, một router và phản hồi quay về. Với mỗi bước, ghi lớp nào xử lý và một câu giải thích. Đối chiếu với các phần được trích dẫn trong nguồn."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Lớp mạng mở rộng việc trao đổi từ hai máy nối trực tiếp sang các máy ở những mạng khác.",
+      "analogy": "Giống như đường liên khu phố: hai nhà không cần có một con đường riêng nối thẳng nếu có các ngã tư trung gian.",
+      "scenario": "Một người bạn nói: “Internet chỉ là Wi-Fi. Khi laptop bắt được Wi-Fi thì nó đã nối thẳng tới mọi website.”",
+      "question": "Mạng máy tính giải quyết vấn đề gì cho các thiết bị? Vì sao router hữu ích khi hai thiết bị không nối trực tiếp với nhau? Trả lời bằng lời của bạn.",
+      "fallback": "Nếu laptop và máy chủ không có chung một sợi cáp, điều gì phải giúp thông tin đi qua các đoạn kết nối khác nhau?",
+      "points": [
+        {
+          "t": "Lớp mạng cho phép các host nằm ở những mạng khác nhau trao đổi thông tin qua các router trung gian; đơn vị thông tin của lớp này là packet.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"
+        },
+        {
+          "t": "Một mạng hỗ trợ nhiều người dùng trao đổi thông tin và phải chia sẻ tài nguyên như băng thông của đường truyền.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/sharing.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Mỗi lớp cung cấp một dịch vụ riêng cho phần ở phía trên và dựa vào dịch vụ của phần bên dưới.",
+      "analogy": "Trong một chuyến gửi đồ, người đóng gói, người điều phối tuyến và người lái xe làm các việc khác nhau nhưng chuyến hàng cần cả ba.",
+      "scenario": "Một đồng nghiệp nói: “Router tự đọc nội dung trang web rồi phát sóng Wi-Fi đến máy của bạn; mọi việc đó là cùng một chức năng.”",
+      "question": "Hãy phân biệt việc của đường truyền trực tiếp, router và lớp giao vận. Phần nào chuyển packet giữa các mạng, phần nào phục vụ ứng dụng?",
+      "fallback": "Thiết bị nào quyết định đường đi giữa các mạng, và lớp nào đứng giữa ứng dụng với lớp mạng?",
+      "points": [
+        {
+          "t": "Liên kết dữ liệu phục vụ các thiết bị nối trực tiếp; lớp mạng mở rộng trao đổi đến host không nối trực tiếp bằng cách dùng router.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"
+        },
+        {
+          "t": "Lớp giao vận tương tác với ứng dụng và lớp mạng; nó cải thiện dịch vụ lớp mạng để ứng dụng sử dụng được.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/transport.html"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "CNP3 dùng mô hình năm lớp như bản giản lược của OSI; OSI tách phần ứng dụng thành ba lớp phía trên.",
+      "analogy": "Giống một đội tiếp sức: mỗi người nhận một phần việc rõ ràng rồi chuyển kết quả cho người tiếp theo.",
+      "scenario": "Một bạn nhìn sơ đồ rồi nói: “Mô hình năm lớp CNP3 chính là OSI; chỉ khác cách gọi.”",
+      "question": "CNP3 dùng mô hình năm lớp, còn OSI có bảy lớp. Bốn lớp nào gần tương ứng, và phần nào được chia nhỏ hơn trong OSI?",
+      "fallback": "Nếu bốn lớp dưới gần tương ứng, OSI tách riêng những chức năng nào phía trên transport?",
+      "points": [
+        {
+          "t": "Mô hình của nguồn có năm lớp theo thứ tự: application, transport, network, datalink và physical.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"
+        },
+        {
+          "t": "Mô hình năm lớp của CNP3 là phiên bản giản lược của OSI; OSI có bảy lớp, bốn lớp dưới gần với bốn lớp dưới của mô hình năm lớp.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"
+        },
+        {
+          "t": "OSI tách phần application thành Session, Presentation và Application layer; Session tổ chức, đồng bộ hội thoại, còn Presentation cung cấp cách biểu diễn chung cho dữ liệu.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Dữ liệu được bọc thành đơn vị phù hợp khi đi xuống các lớp, rồi được mở ra ở phía nhận.",
+      "analogy": "Giống lá thư đặt trong phong bì, bỏ vào túi chuyển phát rồi đưa lên xe; mỗi lớp bao bọc giúp chặng tiếp theo xử lý đúng việc.",
+      "scenario": "Một người mới nói: “Dữ liệu từ trình duyệt đi nguyên vẹn thẳng tới máy chủ; router chỉ khuếch đại tín hiệu.”",
+      "question": "Mô tả đường đi của một yêu cầu từ ứng dụng xuống đường truyền và qua router. Tên miền, segment, packet và frame xuất hiện ở đâu?",
+      "fallback": "Khi ứng dụng gửi dữ liệu xuống, lớp giao vận và lớp mạng lần lượt đặt dữ liệu vào đơn vị nào?",
+      "points": [
+        {
+          "t": "Transport đóng gói dữ liệu ứng dụng thành segment; network đóng gói segment trong packet; datalink tiếp tục đóng gói packet trong frame.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/transport.html"
+        },
+        {
+          "t": "Trong mô hình datagram, host đặt địa chỉ nguồn, địa chỉ đích và dữ liệu vào packet; các router chuyển packet theo chặng tới đích.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"
+        },
+        {
+          "t": "Trong mô hình client-server, client gửi yêu cầu và server xử lý rồi trả lời.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/transport.html"
+        },
+        {
+          "t": "HTTP minh họa kiểu trao đổi yêu cầu và phản hồi giữa client web với server.",
+          "src": "https://beta.computer-networking.info/syllabus/default/protocols/http.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Phản hồi giúp bên gửi biết dữ liệu đã được xử lý ra sao và điều chỉnh lần gửi tiếp theo.",
+      "analogy": "Giống gửi bưu kiện có biên nhận: nếu chưa nhận xác nhận, người gửi kiểm tra rồi gửi lại theo quy tắc đã thống nhất.",
+      "scenario": "Một người bạn nói: “Mạng tự biết gói nào bị mất nên thiết bị gửi không cần chờ phản hồi hay điều chỉnh tốc độ.”",
+      "question": "ACK có ích gì khi truyền dữ liệu? Hãy giải thích thêm vì sao phản hồi từ nơi nhận có thể giúp người gửi điều chỉnh nhịp gửi khi đường truyền bị nghẽn.",
+      "fallback": "Nếu không nhận được xác nhận, bằng chứng nào cho biết bên gửi cần kiểm tra lại việc chuyển dữ liệu?",
+      "points": [
+        {
+          "t": "Giao thức truyền tin tin cậy dùng frame điều khiển chứa acknowledgment; khi xác nhận không đến đúng lúc, bộ gửi có thể truyền lại dữ liệu chưa được xác nhận.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/reliability.html"
+        },
+        {
+          "t": "ACK có thể đóng vai trò đồng hồ để bên gửi khớp tốc độ với nhịp dữ liệu được nhận; cơ chế điều khiển tắc nghẽn điều chỉnh tốc độ theo phản hồi của mạng.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/sharing.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Tách tên người dùng nhớ được khỏi địa chỉ kỹ thuật và điều tiết chỗ nghẽn giúp hệ thống dễ đổi và dùng tài nguyên tốt hơn.",
+      "analogy": "Lưu tên một người trong danh bạ để không phải nhớ số của họ; khi có một cây cầu hẹp, điều phối lượt qua cầu có tác dụng hơn việc thúc mọi xe chạy nhanh hơn.",
+      "scenario": "Một người mới định học thuộc thật nhiều địa chỉ IP trước, và cho rằng tăng tốc độ gửi của mọi máy sẽ làm Internet nhanh hơn.",
+      "question": "Hai ý tưởng đó bỏ qua lợi thế nào của names và cơ chế chia sẻ tài nguyên? Chọn một điểm nhỏ mà thay đổi có thể cải thiện cách người dùng hoặc mạng vận hành.",
+      "fallback": "Điều gì dễ thay đổi hơn: địa chỉ mà máy dùng để định tuyến hay tên mà người dùng quen nhớ? Và điều gì xảy ra nếu mọi người cùng gửi nhanh hơn khả năng của đường hẹp nhất?",
+      "points": [
+        {
+          "t": "Tên giúp con người sử dụng dịch vụ thuận tiện và tạo lớp trung gian giữa tên dễ nhớ với địa chỉ mạng; nguồn nêu tên có thể ổn định trong khi địa chỉ thay đổi.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/naming.html"
+        },
+        {
+          "t": "Điều khiển tắc nghẽn nhằm tránh quá tải, dùng hiệu quả đường truyền giới hạn và chia sẻ tốc độ công bằng giữa các luồng.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/sharing.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Laptop A gửi dữ liệu cho host B ở mạng khác. Packet của A cần có gì để router có thể chuyển tiếp?",
+      "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html",
+      "opts": [
+        ["Địa chỉ nguồn, địa chỉ đích và dữ liệu cần gửi.", ""],
+        ["Chỉ có tên website; router tự tìm mọi thông tin còn lại.", "Bạn đang nhầm tên dễ nhớ ở tầng ứng dụng với địa chỉ lớp mạng."],
+        ["Toàn bộ tín hiệu vô tuyến hoặc điện áp của đường truyền.", "Bạn đang nhầm packet với tín hiệu ở lớp vật lý."],
+        ["Địa chỉ của router cuối cùng nhưng không có địa chỉ host đích.", "Bạn chưa phân biệt host đích với bước chuyển tiếp kế tiếp." ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Mô hình năm lớp CNP3 khác mô hình tham chiếu OSI ở điểm nào?",
+      "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html",
+      "opts": [
+        ["CNP3 có năm lớp; OSI có bảy và tách phần ứng dụng thành Session, Presentation và Application.", ""],
+        ["CNP3 có bảy lớp; OSI có năm lớp và gộp Presentation với Physical.", "Bạn đang đảo mô hình CNP3 và mô hình OSI."],
+        ["OSI bỏ qua transport layer và chuyển packet trực tiếp tới application.", "Bạn chưa nhận ra transport là một trong bốn lớp thấp gần tương ứng."],
+        ["OSI thêm hai lớp vật lý phía dưới Physical layer.", "Bạn đang nhầm hai chức năng được tách ở phía ứng dụng với lớp vật lý." ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Vì sao người dùng thường nhập tên website thay vì ghi nhớ địa chỉ mạng của máy chủ?",
+      "src": "https://beta.computer-networking.info/syllabus/default/principles/naming.html",
+      "opts": [
+        ["Tên website chứa sẵn toàn bộ dữ liệu của trang.", "Bạn đang nhầm định danh với nội dung được truyền."],
+        ["Tên giúp gói tin bỏ qua router và đi thẳng tới máy chủ.", "Bạn đang nhầm tên với cơ chế chuyển tiếp packet."],
+        ["Tên dễ nhớ tạo lớp trung gian; hệ thống ánh xạ tên sang địa chỉ kỹ thuật.", ""],
+        ["Địa chỉ mạng không bao giờ thay đổi nên tên không có vai trò gì.", "Bạn đang bỏ qua tính linh hoạt khi địa chỉ đổi nhưng tên dịch vụ vẫn dùng được." ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Tại sao acknowledgment có thể giúp một giao thức điều chỉnh tốc độ gửi?",
+      "src": "https://beta.computer-networking.info/syllabus/default/principles/sharing.html",
+      "opts": [
+        ["ACK làm đường truyền có thêm băng thông vật lý.", "Bạn đang nhầm phản hồi điều khiển với việc tăng dung lượng đường truyền."],
+        ["ACK thay thế packet và mang toàn bộ nội dung trang web.", "Bạn đang nhầm frame/segment điều khiển với dữ liệu ứng dụng."],
+        ["ACK buộc mọi host gửi ở cùng một tốc độ cố định.", "Bạn chưa thấy cơ chế dùng phản hồi để thích nghi theo mạng."],
+        ["Nhịp ACK cho biết dữ liệu đang được nhận ra sao, giúp bên gửi điều chỉnh tốc độ.", ""]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Khi nhiều luồng cùng đi qua một đường truyền hẹp, mục tiêu nào phù hợp với điều khiển tắc nghẽn?",
+      "src": "https://beta.computer-networking.info/syllabus/default/principles/sharing.html",
+      "opts": [
+        ["Tránh quá tải, dùng tốt dung lượng sẵn có và chia sẻ công bằng.", ""],
+        ["Để từng máy tự tăng tốc độ tối đa, không cần quan tâm tới luồng khác.", "Bạn chưa tính đến tài nguyên chung và giới hạn của bottleneck."],
+        ["Tăng số lượng địa chỉ IP để đường truyền rộng hơn.", "Bạn đang nhầm địa chỉ với dung lượng vật lý của link."],
+        ["Chuyển mọi dữ liệu sang lớp vật lý để bỏ qua hàng đợi.", "Bạn đang nhầm ranh giới các lớp với việc điều tiết lưu lượng." ]
+      ],
+      "right": 0
+    }
+  ],
+  "plan": {
+    "context": "Computer Networking, Release 2021: §§2.1–2.7 (kết nối, mạng, ứng dụng, giao vận, tên/địa chỉ, tài nguyên, mô hình lớp) và §§3.2, 3.4, 3.10–3.13 (DNS, HTTP, UDP/TCP, tắc nghẽn).",
+    "goal": "Sau 7 ngày, tự vẽ và giải thích hành trình từ lúc gõ tên một website đến khi nhận trang; phân biệt vai trò của 5 lớp, DNS, router, packet, TCP/UDP, tắc nghẽn và mối quan hệ giữa mô hình năm lớp CNP3 với OSI.",
+    "time": "45 phút mỗi ngày trong 7 ngày; có thể sửa mục tiêu và thời lượng trước khi tạo lộ trình riêng.",
+    "known": "Mặc định bạn chưa học mạng máy tính; bạn biết dùng trình duyệt và thiết bị kết nối Internet.",
+    "sample": [
+      {
+        "task": "Vẽ hai thiết bị đầu cuối nối trực tiếp; đọc phần Connecting two hosts và ghi lại physical service cùng vai trò của datalink.",
+        "criterion": "Bạn giải thích được sự khác nhau giữa bits ở physical và frames ở datalink, và chỉ ra vì sao đường trực tiếp không đủ cho toàn Internet.",
+        "avoid": "Đừng học thuộc chuẩn cáp hoặc cách mã hóa tín hiệu."
+      },
+      {
+        "task": "Vẽ stack năm lớp của CNP3 cạnh bảy lớp OSI; nối bốn lớp dưới gần tương ứng và ghi ba lớp OSI tách ra ở phía ứng dụng.",
+        "criterion": "Bạn đặt đúng năm lớp của CNP3, kể đúng bảy lớp OSI từ dưới lên, và nêu được vai trò riêng của Session cùng Presentation.",
+        "avoid": "Đừng nhầm mô hình năm lớp CNP3 với OSI bảy lớp hoặc học thuộc tên lớp mà không hiểu phần nào được tách riêng."
+      },
+      {
+        "task": "Vẽ host A, hai router và host B; đặt địa chỉ nguồn/đích vào một packet và đánh dấu bước kế tiếp ở mỗi router.",
+        "criterion": "Bạn giải thích được vì sao A không cần nối trực tiếp với B và vì sao packet giữ địa chỉ đích trong khi frame phục vụ một liên kết.",
+        "avoid": "Đừng học các thuật toán định tuyến OSPF/BGP trước khi hiểu packet và next hop."
+      },
+      {
+        "task": "Theo dấu một tên miền qua naming/addressing và DNS; ghi tên nào người dùng nhớ, dịch vụ nào ánh xạ nó và địa chỉ nào mạng cần.",
+        "criterion": "Bạn phân biệt được tên với địa chỉ và nói được vì sao một tên có thể trỏ tới một hoặc nhiều địa chỉ.",
+        "avoid": "Đừng học thuộc toàn bộ loại DNS record trong tuần đầu."
+      },
+      {
+        "task": "Đọc phần applications và transport; vẽ dữ liệu ứng dụng được bọc lần lượt thành segment, packet và frame.",
+        "criterion": "Bạn nêu đúng đơn vị của từng lớp và giải thích được transport nằm giữa ứng dụng với network service.",
+        "avoid": "Đừng học từng byte của HTTP hoặc TCP header."
+      },
+      {
+        "task": "Vẽ hai luồng đi qua một bottleneck; thêm ACK và mô tả một điều xảy ra khi hàng đợi tăng.",
+        "criterion": "Bạn giải thích được vì sao phản hồi có thể điều chỉnh tốc độ và vì sao gửi nhanh hơn bottleneck có thể làm độ trễ tăng.",
+        "avoid": "Đừng tính công thức congestion-control hoặc so sánh mọi thuật toán."
+      },
+      {
+        "task": "Vẽ lại toàn bộ đường đi từ khi gõ tên website đến khi trang về; trả lời lại sáu câu Level 1 bằng lời của bạn và làm Level 2.",
+        "criterion": "Bạn giải thích được mục đích, ranh giới, thành phần, luồng, phản hồi và điểm đòn bẩy; các nhầm lẫn đã lộ được sửa bằng một ví dụ mới.",
+        "avoid": "Đừng cố học hết các chương nâng cao trong một tuần; ghi lại câu hỏi kế tiếp thay vì đoán."
+      }
+    ]
+  }
+}

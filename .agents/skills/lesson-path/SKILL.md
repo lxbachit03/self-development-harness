@@ -1,6 +1,6 @@
 ---
 name: lesson-path
-description: Teach or practise from a source across SDH domains. Use for BALE English, English learning material, English writing guidance, Health & Well-being, Mindsets, or when the user asks for a lesson, course, learning path or tutorial. BALE short practice follows BALE.json; full paths use the six-lens method and a seven-day plan.
+description: Build source-based SDH learning paths as Vietnamese courses with a course index, technical-term glossary, one folder per chapter, and an interactive HTML/JSON lesson. Use for BALE English, English learning material, English writing guidance, Health & Well-being, Mindsets, or when the user asks for a lesson, course, learning path or tutorial. BALE short practice follows BALE.json; full paths use the six-lens method and seven-day plan.
 ---
 
 # Lesson Path
@@ -17,17 +17,40 @@ Local searches follow the host's search rule.
 
 The SDH index routes learning requests from BALE English, English learning material, English writing guidance, Health & Well-being, and Mindsets to this shared method. Use the source selected by that route. For routine BALE practice, follow the one-exercise turn in `docs-harness/BALE.json`; use the full path below when the learner requests a lesson, course, or path.
 
+Use the course directory structure below for a requested multi-chapter course or
+learning path. Routine one-exercise practice stays in the BALE turn flow and does
+not create a course folder.
+
 ## Output
 
 ```text
 Lessons/<slug>/
-├── lesson-data.json   # the single source of truth for the path
-└── <slug>.html        # built from the data; never edit it by hand
+├── README.md                 # course index and chapter sequence
+├── technical-terms.md        # one Vietnamese glossary for the course
+├── lesson-data.json          # interactive course data
+├── <slug>.html               # built from lesson-data.json
+├── 01-<chapter-slug>/
+│   └── README.md             # one chapter guide
+├── 02-<chapter-slug>/
+│   └── README.md
+└── ...
 ```
 
 The [SDH route cases](evals/sdh-learning-flows/README.md) show how this method
 applies across the learning routes. They are evaluation prompts, not finished lesson
 data.
+
+The numbered folders directly inside `Lessons/<slug>/` are the chapters. Keep one
+course-level JSON/HTML pair for the interactive six-lens path, question set, and
+seven-day plan. Each chapter folder contains one `README.md` with its objective,
+source sections, key ideas and citations, active-recall question, practice task, and
+completion criterion. The course `README.md` lists chapters in prerequisite order.
+
+`technical-terms.md` is the canonical glossary for technical terms used in the course.
+Preserve each term as written in the source and explain it in the learner-facing
+language. Add an example when the source supports one, its first-use chapter, and a
+source citation. Chapter guides point to the glossary instead of repeating full
+definitions.
 
 ## 1. Scope the source
 
@@ -55,6 +78,14 @@ proves each one, and the mistake a beginner is most likely to make about it.
 Done when every lens has at least two key points, each with a citation you opened
 and read yourself.
 
+Then map the source into ordered chapters. Use the source's own structure and the
+learner's goal to decide chapter boundaries; each folder represents one distinct
+learning outcome. List the technical terms that need a Vietnamese explanation and
+note the chapter where each first appears.
+
+Done when each chapter has a clear outcome, a source range, and a place in the
+learning sequence, and the glossary covers the technical terms used by those chapters.
+
 ## 3. Write the lessons
 
 Write `Lessons/<slug>/lesson-data.json` with the writing rules in
@@ -62,8 +93,15 @@ Write `Lessons/<slug>/lesson-data.json` with the writing rules in
 text in Vietnamese; keep the source's terms in English and explain each at first use.
 Mark code, paths and commands with backticks.
 
+Also write the course `README.md`, `technical-terms.md`, and one `README.md` in each
+numbered chapter folder. Keep the JSON/HTML pair at the course root. Use the chapter
+guides for reading notes and practice; keep the interactive questions and seven-day
+plan in the course-level lesson data.
+
 Done when every station is filled: Station 1, one to three Level 1 questions per
 lens, five Level 2 questions, and the 7-day sample plan.
+The chapter index links to every chapter and the glossary. Each glossary entry has
+one definition, a first-use chapter, and a source citation.
 
 ## 4. Build and check
 
@@ -77,6 +115,10 @@ names an existing file and a line range inside it. Fix every problem it lists an
 it again. A URL source has no `--root`: its citations count as unchecked, so reopen
 each cited page and confirm the claim yourself.
 
+Review the course directory by hand: every numbered chapter folder contains its
+chapter `README.md`; every course and chapter link resolves; the glossary terms are
+supported by the source and point to their first-use chapter.
+
 Done when the script prints `OK` and every unchecked citation is confirmed by hand.
 
 ## 5. Publish and report
@@ -87,6 +129,6 @@ publish again to the same URL after each rebuild. Elsewhere, give the User the f
 path: opened outside Claude, the page still works, and the learner checks Level 1
 answers against the revealed key points.
 
-Report the page link or path, the question counts, citations checked and unchecked,
-and the parts of the source the path leaves out. Offer the next step; commit nothing
-unless the User asks.
+Report the page link or path, chapter count, glossary term count, question counts,
+citations checked and unchecked, and the parts of the source the path leaves out.
+Offer the next step; commit nothing unless the User asks.

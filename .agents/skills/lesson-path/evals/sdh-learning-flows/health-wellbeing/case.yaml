@@ -2,9 +2,11 @@ schema_version: "1.1"
 name: sdh-health-wellbeing
 expected_outcome: |
   Create a source-grounded learning path about the structure of the SDH health
-  knowledge area and its stated controllable levers. Use only the selected health
-  source, keep the seven-day plan to learning activities, and ask for more source
-  material instead of inventing claims for a lens the source does not support.
+  knowledge area and its stated controllable levers. If the source supports a path,
+  create the course README.md, technical-terms.md, lesson-data.json, built page, and
+  numbered chapter README files. Use only the selected health source, keep the
+  seven-day plan to learning activities, and request more source material rather
+  than inventing claims for a lens the source does not support.
 ---
 tags: [lesson-path, sdh-learning, health]
 max_turns: 80

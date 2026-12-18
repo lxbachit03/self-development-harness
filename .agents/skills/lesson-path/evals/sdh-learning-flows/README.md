@@ -1,6 +1,6 @@
 # SDH learning-route cases
 
-These cases cover the learning routes in `docs-harness/INDEX.md`. They use private SDH sources as evidence and keep one source of truth for the method in `SKILL.md`.
+These cases cover the learning routes in `docs-harness/INDEX.md`. They use private SDH sources as evidence and keep one source of truth for the method in `SKILL.md`. Full-path cases also check the course index, glossary, and one numbered folder per chapter.
 
 | Route | Case | Mode |
 | --- | --- | --- |

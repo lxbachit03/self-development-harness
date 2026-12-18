@@ -1,9 +1,11 @@
 schema_version: "1.1"
 name: sdh-english-writing-guidance
 expected_outcome: |
-  Build a Vietnamese learning path from the selected sentence-mining source. Cover
-  the six lenses, active recall, error-led feedback, gap checks, five Level 2
-  A/B/C/D questions, source citations, and a seven-day pattern-transfer plan.
+  Build a Vietnamese learning path from the selected sentence-mining source. The
+  course root has README.md, technical-terms.md, lesson-data.json, the built page,
+  and one numbered chapter folder with README.md per learning unit. Cover the six
+  lenses, active recall, error-led feedback, gap checks, five Level 2 A/B/C/D
+  questions, source citations, and a seven-day pattern-transfer plan.
 ---
 tags: [lesson-path, sdh-learning, english-writing]
 max_turns: 80
