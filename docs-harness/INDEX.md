@@ -1,47 +1,38 @@
-# Harness Index
+# Self-Development Harness Index
 
-Start here after `AGENTS.md`, before other repository documents.
+SDH is the self-development routing hub for BALE. Start here after
+[AGENTS.md](../AGENTS.md), then load only the route and source needed for the
+request. Shared Base Harness constraints, plans, tickets, templates and tools
+remain part of this framework.
 
 ## Session retrieval
 
-Every session, including workers, runs these steps in order before any
-task, even a read-only lookup. Report unreadable files and pause dependent
-work. Reuse this INDEX until a workspace switch, loss of routing context
-or a User-reported change to a loaded file. Then repeat retrieval.
+Every session, including workers, runs these steps in order before any task.
+Report unreadable files and pause dependent work. Reuse this INDEX until a
+workspace switch, loss of routing context or a User-reported change to a loaded
+file.
 
 1. Read and apply [task authority](harness-constraints/0822-user-authority-operation-gate.md)
    and [session role and judgment](harness-constraints/1120-session-role-and-judgment.md).
-2. From the repository root, run
+2. From the repository root, run:
    `python -I .agents/skills/harness-check/scripts/harness_check.py --quick --session --model <id>`
-   with the exact model+effort ID, omitting unavailable effort. The host
-   defaults to `claude` for Claude models and `other` otherwise. Override
-   with `--host` as needed. Use `claude` for Claude Code CLI or desktop,
-   `claude-other` for other Claude platforms, `agy` for Antigravity and
-   `other` elsewhere. Open the first answer with RESULT and any drift rows.
-   Follow each `read` in order. Without Python 3 or a shell, compare
-   `docs-harness/` paths except `templates/` with these routes and select
-   files manually.
-3. Read [PERSONA.md](PERSONA.md) for conversation only. Use Default unless
-   exactly one style is selected.
-4. Follow [layers/README.md](layers/README.md). Announce each enabled exact
-   add-on's path before loading it. Apply checked hooks within their scope.
-5. Claude model or platform — read [Claude instructions](claude-instructions/README.md)
-   and their required files. On Antigravity, read [its guide](agy-instructions/README.md)
-   and all Markdown below it. For Claude on Antigravity load both.
-   Antigravity tools take precedence.
+   with the exact model and host. Open the first answer with `RESULT` and any
+   drift rows.
+3. Read [PERSONA.md](PERSONA.md) for conversation style.
+4. Follow [layers/README.md](layers/README.md) and apply only the selected
+   layer and hooks.
+5. For Claude or Antigravity sessions, follow the matching instruction route.
 6. Read [project constraints](project-constraints/README.md) and all Markdown
-   under that folder recursively, even unindexed files. Apply active rules.
-7. Read only metadata for `plans/active/` (ID, title, status, priority,
-   references) and nested `tickets/active/**/ticket.md` (identity, status).
-
-Load bodies as needed, including proposals with their ticket or plan.
-Read completed history only by request or dependency. Before resuming
-an experiment, check its scope and decision. Current policy governs.
+   under that folder recursively.
+7. Read only metadata for `plans/active/` and active ticket identity files.
+8. For BALE English practice, read [BALE.json](BALE.json). For a saved lesson
+   or course, resolve it under `Lessons/` and use [lesson-path](../.agents/skills/lesson-path/SKILL.md).
 
 ## Folder Tree
 
 ```text
 docs-harness/
+├── BALE.json
 ├── agy-instructions/
 ├── harness-constraints/
 ├── claude-instructions/
@@ -56,6 +47,8 @@ docs-harness/
 │   └── layer-2/
 │       └── hooks/
 │           └── search-worker-gate/
+├── mindsets/
+│   └── english/
 ├── onboarding/
 ├── plans/
 │   ├── active/
@@ -70,8 +63,6 @@ docs-harness/
 │   └── completed/
 │       └── TBD-code-graph-pilot-ygz/
 │           └── decision/
-├── mindsets/
-│   └── english/
 └── templates/
     ├── {sample-big-ticket}/
     │   ├── {ticket-number}-{ticket-1}/
@@ -83,30 +74,28 @@ docs-harness/
     └── {ticket-number}-{single-ticket}/
 ```
 
-Match all shared folders on disk, including template scaffolds, in any
-order.
+Match shared folders on disk, including template scaffolds, in any order.
 
-## Routing
+## SDH learning routes
 
-Choose by intent. Follow the owner's README, references and dependencies
-until the evidence answers the task. Continue safe discovery across a
-missing route. Separate unrelated surveys. Apply [Routing and proof](templates/README.md#routing-and-proof)
-before editing INDEX or creating, moving or reclassifying a resource.
-Read-only work reports drift without repair.
+| Intent | Resource | Guidance |
+| :--- | :--- | :--- |
+| English practice through BALE | [BALE.json](BALE.json) | Use the learner's CEFR level and topic. Give one exercise and rubric, then wait for the attempt before grading. |
+| Saved lesson or course | [Lessons](../Lessons/) and [lesson-path](../.agents/skills/lesson-path/SKILL.md) | Read the course README and course-root `MENTOR.md` before teaching. |
+| System design course | [System design](../Lessons/system-design/) | Use the Solution Architect and Senior Web Developer mentor perspectives and the course source boundaries. |
+| Computer networking course | [Computer networking](../Lessons/computer-networking/) | Follow the numbered chapter sequence and shared lesson-path method. |
+| English writing guidance | [English mindset notes](mindsets/english/) | Load only the relevant collocation, lexical chunk, natural-writing or sentence-mining note. |
+| Harness improvement history | [General improvements](harness-improvements/general/) and [English improvements](harness-improvements/english/) | Read history only when directly relevant. |
 
-## Root resources
+## Shared learning method
 
-- [README.md](README.md)
-- Read [work shape, proof and completion](harness-constraints/1120-work-shape-proof-completion.md)
-  before any change and before reporting results, including self-review.
-- Look up unfamiliar terms and abbreviations in [Ubiquitous language](UBIQUITOUS-LANGUAGES.md).
-- Follow [harness-check](../.agents/skills/harness-check/SKILL.md) for Harness
-  status or User requirements checks.
-- See [Jev](JEV-AI.md) for project context, semantic scripts and criteria.
-- Read [UI controls](DESKTOP-CONTROL.md) before driving a web page or Windows app.
-- Only on request, use [Herdr TUI](HERDR-TUI.md) for the TUI, a pane or `herdr`,
-  and [Herdr desktop](HERDR-APP.md) for the app or `hc`. If the User says only
-  "Herdr", clarify which before reading either.
+For a requested lesson, course or learning path, use the shared
+[lesson-path skill](../.agents/skills/lesson-path/SKILL.md). It is the source of
+truth for the six lenses, active recall, error-led feedback, gap checks and the
+seven-day application plan. Routine BALE English practice stays one exercise per
+turn according to `BALE.json`.
+
+## Shared Harness routes
 
 ## TAG: [CONSTRAINTS]
 
@@ -125,19 +114,24 @@ They await approval and do not apply.
 - [Commit on main; branch or open a pull request only when the User asks](proposed-constraints/1210-commit-on-main.md) — `#143_CONSTRAINTS_1210`, `PRIORITY: [MEDIUM]`
 - [Keep fresh-session replays cheap and state their cost and gaps first](proposed-constraints/1210-cheap-replays.md) — `#144_CONSTRAINTS_1210`, `PRIORITY: [MEDIUM]`
 
-## Folder routes
-
 | Folder | Read when |
 | :--- | :--- |
-| [harness-improvements/](harness-improvements/general/) `[IMPROVE_HARNESS]` | Changing Harness guidance, tools, routing or workflows, or locating a record from `#015`. See completed plans for `#002`–`#014`. |
-| [plans/](plans/README.md) | Work spans sessions, contributors or dependencies, or needs recovery. |
-| [plans/active/](plans/active/README.md) | Resuming or coordinating work. None indexed. |
-| [plans/completed/](plans/completed/README.md) | Relevant execution history. |
-| [tickets/](tickets/README.md) | `$ticket-solving` or a supplied ticket source. |
-| [tickets/active/](tickets/active/README.md) | Creating, resuming or solving tickets. Default location. |
-| [tickets/completed/](tickets/completed/README.md) | Named history or a ticket dependency. |
-| [layers/](layers/README.md) | Step 4. [Layer 1](layers/layer-1/README.md) and [add-ons](layers/layer-1/agents/README.md), [Layer 2](layers/layer-2/README.md) and [hooks](layers/layer-2/hooks/README.md). |
-| [claude-instructions/](claude-instructions/README.md) | Claude model or platform, step 5. |
-| [agy-instructions/](agy-instructions/README.md) | Antigravity, step 5. |
-| [onboarding/](onboarding/README.md) | `$onboarding` or one flow. Load only that workspace. |
-| [templates/](templates/README.md) | Creating resources, choosing templates or checking IDs and metadata. Exclude example scaffolds from records. |
+| [harness-improvements](harness-improvements/general/) | Changing Harness guidance, tools, routing or workflows. |
+| [plans](plans/README.md) | Work spans sessions, contributors or dependencies, or needs recovery. |
+| [plans/active](plans/active/README.md) | Resuming or coordinating work. |
+| [plans/completed](plans/completed/README.md) | Relevant execution history is required. |
+| [tickets](tickets/README.md) | A ticket or ticket-solving workflow is in scope. |
+| [layers](layers/README.md) | Model layers or hooks are in scope. |
+| [claude-instructions](claude-instructions/README.md) | A Claude model or platform is in scope. |
+| [agy-instructions](agy-instructions/README.md) | Antigravity is in scope. |
+| [onboarding](onboarding/README.md) | An onboarding flow is requested. |
+| [templates](templates/README.md) | Creating resources or checking IDs and metadata. |
+
+## Root resources
+
+- [AGENTS.md](../AGENTS.md) — SDH identity, privacy and operating boundaries.
+- [BALE.json](BALE.json) — English practice and full-path protocol.
+- [Harness constraints](harness-constraints/README.md) — task authority and completion proof.
+- [Project constraints](project-constraints/README.md) — project-wide active rules.
+- [Lesson-path skill](../.agents/skills/lesson-path/SKILL.md) — source-based learning method.
+- [Lessons](../Lessons/) — saved courses, mentors and chapter guides.
