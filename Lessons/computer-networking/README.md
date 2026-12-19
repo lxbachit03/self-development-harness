@@ -26,10 +26,28 @@ Học các chương theo thứ tự dưới đây. Mỗi thư mục chương có
 | 6 | [Độ tin cậy và tắc nghẽn](06-reliability-and-congestion/README.md) | ACK, retransmission, bandwidth, bottleneck và congestion control. |
 | 7 | [Theo dấu một yêu cầu web](07-end-to-end-web-request/README.md) | Nối các khái niệm thành một luồng end-to-end. |
 | 8 | [OSI model: bảy lớp và mô hình năm lớp](08-osi-model/README.md) | So sánh mô hình năm lớp CNP3 dùng với bảy lớp OSI, nhất là ba lớp phía trên. |
+| 9 | [VPN: đường hầm và ranh giới tin cậy](09-vpn/README.md) | VPN client, VPN server, phần kết nối được mã hóa và giới hạn về riêng tư. |
+| 10 | [Proxy và Reverse Proxy](10-proxy-reverse-proxy/README.md) | Phân biệt proxy đứng trước client với reverse proxy đứng trước origin server. |
+| 11 | [Cloudflare: DNS, CDN và reverse proxy](11-cloudflare/README.md) | So sánh record Proxied với DNS-only và lần theo đường tới origin. |
+| 12 | [SSH và SSL/TLS: hai kiểu kết nối an toàn](12-ssh-ssl-tls/README.md) | SSH cho remote login và port forwarding; TLS bảo vệ các kết nối ứng dụng như HTTPS. |
+| 13 | [HTTP/HTTPS: request, response và TLS](13-http-https/README.md) | Đọc URI và cấu trúc request/response; phân biệt HTTP với HTTPS. |
+| 14 | [Thiết bị mạng: switch, router và các thiết bị lân cận](14-network-devices/README.md) | Phân biệt switch, router, access point, modem và firewall theo chức năng. |
 
-Chương 8 là phần mở rộng sau lộ trình bảy ngày. Bài tương tác đặt một câu so sánh
-OSI ở mức nền tảng; chương này dành riêng để hiểu sâu và thực hành đối chiếu hai
-mô hình.
+Các chương 8–14 là phần mở rộng sau lộ trình bảy ngày. Bài tương tác luyện nền tảng
+trong tuần đầu; những chương này giúp bạn đối chiếu mô hình mạng và lần theo các
+dịch vụ mạng thường gặp.
+
+## Nguồn bổ sung
+
+Các chương 9–14 dùng nguồn bổ sung được liệt kê theo chương; đã đọc ngày 18-12-2026.
+Tài liệu kỹ thuật Cloudflare ghi lần cập nhật gần nhất là 20–21-04-2026.
+
+- Chương 9: [What is a VPN?](https://www.cloudflare.com/learning/access-management/what-is-a-vpn/)
+- Chương 10: [What is a reverse proxy?](https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/), [What is SSL/TLS?](https://www.cloudflare.com/learning/ssl/what-is-ssl/)
+- Chương 11: [How Cloudflare DNS works](https://developers.cloudflare.com/fundamentals/concepts/how-cloudflare-works/), [Proxy status](https://developers.cloudflare.com/dns/proxy-status/), [What is a CDN?](https://www.cloudflare.com/learning/cdn/what-is-a-cdn/), [What is SSL/TLS?](https://www.cloudflare.com/learning/ssl/what-is-ssl/)
+- Chương 12: [What is SSH?](https://www.cloudflare.com/learning/access-management/what-is-ssh/), [RFC 4251 — SSH Protocol Architecture](https://datatracker.ietf.org/doc/rfc4251/), [What is SSL/TLS?](https://www.cloudflare.com/learning/ssl/what-is-ssl/)
+- Chương 13: CNP3, [The HyperText Transfer Protocol](https://beta.computer-networking.info/syllabus/default/protocols/http.html), và Cloudflare Learning Center, [What is HTTPS?](https://www.cloudflare.com/learning/ssl/what-is-https/); đã đọc ngày 18-12-2026.
+- Chương 14: Cisco, [What is computer networking?](https://www.cisco.com/site/us/en/learn/topics/networking/what-is-computer-networking.html), [What is Network Switching?](https://www.cisco.com/site/us/en/learn/topics/networking/what-is-network-switching.html), [How does a switch work?](https://www.cisco.com/site/us/en/learn/topics/small-business/network-switch-how.html), [What is a router?](https://www.cisco.com/site/us/en/learn/topics/small-business/what-is-a-router.html), [How does a router work?](https://www.cisco.com/site/us/en/learn/topics/small-business/how-does-a-router-work.html), [What is a wireless access point?](https://www.cisco.com/site/us/en/learn/topics/small-business/what-is-an-access-point.html), [What is Wi-Fi?](https://www.cisco.com/site/us/en/learn/topics/networking/what-is-wi-fi.html) và [What is a firewall?](https://www.cisco.com/site/us/en/learn/topics/security/what-is-a-firewall.html); đã đọc ngày 18-12-2026.
 
 ## Phạm vi tuần đầu
 

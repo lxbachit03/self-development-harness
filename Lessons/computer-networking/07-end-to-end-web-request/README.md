@@ -18,7 +18,7 @@ Nếu trang không mở ra, hãy tách câu hỏi theo lớp: tên có phân gi�
 
 ## Thực hành 45 phút
 
-Vẽ browser → name service → router(s) → server rồi vẽ đường response quay lại. Trên mỗi đoạn ghi layer, đơn vị dữ liệu và địa chỉ hoặc tên có liên quan. Cuối cùng, giải thích một trường hợp DNS không trả địa chỉ và một trường hợp HTTP trả `404`.
+Vẽ browser → name service → router(s) → server rồi vẽ đường response quay lại. Trên mỗi đoạn ghi layer, đơn vị dữ liệu và địa chỉ hoặc tên có liên quan. Cuối cùng, giải thích một trường hợp DNS không trả địa chỉ và một trường hợp HTTP response có status code `404`.
 
 ## Hoàn tất khi
 
@@ -26,4 +26,4 @@ Bạn có thể giải thích cả request lẫn response bằng sơ đồ và c
 
 ## Technical terms
 
-Tra [technical-terms.md](../technical-terms.md): DNS, Domain name, HTTP, TCP, Segment, Packet, Router, ACK, Congestion control.
+Tra [technical-terms.md](../technical-terms.md): DNS, Domain name, HTTP, HTTP status code, TCP, Segment, Packet, Router, ACK, Congestion control.
