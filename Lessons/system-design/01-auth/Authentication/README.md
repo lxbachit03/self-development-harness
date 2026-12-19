@@ -6,7 +6,7 @@ Giải thích được Authentication (AuthN) xác minh điều gì, authenticat
 
 ## Nguồn và phạm vi
 
-Đọc [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html), tập trung vào Introduction, Session Management, re-authentication, authentication errors, automated attacks và Logging and Monitoring. Phần này là góc nhìn thiết kế; không hướng dẫn chọn thuật toán hash hay cấu hình nhà cung cấp identity.
+Đọc [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html), tập trung vào Introduction, re-authentication, authentication errors, automated attacks và Logging and Monitoring; đọc thêm [OWASP Session Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) cho session identifier, cookie và vòng đời session. Phần này là góc nhìn thiết kế; không hướng dẫn chọn thuật toán hash hay cấu hình nhà cung cấp identity.
 
 ## Ý chính
 
@@ -16,6 +16,15 @@ Giải thích được Authentication (AuthN) xác minh điều gì, authenticat
 - Với thay đổi nhạy cảm hoặc sự kiện rủi ro như recovery/reset password hay hành vi đáng ngờ, nguồn khuyến nghị cân nhắc re-authentication. Đăng nhập ban đầu không phải lúc nào cũng đủ cho một thao tác nhạy cảm.
 - MFA và login throttling giúp chống tấn công tự động dựa trên password. Một kiểm soát riêng lẻ không bảo đảm bảo vệ hoàn toàn; nguồn khuyến nghị cách tiếp cận defense-in-depth.
 - Phản hồi login/recovery nên tránh tiết lộ account có tồn tại hay không. Logging và monitoring các lần thất bại giúp phát hiện và điều tra vấn đề.
+
+## Chuyên đề
+
+- [JWT-based Authentication](01-jwt-based-authentication/README.md): token claims, chữ ký, kiểm tra và vòng đời JWT.
+- [Session-based Authentication](02-session-based-authentication/README.md): session store, session identifier và cookie trình duyệt.
+- [Single Sign-On (SSO)](03-single-sign-on/README.md): mục tiêu đăng nhập một lần, các ứng dụng tin cậy một identity provider và giới hạn của SSO.
+- [OAuth 2.0](04-oauth-2-0/README.md): ủy quyền truy cập giới hạn; OAuth 2.0 không tự định nghĩa đăng nhập người dùng.
+- [OpenID Connect (OIDC)](05-openid-connect/README.md): lớp danh tính trên OAuth 2.0, ID token và luồng đăng nhập.
+- [Certificate Authentication / mTLS](06-certificate-mtls/README.md): client certificate trong TLS handshake và certificate-bound access token.
 
 ## Hãy tự nhớ
 
