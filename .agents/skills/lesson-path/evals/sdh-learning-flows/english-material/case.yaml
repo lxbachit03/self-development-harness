@@ -2,10 +2,10 @@ schema_version: "1.1"
 name: sdh-english-material
 expected_outcome: |
   Build a Vietnamese beginner path from the selected English learning source. The
-  course root has README.md, technical-terms.md, lesson-data.json, the built page,
+  course root has MENTOR.md, README.md, technical-terms.md, lesson-data.json, the built page,
   and one numbered chapter folder with README.md per learning unit. Cover the six
   lenses, active recall, error-led feedback, gap checks, five Level 2 A/B/C/D
-  questions, citations, and a seven-day plan. Build and validate the page.
+  questions, citations, and a seven-day plan. MENTOR.md is a source-bounded English learning mentor. Build and validate the page.
 ---
 tags: [lesson-path, sdh-learning, english]
 max_turns: 80

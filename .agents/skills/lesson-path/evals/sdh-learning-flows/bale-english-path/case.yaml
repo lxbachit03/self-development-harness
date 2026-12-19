@@ -2,10 +2,10 @@ schema_version: "1.1"
 name: sdh-bale-english-full-path
 expected_outcome: |
   Use the stated CEFR level and selected local source. Under Lessons/<slug>/, create
-  README.md, technical-terms.md, lesson-data.json, a built page, and one numbered
+  MENTOR.md, README.md, technical-terms.md, lesson-data.json, a built page, and one numbered
   chapter folder with a README.md for each distinct learning unit. The path covers
   all six lenses, active recall, error-led feedback, gap checks, five Level 2 A/B/C/D
-  questions, source citations, and a seven-day application plan.
+  questions, source citations, and a seven-day application plan. MENTOR.md defines a mentor tailored to the learner and English source.
 ---
 tags: [lesson-path, sdh-learning, bale]
 max_turns: 80

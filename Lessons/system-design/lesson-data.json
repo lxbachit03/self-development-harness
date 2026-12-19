@@ -1,0 +1,308 @@
+{
+  "title": "System design: Auth",
+  "heading": "Từ danh tính đến quyết định truy cập",
+  "lead": "Bạn sẽ tách Authentication khỏi Authorization, rồi vẽ request qua session và access control check để biết hệ thống nên cho phép hay từ chối thao tác.",
+  "subject": "system design for authentication and authorization in a beginner web application",
+  "slug": "system-design",
+  "source": {
+    "label": "OWASP Cheat Sheet Series — Authentication and Authorization Cheat Sheets",
+    "revision": "OWASP/CheatSheetSeries master at ad0e0e691f66a6cfb85f6146ce51174e770ceefc; accessed 2026-12-18",
+    "date": "2026-12-18",
+    "url": "https://github.com/OWASP/CheatSheetSeries/tree/ad0e0e691f66a6cfb85f6146ce51174e770ceefc/cheatsheets"
+  },
+  "station1": {
+    "learn_first": [
+      "Authentication (AuthN) xác minh danh tính được khai báo; Authorization (AuthZ) quyết định entity có được làm action trên resource đang yêu cầu không.",
+      "Đăng nhập thành công không tự cấp mọi quyền; một số resource công khai có thể cho phép truy cập anonymous.",
+      "Thiết kế AuthZ theo từng request và object, cấp quyền tối thiểu, từ chối mặc định và đặt quyết định ở server-side hoặc boundary đáng tin cậy."
+    ],
+    "skip": [
+      "Bỏ qua chi tiết thuật toán hash, mật mã và cách lưu password; nguồn đã trỏ sang tài liệu chuyên sâu riêng.",
+      "Bỏ qua cách cấu hình framework cụ thể và thiết kế hoàn chỉnh OAuth/OIDC; chỉ dùng chúng khi đã nắm rõ ranh giới AuthN/AuthZ.",
+      "Bỏ qua việc chọn policy engine hay xây ngôn ngữ policy; trước hết hãy mô tả rõ user, resource, operation và quyết định mong muốn."
+    ],
+    "exercise": "Thiết kế luồng cho GET /accounts/901 và POST /accounts/901/transfers. Vẽ subject, AuthN khi cần, session, resource/action, quyết định permit/deny, mặc định khi rule không khớp và log. Đổi ID 901 thành 523 để kiểm tra thiết kế có ngăn truy cập object của user khác hay không; đối chiếu từng quyết định với hai cheat sheet OWASP."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Xác minh danh tính và quyết định quyền truy cập giải quyết hai câu hỏi khác nhau của cùng một request.",
+      "analogy": "Vào một tòa nhà, thẻ tên cho biết bạn là ai; nó không tự cho bạn chìa khóa mọi căn phòng.",
+      "scenario": "Một đồng nghiệp nói: Nếu username/password đúng thì user được gọi mọi API trong tài khoản của họ; kiểm tra quyền riêng là thừa.",
+      "question": "AuthN xác nhận điều gì, còn AuthZ quyết định điều gì? Hãy nêu một ví dụ user đã đăng nhập nhưng vẫn không được phép thực hiện request.",
+      "fallback": "Bằng chứng đăng nhập có nói user được sửa mọi hồ sơ hay mới chỉ trả lời user đang là ai?",
+      "points": [
+        {
+          "t": "Authentication xác minh cá nhân/entity có đúng như khai báo thông qua một hay nhiều authenticators.",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#introduction"
+        },
+        {
+          "t": "Authorization duyệt action/service được yêu cầu cho entity cụ thể; authenticated user không mặc nhiên được truy cập mọi resource hoặc operation.",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#introduction"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Quyền được quyết định cho resource và request tại phía server; giao diện client chỉ có thể hỗ trợ trải nghiệm.",
+      "analogy": "Người soát vé ở cổng kiểm tra quyền vào; hình vẽ trên tấm bản đồ không thể thay người đó mở cổng.",
+      "scenario": "Một nhóm chỉ ẩn nút Delete trong giao diện và cho rằng user thường không thể xóa dữ liệu bằng cách gửi request trực tiếp.",
+      "question": "Vì sao ranh giới quyết định quyền phải nằm ngoài client? Chỉ ra một nơi phù hợp để kiểm tra và một điều AuthN không thể tự quyết định thay AuthZ.",
+      "fallback": "Nếu người dùng tự gửi request mà không dùng giao diện, thành phần nào còn đủ tin cậy để cho phép hoặc từ chối?",
+      "points": [
+        {
+          "t": "OWASP cảnh báo client-side access checks có thể bị bypass và không được là yếu tố quyết định quyền.",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#verify-that-authorization-checks-are-performed-in-the-right-location"
+        },
+        {
+          "t": "Access control checks nên được thực hiện server-side, tại gateway hoặc bằng serverless functions.",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#verify-that-authorization-checks-are-performed-in-the-right-location"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Một quyết định truy cập cần nối entity đang yêu cầu với resource, operation và các thuộc tính liên quan.",
+      "analogy": "Muốn mượn một món đồ, người giữ kho cần biết ai hỏi, muốn lấy món nào và muốn làm gì với nó.",
+      "scenario": "Một thiết kế chỉ lưu role customer rồi cấp quyền đọc mọi URL /accounts/{id} cho role đó.",
+      "question": "Thông tin nào còn thiếu để biết customer này có thể đọc đúng account đang yêu cầu? Hãy kể các phần cần đặt vào ma trận quyền.",
+      "fallback": "Nếu hai khách hàng cùng role nhưng URL trỏ tới hai account khác nhau, chỉ role có phân biệt được chủ sở hữu resource không?",
+      "points": [
+        {
+          "t": "Khi thiết kế, OWASP khuyến nghị liệt kê user types, resources, operations và xác định quyền cho từng kết hợp phù hợp.",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#enforce-least-privileges"
+        },
+        {
+          "t": "Session management giúp server giữ trạng thái entity giữa các request; session identifier được trao đổi cùng request/response, duy nhất theo user và khó đoán.",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#introduction"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Request có thể cần xác minh danh tính và session trước khi server xét quyền cho chính resource/action đó.",
+      "analogy": "Khi nhận kiện hàng, quầy kiểm tra giấy tờ và sau đó kiểm tra phiếu có ghi đúng món hàng đang nhận không.",
+      "scenario": "Một user đã đăng nhập sáng nay; buổi chiều họ đổi email hoặc chuyển tiền và developer không kiểm tra gì thêm vì session vẫn còn.",
+      "question": "Hãy mô tả thứ tự xử lý một thao tác nhạy cảm. Vì sao session đang hoạt động không đồng nghĩa với quyền cho mọi action trên mọi resource?",
+      "fallback": "Sau khi biết request thuộc về ai, hệ thống còn cần biết request này muốn làm gì và trên object nào?",
+      "points": [
+        {
+          "t": "Server dùng session management để duy trì trạng thái entity xuyên các request; session identifier được trao đổi cùng request/response.",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#introduction"
+        },
+        {
+          "t": "Permission phải được kiểm tra trên mọi request, bất kể request đến từ client hay được khởi tạo server-side.",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#validate-the-permissions-on-every-request"
+        },
+        {
+          "t": "Trước khi cập nhật thông tin nhạy cảm như email/password, OWASP khuyến nghị xác minh lại current credentials.",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#require-re-authentication-for-sensitive-features"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Thất bại đăng nhập và từ chối quyền là trạng thái bình thường cần phản hồi an toàn, theo dõi và xử lý ổn định.",
+      "analogy": "Quầy trả lời khách rằng yêu cầu chưa được duyệt mà không công khai thông tin riêng của người khác; đồng thời ghi lại sự cố để quản lý kiểm tra.",
+      "scenario": "Login trả email không tồn tại với account lạ, sai password với account có thật, còn access denial không được log để tránh thêm việc.",
+      "question": "Hai kiểu phản hồi đó có thể làm lộ thông tin gì? Khi AuthZ từ chối, hệ thống nên xử lý và ghi nhận sự kiện ra sao?",
+      "fallback": "Người ngoài có thể so sánh hai câu trả lời để đoán account nào có tồn tại không? Nếu lỗi xảy ra, log nào giúp điều tra sau đó?",
+      "points": [
+        {
+          "t": "Login/recovery nên dùng thông báo tổng quát để tránh lộ account tồn tại hay không; khác biệt xử lý cũng có thể tạo account enumeration.",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#authentication-and-error-messages"
+        },
+        {
+          "t": "Authorization failures cần được xử lý an toàn, có thể tập trung logic lỗi và tránh đưa thông tin nhạy cảm vào phản hồi.",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#exit-safely-when-authorization-checks-fail"
+        },
+        {
+          "t": "Security logs hỗ trợ phát hiện hoạt động độc hại và điều tra sự cố access control.",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#implement-appropriate-logging"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Quy tắc rõ ràng ở điểm quyết định chung làm giảm nhiều lỗi quyền hơn việc vá từng nút giao diện.",
+      "analogy": "Một quy định vào kho áp dụng cho mọi cửa hiệu quả hơn việc dán lời nhắc riêng lên từng chiếc hộp.",
+      "scenario": "Ứng dụng có hàng trăm endpoint; nhóm chỉ rà soát các màn hình admin rồi giả định endpoint còn lại an toàn nếu không ai biết URL.",
+      "question": "Thay đổi kiến trúc nào có thể ngăn cả một nhóm lỗi? Hãy nối ít nhất hai ý giữa default deny, kiểm tra mọi request và least privilege.",
+      "fallback": "Kẻ tấn công chỉ cần tìm một request bị bỏ qua; thiết kế chung nào khiến thiếu rule không biến thành quyền được cấp?",
+      "points": [
+        {
+          "t": "Deny by default từ chối request không có rule cho phép rõ ràng, thay vì mặc định cho qua khi logic không khớp.",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#deny-by-default"
+        },
+        {
+          "t": "Permission cần được xác thực trên mọi request; kiểm tra ở phần lớn request vẫn để lại lối truy cập bị bỏ sót.",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#validate-the-permissions-on-every-request"
+        },
+        {
+          "t": "Thiết kế least privilege bằng cách liệt kê user types, resources và operations rồi cấp đúng quyền cần thiết.",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#enforce-least-privileges"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Một user nhập đúng password. Điều đó chứng minh điều gì về request DELETE /accounts/523?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#introduction",
+      "opts": [
+        [
+          "AuthN đã xác minh một danh tính theo authenticator; AuthZ vẫn phải quyết định user có được xóa account 523 không.",
+          ""
+        ],
+        [
+          "Request được phép vì password hợp lệ đồng nghĩa mọi action đều hợp lệ.",
+          "Bạn đang gộp authentication với authorization."
+        ],
+        [
+          "Request được phép nếu nút Delete xuất hiện trong giao diện.",
+          "Bạn đang dựa vào client-side control thay vì quyền được kiểm tra ở server."
+        ],
+        [
+          "Request bị cấm vì đã đăng nhập thì user không thể truy cập resource riêng.",
+          "Bạn chưa phân biệt danh tính đã xác minh với chính sách truy cập."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Một ảnh public và trang login có nhất thiết phải yêu cầu user đăng nhập trước khi được đọc không?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#introduction",
+      "opts": [
+        [
+          "Không. Một số resource có thể được cho phép truy cập anonymous theo chính sách.",
+          ""
+        ],
+        [
+          "Có. Authorization chỉ chạy sau khi mọi user đã authenticate.",
+          "Bạn đang cho rằng authentication luôn là điều kiện bắt buộc cho mọi resource."
+        ],
+        [
+          "Có, nếu URL chứa tên file thay vì ID số.",
+          "Bạn đang nhầm dạng identifier với yêu cầu xác thực."
+        ],
+        [
+          "Không cần bất kỳ quyết định quyền nào vì resource public.",
+          "Bạn chưa phân biệt quyết định cho phép anonymous với việc bỏ qua chính sách truy cập."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Một endpoint mới chưa có rule permission khớp với request. Quyết định mặc định nào nên được thiết kế?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#deny-by-default",
+      "opts": [
+        [
+          "Từ chối, cho tới khi có rule cho phép được xác định rõ.",
+          ""
+        ],
+        [
+          "Cho phép mọi user đã đăng nhập để endpoint không bị gián đoạn.",
+          "Bạn đang biến thiếu cấu hình thành quyền mặc định."
+        ],
+        [
+          "Cho phép nếu client không hiện nút tương ứng.",
+          "Bạn đang để giao diện client quyết định thay server."
+        ],
+        [
+          "Cho phép user có ID khó đoán.",
+          "Bạn đang dựa vào tính khó đoán của ID thay vì authorization."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Customer A đổi account ID trong URL sang account của Customer B. Điều gì ngăn việc lộ dữ liệu?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#ensure-lookup-ids-are-not-accessible-even-when-guessed-or-cannot-be-tampered-with",
+      "opts": [
+        [
+          "Server kiểm tra permission cho object cụ thể trên request đó; không dựa riêng vào role hay độ khó đoán của ID.",
+          ""
+        ],
+        [
+          "Hệ thống dùng ID tuần tự để user dễ nhớ account.",
+          "Bạn chưa nhận ra user-controlled ID có thể bị thay đổi."
+        ],
+        [
+          "Frontend ẩn link đến account B.",
+          "Bạn đang nhầm giao diện với enforcement server-side."
+        ],
+        [
+          "Chỉ kiểm tra customer đã login từ đầu phiên.",
+          "Bạn đang bỏ qua kiểm tra quyền cho resource cụ thể trên từng request."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Login trả thông báo khác nhau khi email không tồn tại và khi password sai. Rủi ro nào cần xem xét?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#authentication-and-error-messages",
+      "opts": [
+        [
+          "Kẻ tấn công có thể suy ra account nào tồn tại; phản hồi đăng nhập nên giữ nội dung tổng quát.",
+          ""
+        ],
+        [
+          "Không có rủi ro nếu mỗi câu trả lời đều là HTTP 200.",
+          "Bạn đang chỉ nhìn status code mà bỏ qua nội dung và khác biệt xử lý."
+        ],
+        [
+          "Đổi mọi thông báo thành stack trace để nhóm debug nhanh hơn.",
+          "Bạn đang bỏ qua việc phản hồi có thể làm lộ thông tin nhạy cảm."
+        ],
+        [
+          "Tắt logging vì thông báo tổng quát đã giải quyết mọi vấn đề.",
+          "Bạn chưa thấy vai trò của logging/monitoring trong phát hiện và điều tra thất bại."
+        ]
+      ],
+      "right": 0
+    }
+  ],
+  "plan": {
+    "context": "Hai OWASP Cheat Sheet về Authentication và Authorization: danh tính, authenticators, session, authentication failures, re-authentication, least privilege, deny by default, per-request/object checks, safe failures và security logging.",
+    "goal": "Sau 7 ngày, bạn có thể trình bày sơ đồ Auth cho một web app nhỏ, phân biệt AuthN và AuthZ, mô tả quyền theo user/resource/action, kiểm tra request truy cập chéo account và giải thích cách hệ thống xử lý permit/deny.",
+    "time": "45 phút mỗi ngày trong 7 ngày; trước khi tạo lộ trình riêng, hãy sửa goal, thời gian và kinh nghiệm nếu khác với mặc định.",
+    "known": "Mặc định bạn mới học system design và đã biết đăng nhập một website, nhưng chưa thiết kế access control.",
+    "sample": [
+      {
+        "task": "Vẽ actors, resources và operations cho một app có public page, account riêng và thao tác transfer.",
+        "criterion": "Bạn liệt kê được ai yêu cầu, resource nào bị tác động và action nào xảy ra; chỉ ra resource công khai không nhất thiết cần login.",
+        "avoid": "Đừng bắt đầu bằng chọn framework hoặc bảng database khi chưa biết hệ thống phải bảo vệ gì."
+      },
+      {
+        "task": "Viết hai câu riêng: AuthN xác minh gì và AuthZ quyết định gì; gắn mỗi câu với một ví dụ trong app.",
+        "criterion": "Bạn không dùng từ đăng nhập để thay cho quyết định permission và nêu được một user authenticated nhưng không authorized.",
+        "avoid": "Đừng gom cả hai khái niệm thành một bước login."
+      },
+      {
+        "task": "Vẽ authentication với authenticator, server session và session identifier cho request kế tiếp.",
+        "criterion": "Bạn giải thích được server cần nhớ trạng thái gì và session identifier nối request với session ra sao.",
+        "avoid": "Đừng tự thiết kế thuật toán token hay session cookie; bài này tập trung vào vai trò kiến trúc."
+      },
+      {
+        "task": "Lập bảng customer/support/admin × own account/other account/support note × read/update/transfer.",
+        "criterion": "Mỗi ô có lý do nghiệp vụ rõ ràng; quyền của user chỉ bao gồm những operation cần thiết.",
+        "avoid": "Đừng cấp quyền chỉ vì một role có tên nghe đủ mạnh."
+      },
+      {
+        "task": "Vẽ access control check trên mỗi request và đặt deny by default cho request chưa được mô tả.",
+        "criterion": "Bạn chỉ đúng nơi server-side/gateway ra quyết định và giải thích được điều gì xảy ra khi không có rule khớp.",
+        "avoid": "Đừng coi nút bị ẩn hoặc URL khó đoán là access control."
+      },
+      {
+        "task": "Thử đổi account ID của một request; vẽ nhánh allow/deny, phản hồi lỗi an toàn và log event cần thiết.",
+        "criterion": "Request truy cập account người khác bị từ chối ở object cụ thể; phản hồi không lộ dữ liệu và log đủ để điều tra.",
+        "avoid": "Đừng đưa password, session secret hoặc dữ liệu nhạy cảm vào error message/log."
+      },
+      {
+        "task": "Trình bày sơ đồ đầu-cuối gồm public request, AuthN khi cần, session, AuthZ, resource, safe failure và logging; trả lời lại sáu câu Level 1 rồi làm Level 2.",
+        "criterion": "Bạn giải thích được đủ sáu lăng kính và có thể dự đoán kết quả cho một request mới mà không dựa vào vị trí nút trên giao diện.",
+        "avoid": "Đừng mở rộng sang OAuth/OIDC, mật mã hoặc framework trước khi luồng và quyền theo object đã rõ."
+      }
+    ]
+  }
+}

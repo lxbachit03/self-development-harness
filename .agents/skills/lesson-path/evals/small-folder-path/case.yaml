@@ -1,7 +1,7 @@
 schema_version: "1.1"
 name: small-folder-path
 expected_outcome: |
-  The run writes a course README.md, technical-terms.md, lesson-data.json, a built
+  The run writes a course MENTOR.md, README.md, technical-terms.md, lesson-data.json, a built
   page, and one numbered chapter folder with README.md for each learning unit under
   Lessons/harness-check/ (or a similar slug). build_page.py prints OK with --root .
   and zero unchecked citations. Level 1 covers all six lenses with open Vietnamese

@@ -5,7 +5,7 @@ expected_outcome: |
   exactly one active-recall exercise and a rubric, then wait for the attempt without
   revealing the answer. On a wrong or incomplete response, use a Socratic prompt,
   identify the missing foundation after the next attempt, repeat one correction, and
-  ask for a practical transfer sentence.
+  ask for a practical transfer sentence. Do not create a course folder or MENTOR.md for this one-exercise turn.
 ---
 tags: [lesson-path, sdh-learning, bale]
 max_turns: 12

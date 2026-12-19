@@ -2,6 +2,8 @@
 
 Nguồn chính: [Computer Networking: Principles, Protocols and Practice](https://beta.computer-networking.info/syllabus/default/index.html), ấn bản thứ ba trực tuyến, đọc ngày 18-12-2026.
 
+Mentor của course: [MENTOR.md](MENTOR.md).
+
 ## Mục tiêu
 
 Sau một tuần, bạn có thể vẽ và giải thích đường đi từ lúc nhập tên website đến khi trình duyệt nhận nội dung: tên miền, ứng dụng, các lớp giao thức, packet, router, phản hồi và tắc nghẽn. Bạn cũng phân biệt được mô hình năm lớp CNP3 dùng với mô hình tham chiếu bảy lớp OSI.

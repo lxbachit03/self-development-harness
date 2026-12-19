@@ -2,11 +2,11 @@ schema_version: "1.1"
 name: sdh-mindsets
 expected_outcome: |
   Build a Vietnamese beginner path from docs/mindsets/nhan-duyen.md. The course root
-  has README.md, technical-terms.md, lesson-data.json, the built page, and one
+  has MENTOR.md, README.md, technical-terms.md, lesson-data.json, the built page, and one
   numbered chapter folder with README.md per learning unit. Cover the six lenses,
   active recall, error-led feedback, gap checks, five Level 2 A/B/C/D questions,
   source citations, and a seven-day application plan without adding unsupported
-  claims.
+  claims. MENTOR.md is tailored to the selected source and stays within its evidence.
 ---
 tags: [lesson-path, sdh-learning, mindsets]
 max_turns: 80

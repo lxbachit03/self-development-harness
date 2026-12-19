@@ -1,0 +1,676 @@
+<title>System design: Auth</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column, a sticky station bar, stations stacked in learning order.
+   Built by lesson-path/scripts/build_page.py: edit lesson-data.json, not this page. */
+:root{
+  --bg:#f5f6f9; --surface:#ffffff; --ink:#18202f; --muted:#5b6578; --line:#dde1ea;
+  --accent:#2747d6; --accent-soft:#e6eafc; --mark:#fff1a8;
+  --ok:#17804a; --ok-bg:#e3f4ea; --part:#9a6200; --part-bg:#fcefd6; --bad:#b4232c; --bad-bg:#fbe4e5;
+  --f-display:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  --f-body:"Be Vietnam Pro","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10141d; --surface:#171d29; --ink:#e7eaf2; --muted:#9aa3b5; --line:#2a3242;
+  --accent:#8ea2ff; --accent-soft:#222c4d; --mark:#4d4413;
+  --ok:#5fd394; --ok-bg:#16301f; --part:#f2b84b; --part-bg:#33280f; --bad:#ff8a8f; --bad-bg:#3a1a1d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10141d; --surface:#171d29; --ink:#e7eaf2; --muted:#9aa3b5; --line:#2a3242;
+  --accent:#8ea2ff; --accent-soft:#222c4d; --mark:#4d4413;
+  --ok:#5fd394; --ok-bg:#16301f; --part:#f2b84b; --part-bg:#33280f; --bad:#ff8a8f; --bad-bg:#3a1a1d; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:780px;margin:0 auto;padding-block:32px 80px;display:grid;gap:40px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:2.1rem}
+h2{font-size:1.5rem}
+h3{font-size:1rem}
+p{margin:0}
+code,.path{font-family:var(--f-mono);font-size:.86em}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.lead{color:var(--muted);max-width:65ch}
+header.top{display:grid;gap:12px}
+.src{display:flex;flex-wrap:wrap;gap:8px;font-size:.85rem;color:var(--muted)}
+.src span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--surface)}
+nav.stations{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);
+  display:flex;gap:6px;overflow-x:auto;padding-block:10px}
+nav.stations a{flex:none;text-decoration:none;color:var(--ink);font-size:.85rem;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface)}
+nav.stations a:focus-visible,button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+section.station{display:grid;gap:18px;scroll-margin-top:70px}
+.station-head{display:grid;gap:6px}
+.pattern{font-size:.82rem;color:var(--muted)}
+.pattern b{color:var(--accent);font-weight:600}
+.stack{display:grid;gap:18px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:14px;min-width:0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+ul.tight{margin:0;padding-left:1.1em;display:grid;gap:6px}
+.keyline{background:linear-gradient(transparent 55%,var(--mark) 55%);font-weight:600}
+.scenario{border-left:3px solid var(--accent);padding-left:14px;display:grid;gap:6px}
+.q{font-weight:600}
+textarea,input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;font-weight:600;font-size:.9rem;border-radius:8px;padding:8px 14px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+button:disabled{opacity:.55;cursor:default}
+.meta{font-size:.82rem;color:var(--muted)}
+.pill{display:inline-block;font-size:.78rem;font-weight:700;padding:2px 10px;border-radius:999px}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.part{background:var(--part-bg);color:var(--part)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.pill.neutral{background:var(--accent-soft);color:var(--accent)}
+.feedback{display:grid;gap:10px;border-top:1px dashed var(--line);padding-top:14px}
+.socratic{background:var(--accent-soft);border-radius:8px;padding:10px 12px}
+.hint{background:var(--bg);border-radius:8px;padding:12px;display:grid;gap:6px}
+.answer{display:grid;gap:8px}
+.answer li .path{color:var(--muted)}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;background:var(--bg)}
+.opt input{margin-top:5px}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt.locked{cursor:default}
+.score{font-family:var(--f-display);font-size:1.4rem;font-variant-numeric:tabular-nums}
+.days{display:grid;gap:10px}
+.day{display:grid;grid-template-columns:64px 1fr;gap:12px;border-top:1px solid var(--line);padding-top:10px}
+.day:first-child{border-top:0;padding-top:0}
+.day .n{font-family:var(--f-display);font-weight:700;color:var(--accent)}
+.day dl{margin:0;display:grid;gap:4px;min-width:0}
+.day dt{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.day dd{margin:0 0 4px}
+.example-tag{font-size:.78rem;color:var(--part);font-weight:600}
+.example-tag.mine{color:var(--ok)}
+.status{font-size:.85rem;color:var(--muted)}
+.err{color:var(--bad)}
+.fields{display:grid;gap:10px}
+.fields label{display:grid;gap:4px;font-size:.88rem;font-weight:600}
+@media (prefers-reduced-motion:no-preference){button,.opt{transition:background .15s,border-color .15s}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <p class="eyebrow">Lộ trình học</p>
+    <h1 id="page-title"></h1>
+    <p class="lead" id="lead"></p>
+    <div class="src" id="src"></div>
+  </header>
+
+  <nav class="stations" aria-label="Các trạm">
+    <a href="#tram-1">1 · Học gì trước</a>
+    <a href="#level-1">Level 1 · Tư duy hệ thống</a>
+    <a href="#level-2">Level 2 · Dò lỗ hổng</a>
+    <a href="#lo-trinh">Lộ trình 7 ngày</a>
+  </nav>
+
+  <section class="station" id="tram-1">
+    <div class="station-head">
+      <p class="eyebrow">Trạm 1</p>
+      <h2>Học gì trước, bỏ qua gì</h2>
+      <p class="pattern">Theo mẫu <b>Cỗ máy phá đường cong học tập</b>: chỉ học phần dùng được ngay, bỏ hẳn phần còn lại, và làm một bài tập duy nhất.</p>
+    </div>
+    <div class="cols">
+      <div class="panel"><h3>Học trước</h3><ul class="tight" id="learn-first"></ul></div>
+      <div class="panel"><h3>Bỏ qua hoàn toàn</h3><ul class="tight" id="skip"></ul></div>
+      <div class="panel"><h3>Bài tập duy nhất</h3><p id="exercise"></p></div>
+    </div>
+  </section>
+
+  <section class="station" id="level-1">
+    <div class="station-head">
+      <p class="eyebrow" id="l1-count">Level 1</p>
+      <h2>Tư duy hệ thống: bạn tự trả lời</h2>
+      <p class="pattern">Theo mẫu <b>Mô phỏng sai lầm thật</b> và <b>Phiên dịch nội dung khó nhằn</b>. Mỗi câu là một tình huống dễ làm sai. Bạn viết câu trả lời bằng lời của mình, agent chấm. Nếu chưa đạt, agent hỏi lại một câu để bạn tự tìm chỗ sai. Đáp án mở sau 2 lần thử.</p>
+    </div>
+    <div id="l1" class="stack"></div>
+  </section>
+
+  <section class="station" id="level-2">
+    <div class="station-head">
+      <p class="eyebrow" id="l2-count">Level 2</p>
+      <h2>Máy dò lỗ hổng: chọn A, B, C hoặc D</h2>
+      <p class="pattern">Theo mẫu <b>Máy dò lỗ hổng ẩn</b>. Câu nào cũng trông đơn giản. Mỗi đáp án sai cho biết nền tảng nào của bạn còn thiếu.</p>
+    </div>
+    <div id="l2" class="stack"></div>
+    <div class="panel">
+      <div class="row"><span class="score" id="l2-score">0/0</span><span class="meta">câu đúng</span></div>
+      <div id="l2-gaps" class="meta"></div>
+    </div>
+  </section>
+
+  <section class="station" id="lo-trinh">
+    <div class="station-head">
+      <p class="eyebrow">Trạm cuối</p>
+      <h2>Lộ trình 7 ngày của riêng bạn</h2>
+      <p class="pattern">Theo mẫu <b>Kiến trúc sư lộ trình cá nhân</b>. Mỗi ngày có một nhiệm vụ 45 phút, một tiêu chí để biết đã đúng, và một việc không nên làm hôm đó. Lộ trình dùng kết quả Level 1 và Level 2 của bạn.</p>
+    </div>
+    <div class="panel">
+      <div class="fields">
+        <label for="goal">Mục tiêu thật của bạn <input type="text" id="goal"></label>
+        <label for="time">Thời gian <input type="text" id="time"></label>
+        <label for="known">Điều bạn đã biết <input type="text" id="known"></label>
+      </div>
+      <div class="row"><button class="primary" id="plan-btn">Lập lộ trình theo kết quả của tôi</button><span class="status" id="plan-status"></span></div>
+    </div>
+    <div class="panel">
+      <p class="example-tag" id="plan-tag"></p>
+      <div class="days" id="days"></div>
+      <p class="meta" id="plan-check"></p>
+    </div>
+  </section>
+</div>
+
+<script id="lesson-data" type="application/json">{
+ "title": "System design: Auth",
+ "heading": "Từ danh tính đến quyết định truy cập",
+ "lead": "Bạn sẽ tách Authentication khỏi Authorization, rồi vẽ request qua session và access control check để biết hệ thống nên cho phép hay từ chối thao tác.",
+ "subject": "system design for authentication and authorization in a beginner web application",
+ "slug": "system-design",
+ "source": {
+  "label": "OWASP Cheat Sheet Series — Authentication and Authorization Cheat Sheets",
+  "revision": "OWASP/CheatSheetSeries master at ad0e0e691f66a6cfb85f6146ce51174e770ceefc; accessed 2026-12-18",
+  "date": "2026-12-18",
+  "url": "https://github.com/OWASP/CheatSheetSeries/tree/ad0e0e691f66a6cfb85f6146ce51174e770ceefc/cheatsheets"
+ },
+ "station1": {
+  "learn_first": [
+   "Authentication (AuthN) xác minh danh tính được khai báo; Authorization (AuthZ) quyết định entity có được làm action trên resource đang yêu cầu không.",
+   "Đăng nhập thành công không tự cấp mọi quyền; một số resource công khai có thể cho phép truy cập anonymous.",
+   "Thiết kế AuthZ theo từng request và object, cấp quyền tối thiểu, từ chối mặc định và đặt quyết định ở server-side hoặc boundary đáng tin cậy."
+  ],
+  "skip": [
+   "Bỏ qua chi tiết thuật toán hash, mật mã và cách lưu password; nguồn đã trỏ sang tài liệu chuyên sâu riêng.",
+   "Bỏ qua cách cấu hình framework cụ thể và thiết kế hoàn chỉnh OAuth/OIDC; chỉ dùng chúng khi đã nắm rõ ranh giới AuthN/AuthZ.",
+   "Bỏ qua việc chọn policy engine hay xây ngôn ngữ policy; trước hết hãy mô tả rõ user, resource, operation và quyết định mong muốn."
+  ],
+  "exercise": "Thiết kế luồng cho GET /accounts/901 và POST /accounts/901/transfers. Vẽ subject, AuthN khi cần, session, resource/action, quyết định permit/deny, mặc định khi rule không khớp và log. Đổi ID 901 thành 523 để kiểm tra thiết kế có ngăn truy cập object của user khác hay không; đối chiếu từng quyết định với hai cheat sheet OWASP."
+ },
+ "level1": [
+  {
+   "lens": "purpose",
+   "keyline": "Xác minh danh tính và quyết định quyền truy cập giải quyết hai câu hỏi khác nhau của cùng một request.",
+   "analogy": "Vào một tòa nhà, thẻ tên cho biết bạn là ai; nó không tự cho bạn chìa khóa mọi căn phòng.",
+   "scenario": "Một đồng nghiệp nói: Nếu username/password đúng thì user được gọi mọi API trong tài khoản của họ; kiểm tra quyền riêng là thừa.",
+   "question": "AuthN xác nhận điều gì, còn AuthZ quyết định điều gì? Hãy nêu một ví dụ user đã đăng nhập nhưng vẫn không được phép thực hiện request.",
+   "fallback": "Bằng chứng đăng nhập có nói user được sửa mọi hồ sơ hay mới chỉ trả lời user đang là ai?",
+   "points": [
+    {
+     "t": "Authentication xác minh cá nhân/entity có đúng như khai báo thông qua một hay nhiều authenticators.",
+     "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#introduction"
+    },
+    {
+     "t": "Authorization duyệt action/service được yêu cầu cho entity cụ thể; authenticated user không mặc nhiên được truy cập mọi resource hoặc operation.",
+     "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#introduction"
+    }
+   ]
+  },
+  {
+   "lens": "boundary",
+   "keyline": "Quyền được quyết định cho resource và request tại phía server; giao diện client chỉ có thể hỗ trợ trải nghiệm.",
+   "analogy": "Người soát vé ở cổng kiểm tra quyền vào; hình vẽ trên tấm bản đồ không thể thay người đó mở cổng.",
+   "scenario": "Một nhóm chỉ ẩn nút Delete trong giao diện và cho rằng user thường không thể xóa dữ liệu bằng cách gửi request trực tiếp.",
+   "question": "Vì sao ranh giới quyết định quyền phải nằm ngoài client? Chỉ ra một nơi phù hợp để kiểm tra và một điều AuthN không thể tự quyết định thay AuthZ.",
+   "fallback": "Nếu người dùng tự gửi request mà không dùng giao diện, thành phần nào còn đủ tin cậy để cho phép hoặc từ chối?",
+   "points": [
+    {
+     "t": "OWASP cảnh báo client-side access checks có thể bị bypass và không được là yếu tố quyết định quyền.",
+     "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#verify-that-authorization-checks-are-performed-in-the-right-location"
+    },
+    {
+     "t": "Access control checks nên được thực hiện server-side, tại gateway hoặc bằng serverless functions.",
+     "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#verify-that-authorization-checks-are-performed-in-the-right-location"
+    }
+   ]
+  },
+  {
+   "lens": "parts",
+   "keyline": "Một quyết định truy cập cần nối entity đang yêu cầu với resource, operation và các thuộc tính liên quan.",
+   "analogy": "Muốn mượn một món đồ, người giữ kho cần biết ai hỏi, muốn lấy món nào và muốn làm gì với nó.",
+   "scenario": "Một thiết kế chỉ lưu role customer rồi cấp quyền đọc mọi URL /accounts/{id} cho role đó.",
+   "question": "Thông tin nào còn thiếu để biết customer này có thể đọc đúng account đang yêu cầu? Hãy kể các phần cần đặt vào ma trận quyền.",
+   "fallback": "Nếu hai khách hàng cùng role nhưng URL trỏ tới hai account khác nhau, chỉ role có phân biệt được chủ sở hữu resource không?",
+   "points": [
+    {
+     "t": "Khi thiết kế, OWASP khuyến nghị liệt kê user types, resources, operations và xác định quyền cho từng kết hợp phù hợp.",
+     "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#enforce-least-privileges"
+    },
+    {
+     "t": "Session management giúp server giữ trạng thái entity giữa các request; session identifier được trao đổi cùng request/response, duy nhất theo user và khó đoán.",
+     "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#introduction"
+    }
+   ]
+  },
+  {
+   "lens": "flow",
+   "keyline": "Request có thể cần xác minh danh tính và session trước khi server xét quyền cho chính resource/action đó.",
+   "analogy": "Khi nhận kiện hàng, quầy kiểm tra giấy tờ và sau đó kiểm tra phiếu có ghi đúng món hàng đang nhận không.",
+   "scenario": "Một user đã đăng nhập sáng nay; buổi chiều họ đổi email hoặc chuyển tiền và developer không kiểm tra gì thêm vì session vẫn còn.",
+   "question": "Hãy mô tả thứ tự xử lý một thao tác nhạy cảm. Vì sao session đang hoạt động không đồng nghĩa với quyền cho mọi action trên mọi resource?",
+   "fallback": "Sau khi biết request thuộc về ai, hệ thống còn cần biết request này muốn làm gì và trên object nào?",
+   "points": [
+    {
+     "t": "Server dùng session management để duy trì trạng thái entity xuyên các request; session identifier được trao đổi cùng request/response.",
+     "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#introduction"
+    },
+    {
+     "t": "Permission phải được kiểm tra trên mọi request, bất kể request đến từ client hay được khởi tạo server-side.",
+     "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#validate-the-permissions-on-every-request"
+    },
+    {
+     "t": "Trước khi cập nhật thông tin nhạy cảm như email/password, OWASP khuyến nghị xác minh lại current credentials.",
+     "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#require-re-authentication-for-sensitive-features"
+    }
+   ]
+  },
+  {
+   "lens": "feedback",
+   "keyline": "Thất bại đăng nhập và từ chối quyền là trạng thái bình thường cần phản hồi an toàn, theo dõi và xử lý ổn định.",
+   "analogy": "Quầy trả lời khách rằng yêu cầu chưa được duyệt mà không công khai thông tin riêng của người khác; đồng thời ghi lại sự cố để quản lý kiểm tra.",
+   "scenario": "Login trả email không tồn tại với account lạ, sai password với account có thật, còn access denial không được log để tránh thêm việc.",
+   "question": "Hai kiểu phản hồi đó có thể làm lộ thông tin gì? Khi AuthZ từ chối, hệ thống nên xử lý và ghi nhận sự kiện ra sao?",
+   "fallback": "Người ngoài có thể so sánh hai câu trả lời để đoán account nào có tồn tại không? Nếu lỗi xảy ra, log nào giúp điều tra sau đó?",
+   "points": [
+    {
+     "t": "Login/recovery nên dùng thông báo tổng quát để tránh lộ account tồn tại hay không; khác biệt xử lý cũng có thể tạo account enumeration.",
+     "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#authentication-and-error-messages"
+    },
+    {
+     "t": "Authorization failures cần được xử lý an toàn, có thể tập trung logic lỗi và tránh đưa thông tin nhạy cảm vào phản hồi.",
+     "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#exit-safely-when-authorization-checks-fail"
+    },
+    {
+     "t": "Security logs hỗ trợ phát hiện hoạt động độc hại và điều tra sự cố access control.",
+     "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#implement-appropriate-logging"
+    }
+   ]
+  },
+  {
+   "lens": "leverage",
+   "keyline": "Quy tắc rõ ràng ở điểm quyết định chung làm giảm nhiều lỗi quyền hơn việc vá từng nút giao diện.",
+   "analogy": "Một quy định vào kho áp dụng cho mọi cửa hiệu quả hơn việc dán lời nhắc riêng lên từng chiếc hộp.",
+   "scenario": "Ứng dụng có hàng trăm endpoint; nhóm chỉ rà soát các màn hình admin rồi giả định endpoint còn lại an toàn nếu không ai biết URL.",
+   "question": "Thay đổi kiến trúc nào có thể ngăn cả một nhóm lỗi? Hãy nối ít nhất hai ý giữa default deny, kiểm tra mọi request và least privilege.",
+   "fallback": "Kẻ tấn công chỉ cần tìm một request bị bỏ qua; thiết kế chung nào khiến thiếu rule không biến thành quyền được cấp?",
+   "points": [
+    {
+     "t": "Deny by default từ chối request không có rule cho phép rõ ràng, thay vì mặc định cho qua khi logic không khớp.",
+     "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#deny-by-default"
+    },
+    {
+     "t": "Permission cần được xác thực trên mọi request; kiểm tra ở phần lớn request vẫn để lại lối truy cập bị bỏ sót.",
+     "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#validate-the-permissions-on-every-request"
+    },
+    {
+     "t": "Thiết kế least privilege bằng cách liệt kê user types, resources và operations rồi cấp đúng quyền cần thiết.",
+     "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#enforce-least-privileges"
+    }
+   ]
+  }
+ ],
+ "level2": [
+  {
+   "q": "Một user nhập đúng password. Điều đó chứng minh điều gì về request DELETE /accounts/523?",
+   "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#introduction",
+   "opts": [
+    [
+     "AuthN đã xác minh một danh tính theo authenticator; AuthZ vẫn phải quyết định user có được xóa account 523 không.",
+     ""
+    ],
+    [
+     "Request được phép vì password hợp lệ đồng nghĩa mọi action đều hợp lệ.",
+     "Bạn đang gộp authentication với authorization."
+    ],
+    [
+     "Request được phép nếu nút Delete xuất hiện trong giao diện.",
+     "Bạn đang dựa vào client-side control thay vì quyền được kiểm tra ở server."
+    ],
+    [
+     "Request bị cấm vì đã đăng nhập thì user không thể truy cập resource riêng.",
+     "Bạn chưa phân biệt danh tính đã xác minh với chính sách truy cập."
+    ]
+   ],
+   "right": 0
+  },
+  {
+   "q": "Một ảnh public và trang login có nhất thiết phải yêu cầu user đăng nhập trước khi được đọc không?",
+   "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#introduction",
+   "opts": [
+    [
+     "Không. Một số resource có thể được cho phép truy cập anonymous theo chính sách.",
+     ""
+    ],
+    [
+     "Có. Authorization chỉ chạy sau khi mọi user đã authenticate.",
+     "Bạn đang cho rằng authentication luôn là điều kiện bắt buộc cho mọi resource."
+    ],
+    [
+     "Có, nếu URL chứa tên file thay vì ID số.",
+     "Bạn đang nhầm dạng identifier với yêu cầu xác thực."
+    ],
+    [
+     "Không cần bất kỳ quyết định quyền nào vì resource public.",
+     "Bạn chưa phân biệt quyết định cho phép anonymous với việc bỏ qua chính sách truy cập."
+    ]
+   ],
+   "right": 0
+  },
+  {
+   "q": "Một endpoint mới chưa có rule permission khớp với request. Quyết định mặc định nào nên được thiết kế?",
+   "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#deny-by-default",
+   "opts": [
+    [
+     "Từ chối, cho tới khi có rule cho phép được xác định rõ.",
+     ""
+    ],
+    [
+     "Cho phép mọi user đã đăng nhập để endpoint không bị gián đoạn.",
+     "Bạn đang biến thiếu cấu hình thành quyền mặc định."
+    ],
+    [
+     "Cho phép nếu client không hiện nút tương ứng.",
+     "Bạn đang để giao diện client quyết định thay server."
+    ],
+    [
+     "Cho phép user có ID khó đoán.",
+     "Bạn đang dựa vào tính khó đoán của ID thay vì authorization."
+    ]
+   ],
+   "right": 0
+  },
+  {
+   "q": "Customer A đổi account ID trong URL sang account của Customer B. Điều gì ngăn việc lộ dữ liệu?",
+   "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#ensure-lookup-ids-are-not-accessible-even-when-guessed-or-cannot-be-tampered-with",
+   "opts": [
+    [
+     "Server kiểm tra permission cho object cụ thể trên request đó; không dựa riêng vào role hay độ khó đoán của ID.",
+     ""
+    ],
+    [
+     "Hệ thống dùng ID tuần tự để user dễ nhớ account.",
+     "Bạn chưa nhận ra user-controlled ID có thể bị thay đổi."
+    ],
+    [
+     "Frontend ẩn link đến account B.",
+     "Bạn đang nhầm giao diện với enforcement server-side."
+    ],
+    [
+     "Chỉ kiểm tra customer đã login từ đầu phiên.",
+     "Bạn đang bỏ qua kiểm tra quyền cho resource cụ thể trên từng request."
+    ]
+   ],
+   "right": 0
+  },
+  {
+   "q": "Login trả thông báo khác nhau khi email không tồn tại và khi password sai. Rủi ro nào cần xem xét?",
+   "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#authentication-and-error-messages",
+   "opts": [
+    [
+     "Kẻ tấn công có thể suy ra account nào tồn tại; phản hồi đăng nhập nên giữ nội dung tổng quát.",
+     ""
+    ],
+    [
+     "Không có rủi ro nếu mỗi câu trả lời đều là HTTP 200.",
+     "Bạn đang chỉ nhìn status code mà bỏ qua nội dung và khác biệt xử lý."
+    ],
+    [
+     "Đổi mọi thông báo thành stack trace để nhóm debug nhanh hơn.",
+     "Bạn đang bỏ qua việc phản hồi có thể làm lộ thông tin nhạy cảm."
+    ],
+    [
+     "Tắt logging vì thông báo tổng quát đã giải quyết mọi vấn đề.",
+     "Bạn chưa thấy vai trò của logging/monitoring trong phát hiện và điều tra thất bại."
+    ]
+   ],
+   "right": 0
+  }
+ ],
+ "plan": {
+  "context": "Hai OWASP Cheat Sheet về Authentication và Authorization: danh tính, authenticators, session, authentication failures, re-authentication, least privilege, deny by default, per-request/object checks, safe failures và security logging.",
+  "goal": "Sau 7 ngày, bạn có thể trình bày sơ đồ Auth cho một web app nhỏ, phân biệt AuthN và AuthZ, mô tả quyền theo user/resource/action, kiểm tra request truy cập chéo account và giải thích cách hệ thống xử lý permit/deny.",
+  "time": "45 phút mỗi ngày trong 7 ngày; trước khi tạo lộ trình riêng, hãy sửa goal, thời gian và kinh nghiệm nếu khác với mặc định.",
+  "known": "Mặc định bạn mới học system design và đã biết đăng nhập một website, nhưng chưa thiết kế access control.",
+  "sample": [
+   {
+    "task": "Vẽ actors, resources và operations cho một app có public page, account riêng và thao tác transfer.",
+    "criterion": "Bạn liệt kê được ai yêu cầu, resource nào bị tác động và action nào xảy ra; chỉ ra resource công khai không nhất thiết cần login.",
+    "avoid": "Đừng bắt đầu bằng chọn framework hoặc bảng database khi chưa biết hệ thống phải bảo vệ gì."
+   },
+   {
+    "task": "Viết hai câu riêng: AuthN xác minh gì và AuthZ quyết định gì; gắn mỗi câu với một ví dụ trong app.",
+    "criterion": "Bạn không dùng từ đăng nhập để thay cho quyết định permission và nêu được một user authenticated nhưng không authorized.",
+    "avoid": "Đừng gom cả hai khái niệm thành một bước login."
+   },
+   {
+    "task": "Vẽ authentication với authenticator, server session và session identifier cho request kế tiếp.",
+    "criterion": "Bạn giải thích được server cần nhớ trạng thái gì và session identifier nối request với session ra sao.",
+    "avoid": "Đừng tự thiết kế thuật toán token hay session cookie; bài này tập trung vào vai trò kiến trúc."
+   },
+   {
+    "task": "Lập bảng customer/support/admin × own account/other account/support note × read/update/transfer.",
+    "criterion": "Mỗi ô có lý do nghiệp vụ rõ ràng; quyền của user chỉ bao gồm những operation cần thiết.",
+    "avoid": "Đừng cấp quyền chỉ vì một role có tên nghe đủ mạnh."
+   },
+   {
+    "task": "Vẽ access control check trên mỗi request và đặt deny by default cho request chưa được mô tả.",
+    "criterion": "Bạn chỉ đúng nơi server-side/gateway ra quyết định và giải thích được điều gì xảy ra khi không có rule khớp.",
+    "avoid": "Đừng coi nút bị ẩn hoặc URL khó đoán là access control."
+   },
+   {
+    "task": "Thử đổi account ID của một request; vẽ nhánh allow/deny, phản hồi lỗi an toàn và log event cần thiết.",
+    "criterion": "Request truy cập account người khác bị từ chối ở object cụ thể; phản hồi không lộ dữ liệu và log đủ để điều tra.",
+    "avoid": "Đừng đưa password, session secret hoặc dữ liệu nhạy cảm vào error message/log."
+   },
+   {
+    "task": "Trình bày sơ đồ đầu-cuối gồm public request, AuthN khi cần, session, AuthZ, resource, safe failure và logging; trả lời lại sáu câu Level 1 rồi làm Level 2.",
+    "criterion": "Bạn giải thích được đủ sáu lăng kính và có thể dự đoán kết quả cho một request mới mà không dựa vào vị trí nút trên giao diện.",
+    "avoid": "Đừng mở rộng sang OAuth/OIDC, mật mã hoặc framework trước khi luồng và quyền theo object đã rõ."
+   }
+  ]
+ }
+}</script>
+<script>
+const D = JSON.parse(document.getElementById("lesson-data").textContent);
+const LENS_NAMES = {purpose:"Mục đích", boundary:"Ranh giới", parts:"Thành phần", flow:"Kết nối và luồng", feedback:"Vòng phản hồi và trạng thái", leverage:"Điểm đòn bẩy"};
+const VERDICT = {dat:["Đạt","ok"], "mot-phan":["Đạt một phần","part"], "chua-dat":["Chưa đạt","bad"], self:["Chưa chấm tự động","neutral"]};
+const KEY = "lesson-path:" + D.slug + ":" + (D.source.revision || "");
+
+let state = {l1:{}, l2:{}, plan:null};
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) state = Object.assign(state, s); } catch(e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} }
+
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})) {
+    if (k === "class") el.className = v; else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  return el;
+}
+// Text with `backtick` spans becomes text and <code> nodes; never HTML.
+function rich(text){ return String(text).split("`").map((part, i) => i % 2 ? h("code", {}, part) : part); }
+
+let samplePromise = null;
+function getSample(){
+  if (!samplePromise) samplePromise = (window.claude && window.claude.use) ? window.claude.use("sample").catch(() => null) : Promise.resolve(null);
+  return samplePromise;
+}
+function errText(e, fallback){
+  return e && e.code === "rate_limited" ? "Đang bị giới hạn lượt, thử lại sau ít phút." :
+    e && e.code === "not_granted" ? "Bạn chưa cho phép trang hỏi Claude. Hãy tự đối chiếu bằng đáp án." : fallback;
+}
+
+function renderHeader(){
+  document.getElementById("page-title").textContent = D.heading;
+  document.getElementById("lead").textContent = D.lead;
+  const src = document.getElementById("src");
+  src.replaceChildren(h("span", {}, "Nguồn: ", h("code", {}, D.source.label)));
+  if (D.source.revision) src.append(h("span", {}, "Bản ", h("code", {}, D.source.revision)));
+  if (D.source.date) src.append(h("span", {}, "Ngày " + D.source.date));
+  const s1 = D.station1;
+  document.getElementById("learn-first").replaceChildren(...s1.learn_first.map(x => h("li", {}, rich(x))));
+  document.getElementById("skip").replaceChildren(...s1.skip.map(x => h("li", {}, rich(x))));
+  document.getElementById("exercise").replaceChildren(...rich(s1.exercise));
+  document.getElementById("l1-count").textContent = "Level 1 · " + D.level1.length + " câu";
+  document.getElementById("l2-count").textContent = "Level 2 · " + D.level2.length + " câu";
+  for (const k of ["goal","time","known"]) document.getElementById(k).value = D.plan[k];
+}
+
+async function grade(item, answer, attempt){
+  const sample = await getSample();
+  if (!sample) return {verdict:"self", hit:[], misconception:"", socratic:item.fallback, offline:true};
+  const prompt = [
+   "Bạn là giáo viên nghiêm khắc, dạy người mới hoàn toàn về " + D.subject + ".",
+   "Chấm câu trả lời mở của người học theo các ý chính bên dưới. Chỉ dựa vào các ý chính, không thêm kiến thức ngoài.",
+   "Tình huống: " + item.scenario,
+   "Câu hỏi: " + item.question,
+   "Các ý chính (bí mật, KHÔNG được nêu lại hay gợi lộ nội dung cụ thể cho người học):",
+   ...item.points.map((p,i) => (i+1) + ". " + p.t),
+   "Đây là lần thử thứ " + attempt + ".",
+   "Câu trả lời của người học: <<<" + answer + ">>>",
+   "Quy tắc chấm: 'dat' khi nêu đúng ít nhất 2 ý chính bằng lời của mình và không có hiểu sai; 'mot-phan' khi nêu đúng 1 ý hoặc đúng nhưng mơ hồ; 'chua-dat' khi không nêu đúng ý nào hoặc có hiểu sai nghiêm trọng.",
+   "Nếu chưa 'dat': viết đúng MỘT câu hỏi Socratic buộc người học tự phát hiện lập luận của mình hỏng ở đâu. Không đưa đáp án, không liệt kê ý còn thiếu.",
+   "Trả về JSON duy nhất, tiếng Việt, câu ngắn: {\"verdict\":\"dat|mot-phan|chua-dat\",\"hit\":[\"ý người học đã nói đúng, diễn đạt lại ngắn\"],\"misconception\":\"chỗ hiểu sai, hoặc chuỗi rỗng\",\"socratic\":\"một câu hỏi, hoặc chuỗi rỗng nếu dat\"}"
+  ].join("\n");
+  const r = await sample.json(prompt, {modelTier:"default"});
+  return {verdict: VERDICT[r && r.verdict] ? r.verdict : "chua-dat", hit: Array.isArray(r && r.hit) ? r.hit.map(String) : [],
+    misconception: String((r && r.misconception) || ""), socratic: String((r && r.socratic) || "")};
+}
+
+function renderL1(){
+  const root = document.getElementById("l1");
+  root.replaceChildren();
+  D.level1.forEach((item, i) => {
+    const st = state.l1[i] || (state.l1[i] = {attempts:[], revealed:false});
+    const ta = h("textarea", {id:"ans-"+i, "aria-label":"Câu trả lời của bạn", placeholder:"Viết câu trả lời bằng lời của bạn…"});
+    const status = h("span", {class:"status"});
+    const hintBox = h("div", {class:"hint", hidden:true},
+      h("p", {class:"eyebrow"}, "Câu then chốt"),
+      h("p", {}, h("span", {class:"keyline"}, rich(item.keyline))),
+      h("p", {class:"meta"}, "So sánh đời thường: ", rich(item.analogy)));
+    const fb = h("div", {class:"feedback"});
+    const last = st.attempts[st.attempts.length-1];
+    const passed = st.attempts.some(a => a.result && a.result.verdict === "dat");
+    const canReveal = passed || st.attempts.length >= 2;
+
+    if (last) {
+      const r = last.result || {};
+      const [label, cls] = VERDICT[r.verdict] || VERDICT.self;
+      fb.append(h("div", {class:"row"}, h("span", {class:"pill "+cls}, label), h("span", {class:"meta"}, "Lần thử " + st.attempts.length)));
+      if (r.offline) fb.append(h("p", {class:"meta"}, "Trang này chỉ chấm tự động khi mở trong Claude. Hãy tự đối chiếu với câu hỏi bên dưới."));
+      if (r.hit && r.hit.length) fb.append(h("div", {}, h("p", {class:"eyebrow"}, "Bạn đã nói được"), h("ul", {class:"tight"}, r.hit.map(x => h("li", {}, x)))));
+      if (r.misconception) fb.append(h("p", {}, h("b", {}, "Chỗ hiểu sai: "), r.misconception));
+      if (r.socratic && r.verdict !== "dat") fb.append(h("div", {class:"socratic"}, h("p", {class:"eyebrow"}, "Tự hỏi lại mình"), h("p", {}, r.socratic)));
+    }
+    if (st.revealed) {
+      fb.append(h("div", {class:"answer"}, h("p", {class:"eyebrow"}, "Đáp án: các ý chính"),
+        h("ul", {class:"tight"}, item.points.map(p => h("li", {}, rich(p.t), " ", h("span", {class:"path"}, p.src))))));
+    }
+
+    const submit = h("button", {class:"primary", onclick: async () => {
+      const a = ta.value.trim();
+      if (a.length < 15) { status.textContent = "Viết ít nhất một hai câu để agent có cái để chấm."; return; }
+      submit.disabled = true; status.classList.remove("err"); status.textContent = "Agent đang chấm…";
+      try {
+        const result = await grade(item, a, st.attempts.length + 1);
+        st.attempts.push({answer:a, result}); save(); renderL1();
+      } catch (e) {
+        submit.disabled = false; status.textContent = errText(e, "Không chấm được lần này. Nộp lại để thử tiếp."); status.classList.add("err");
+      }
+    }}, st.attempts.length ? "Nộp lại" : "Nộp câu trả lời");
+    const hintBtn = h("button", {onclick: () => { hintBox.hidden = !hintBox.hidden; hintBtn.textContent = hintBox.hidden ? "Gợi ý: câu then chốt" : "Ẩn gợi ý"; }}, "Gợi ý: câu then chốt");
+    const reveal = h("button", {disabled: !canReveal || st.revealed, onclick: () => { st.revealed = true; save(); renderL1(); }},
+      st.revealed ? "Đã mở đáp án" : (canReveal ? "Xem đáp án" : "Xem đáp án (sau 2 lần thử)"));
+
+    if (last) ta.value = last.answer;
+    root.append(h("article", {class:"panel"},
+      h("div", {class:"row"}, h("span", {class:"pill neutral"}, (i+1) + " · " + (LENS_NAMES[item.lens] || item.lens))),
+      h("div", {class:"scenario"}, h("p", {class:"eyebrow"}, "Tình huống"), h("p", {}, rich(item.scenario)), h("p", {class:"q"}, rich(item.question))),
+      ta, h("div", {class:"row"}, submit, hintBtn, reveal, status), hintBox, (last || st.revealed) ? fb : null));
+  });
+}
+
+function gapsL2(){ return D.level2.map((m, i) => state.l2[i] != null && state.l2[i] !== m.right ? m.opts[state.l2[i]][1] : null).filter(Boolean); }
+
+function renderL2(){
+  const root = document.getElementById("l2");
+  root.replaceChildren();
+  D.level2.forEach((m, qi) => {
+    const chosen = state.l2[qi];
+    const locked = chosen != null;
+    const opts = m.opts.map(([text], oi) => {
+      const cls = ["opt"]; if (locked) cls.push("locked");
+      if (locked && oi === m.right) cls.push("right"); else if (locked && oi === chosen) cls.push("wrong");
+      const input = h("input", {type:"radio", name:"q"+qi, id:"q"+qi+"-"+oi, checked: chosen === oi, disabled: locked,
+        onchange: () => { state.l2[qi] = oi; save(); renderL2(); }});
+      return h("label", {class:cls.join(" "), for:"q"+qi+"-"+oi}, input, h("span", {}, h("b", {}, "ABCD"[oi] + ". "), rich(text)));
+    });
+    let note = null;
+    if (locked) {
+      const ok = chosen === m.right;
+      note = h("div", {class:"feedback"},
+        h("div", {class:"row"}, h("span", {class:"pill " + (ok ? "ok" : "bad")}, ok ? "Đúng" : "Sai"), h("span", {class:"path meta"}, m.src)),
+        ok ? h("p", {}, "Nền tảng này của bạn đã vững.") : h("p", {}, h("b", {}, "Nền tảng còn thiếu: "), rich(m.opts[chosen][1])));
+    }
+    root.append(h("article", {class:"panel"}, h("p", {class:"q"}, (qi+1) + ". ", rich(m.q)), h("div", {class:"opts"}, opts), note));
+  });
+  const done = Object.keys(state.l2).length;
+  const right = D.level2.filter((m, i) => state.l2[i] === m.right).length;
+  document.getElementById("l2-score").textContent = right + "/" + D.level2.length;
+  const gaps = gapsL2();
+  const g = document.getElementById("l2-gaps");
+  g.replaceChildren();
+  if (!done) g.textContent = "Chọn đáp án để thấy nền tảng còn thiếu.";
+  else if (!gaps.length) g.textContent = done === D.level2.length ? "Không lộ lỗ hổng nào. Nền tảng của bạn đã vững." : "Chưa lộ lỗ hổng nào. Làm tiếp các câu còn lại.";
+  else g.append(h("p", {class:"eyebrow"}, "Lỗ hổng đã lộ"), h("ul", {class:"tight"}, gaps.map(x => h("li", {}, rich(x)))));
+  if (done) g.append(h("div", {class:"row", style:"margin-top:10px"}, h("button", {onclick: () => { state.l2 = {}; save(); renderL2(); }}, "Làm lại Level 2")));
+}
+
+function renderPlan(){
+  const days = state.plan ? state.plan.days : D.plan.sample;
+  document.getElementById("days").replaceChildren(...days.map((d, i) => h("div", {class:"day"}, h("span", {class:"n"}, "Ngày " + (i+1)),
+    h("dl", {}, h("dt", {}, "Nhiệm vụ 45 phút"), h("dd", {}, rich(d.task)), h("dt", {}, "Biết đã đúng khi"), h("dd", {}, rich(d.criterion)), h("dt", {}, "Không làm hôm nay"), h("dd", {}, rich(d.avoid))))));
+  document.getElementById("plan-check").textContent = state.plan && state.plan.check ? "Vì sao lộ trình này tới được mục tiêu: " + state.plan.check : "";
+  const tag = document.getElementById("plan-tag");
+  tag.textContent = state.plan ? "Lộ trình của bạn, lập lúc " + state.plan.at : "Ví dụ: lộ trình mẫu, chưa dùng kết quả của bạn";
+  tag.classList.toggle("mine", !!state.plan);
+}
+
+document.getElementById("plan-btn").addEventListener("click", async () => {
+  const btn = document.getElementById("plan-btn"), status = document.getElementById("plan-status");
+  status.classList.remove("err");
+  const sample = await getSample();
+  if (!sample) { status.textContent = "Lập lộ trình cần mở trang trong Claude. Lộ trình mẫu vẫn dùng được."; return; }
+  const l1 = D.level1.map((item, i) => { const a = (state.l1[i] || {attempts:[]}).attempts; const r = a.length ? a[a.length-1].result : null;
+    return (LENS_NAMES[item.lens] || item.lens) + " – " + item.question + ": " + (r ? (VERDICT[r.verdict] || VERDICT.self)[0] + (r.misconception ? " (hiểu sai: " + r.misconception + ")" : "") : "chưa làm"); });
+  const gaps = gapsL2();
+  const prompt = [
+   "Bạn là kiến trúc sư lộ trình học. Người học hoàn toàn mới với " + D.subject + ".",
+   "Các phần của nguồn được phép dùng: " + D.plan.context,
+   "Mục tiêu thật: " + document.getElementById("goal").value,
+   "Thời gian: " + document.getElementById("time").value,
+   "Đã biết: " + document.getElementById("known").value,
+   "Kết quả Level 1 (tư duy hệ thống): " + l1.join("; "),
+   "Lỗ hổng Level 2: " + (gaps.length ? gaps.join("; ") : "chưa lộ lỗ hổng hoặc chưa làm"),
+   "Lập lộ trình 7 ngày. Mỗi ngày: một nhiệm vụ gói gọn trong 45 phút, một tiêu chí rõ ràng để người học biết mình làm đúng chưa, và một điều KHÔNG nên làm hôm đó để khỏi phí thời gian. Ưu tiên lấp các chỗ Chưa đạt và lỗ hổng trước.",
+   "Sau đó tự kiểm tra: nếu cả lộ trình không đưa người học tới mục tiêu, sửa lại cho tới khi được. Ghi lý do ngắn trong 'check'.",
+   "Trả về JSON duy nhất, tiếng Việt, câu ngắn: {\"days\":[{\"task\":\"...\",\"criterion\":\"...\",\"avoid\":\"...\"}],\"check\":\"...\"} với đúng 7 phần tử."
+  ].join("\n");
+  btn.disabled = true; status.textContent = "Agent đang lập lộ trình…";
+  try {
+    const out = await sample.json(prompt, {modelTier:"default"});
+    if (!out || !Array.isArray(out.days) || !out.days.length) throw {code:"shape"};
+    state.plan = {days: out.days.slice(0,7).map(d => ({task: String(d.task||""), criterion: String(d.criterion||""), avoid: String(d.avoid||"")})),
+      check: String(out.check||""), at: new Date().toLocaleString("vi-VN")};
+    save(); renderPlan(); status.textContent = "";
+  } catch (e) {
+    status.textContent = errText(e, "Không lập được lộ trình lần này. Bấm lại để thử tiếp."); status.classList.add("err");
+  } finally { btn.disabled = false; }
+});
+
+renderHeader(); renderL1(); renderL2(); renderPlan();
+</script>
