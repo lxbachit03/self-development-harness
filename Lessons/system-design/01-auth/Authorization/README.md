@@ -32,3 +32,5 @@ Bạn xây được ma trận entity/resource/action, giải thích được lea
 ## Technical terms
 
 Tra [technical-terms.md](../../technical-terms.md): Authorization (AuthZ), Subject, Resource, Operation/action, Least privilege, Deny by default, Access control check, Trust boundary, IDOR, Privilege escalation, RBAC, ABAC.
+
+Bài tương tác sáu lăng kính và lộ trình bảy ngày: [Authorization — quyết định quyền truy cập — bài tương tác](authorization.html), được tạo từ [lesson-data.json](lesson-data.json).

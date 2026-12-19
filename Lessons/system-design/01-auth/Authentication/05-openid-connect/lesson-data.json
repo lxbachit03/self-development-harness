@@ -1,0 +1,295 @@
+{
+  "title": "OpenID Connect (OIDC)",
+  "heading": "Hiểu OpenID Connect (OIDC) qua một luồng web",
+  "lead": "Vẽ được OIDC Authorization Code Flow và biết client kiểm tra ID token nào trước khi tạo session cho user Bạn sẽ dựng mô hình, tự nhớ các ý chính, chẩn đoán nhầm lẫn và áp dụng vào một tình huống thiết kế.",
+  "subject": "system design web development: OpenID Connect (OIDC)",
+  "slug": "05-openid-connect",
+  "source": {
+    "label": "OpenID Connect Core 1.0, Errata Set 2",
+    "revision": "Nguồn chính thức được dẫn trong hướng dẫn chương; đọc ngày 2026-12-19",
+    "date": "2026-12-19",
+    "url": "https://openid.net/specs/openid-connect-core-1_0.html"
+  },
+  "station1": {
+    "learn_first": [
+      "OIDC là identity layer trên OAuth 2.0. Client yêu cầu authentication bằng scope openid; OIDC trả ID Token chứa claims về sự kiện xác thực end-user. OIDC Core §1",
+      "ID Token và Access Token khác nhau: ID Token nói về Authentication cho client; Access Token được dùng để gọi protected resource. Đừng gửi ID Token tới API như thể nó là access token. OIDC Core §2",
+      "Theo Authorization Code Flow, RP nhận code qua redirect rồi đổi code tại token endpoint; sau đó kiểm tra ID Token trước khi tạo session cục bộ. OIDC Core §3.1"
+    ],
+    "skip": [
+      "Bỏ qua triển khai framework cụ thể; tập trung trước vào mục đích, ranh giới và luồng OpenID Connect (OIDC).",
+      "Bỏ qua cơ chế ngoài phạm vi nguồn của chương."
+    ],
+    "exercise": "Vẽ OIDC Authorization Code Flow cho một web app và API. Đánh dấu OP, RP, authorization endpoint, token endpoint, redirect URI, `state`, `nonce`, PKCE, code, ID Token, Access Token và app session. Thêm nhánh audience sai; RP phải từ chối trước khi tạo session."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "scenario": "Một team nói: “OAuth access token đã chứng minh user là ai; OIDC chỉ thêm vài field.”",
+      "keyline": "OIDC thêm identity layer và ID Token cho client xác minh sự kiện Authentication.",
+      "question": "ID Token xác nhận điều gì mà access token không nhằm trả lời? Hãy tách Authentication khỏi quyền gọi API.",
+      "fallback": "Nếu API cần access token, còn client cần biết danh tính user, mỗi token dành cho bên nhận nào?",
+      "analogy": "Hãy hình dung lễ tân xác minh giấy mời cho đúng người; tấm thẻ vào cửa của khách không phải chìa khóa từng phòng.",
+      "points": [
+        {
+          "t": "OIDC xây identity layer trên OAuth 2.0; scope `openid` yêu cầu Authentication và kết quả có ID Token.",
+          "src": "https://openid.net/specs/openid-connect-core-1_0.html#Introduction"
+        },
+        {
+          "t": "ID Token dành cho client về sự kiện Authentication; access token dành cho protected resource.",
+          "src": "https://openid.net/specs/openid-connect-core-1_0.html#IDToken"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "scenario": "Một web app gửi ID Token đến API rồi API dùng nó như access token vì cả hai đều là JWT.",
+      "keyline": "Token được gửi tới đúng bên nhận và đúng mục đích; ID Token không thay access token.",
+      "question": "RP nên kiểm tra ID Token nào, còn Resource Server nhận token nào? Vì sao đổi chỗ hai token phá ranh giới?",
+      "fallback": "Token được phát cho client để đăng nhập hay cho API để truy cập resource?",
+      "analogy": "Hãy hình dung lễ tân xác minh giấy mời cho đúng người; tấm thẻ vào cửa của khách không phải chìa khóa từng phòng.",
+      "points": [
+        {
+          "t": "Client dùng ID Token để xác minh Authentication; API/resource server dùng access token cho resource.",
+          "src": "https://openid.net/specs/openid-connect-core-1_0.html#IDToken"
+        },
+        {
+          "t": "Client phải kiểm tra audience và issuer của ID Token theo đúng client và OP mong đợi.",
+          "src": "https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "scenario": "Nhóm gọi cả OpenID Provider lẫn ứng dụng của họ là “server login”, không phân biệt ai xác thực và ai relying.",
+      "keyline": "OP xác thực user và phát response; RP kiểm tra response rồi tạo session ứng dụng.",
+      "question": "Hãy phân vai user, OP, RP, authorization server/token endpoint, ID Token và app session.",
+      "fallback": "Ai xác minh user ở phía OP, và ứng dụng nào phải xác minh kết quả rồi tạo session riêng?",
+      "analogy": "Hãy hình dung lễ tân xác minh giấy mời cho đúng người; tấm thẻ vào cửa của khách không phải chìa khóa từng phòng.",
+      "points": [
+        {
+          "t": "OIDC client/RP nhận authorization response từ OP và xử lý ID Token trước khi tạo session.",
+          "src": "https://openid.net/specs/openid-connect-core-1_0.html#CodeFlowAuth"
+        },
+        {
+          "t": "ID Token mang claims về sự kiện Authentication của end-user tới client.",
+          "src": "https://openid.net/specs/openid-connect-core-1_0.html#IDToken"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "scenario": "Developer nhận authorization code qua redirect và tạo session ngay, không đổi code hay kiểm tra ID Token.",
+      "keyline": "Authorization Code Flow đổi code tại token endpoint rồi RP xác minh ID Token trước khi cấp app session.",
+      "question": "Vẽ redirect, code exchange, kiểm tra ID Token và tạo session. Request nào bị từ chối nếu `aud` sai?",
+      "fallback": "Code có phải bằng chứng cuối cùng của danh tính user, hay RP còn cần đổi và xác minh response?",
+      "analogy": "Hãy hình dung lễ tân xác minh giấy mời cho đúng người; tấm thẻ vào cửa của khách không phải chìa khóa từng phòng.",
+      "points": [
+        {
+          "t": "Trong Authorization Code Flow, RP đổi authorization code tại token endpoint rồi xử lý token response.",
+          "src": "https://openid.net/specs/openid-connect-core-1_0.html#CodeFlowAuth"
+        },
+        {
+          "t": "RP xác minh chữ ký và các claim bắt buộc của ID Token trước khi tin sự kiện Authentication.",
+          "src": "https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "scenario": "Một ứng dụng chỉ kiểm tra chữ ký; nó bỏ qua `iss`, `aud`, `exp` và `nonce` vì token đã do OP ký.",
+      "keyline": "Chữ ký không thay thế kiểm tra issuer, audience, thời hạn và transaction binding.",
+      "question": "Nêu ít nhất ba điều kiện khiến RP phải từ chối ID Token dù chữ ký hợp lệ.",
+      "fallback": "Token có đúng issuer và client nhận dự kiến không, còn phiên đăng nhập ban đầu có khớp không?",
+      "analogy": "Hãy hình dung lễ tân xác minh giấy mời cho đúng người; tấm thẻ vào cửa của khách không phải chìa khóa từng phòng.",
+      "points": [
+        {
+          "t": "OIDC yêu cầu RP kiểm tra chữ ký và claim như `iss`, `aud`, `exp`, cùng `nonce` khi được dùng.",
+          "src": "https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation"
+        },
+        {
+          "t": "RFC 9700 khuyến nghị PKCE cho public client và ràng buộc request-response theo transaction cụ thể.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1.1"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "scenario": "Mỗi endpoint tự giải mã JWT theo cách khác nhau; nhóm cho rằng kiểm tra signature ở mọi nơi là đủ.",
+      "keyline": "Đưa kiểm tra token vào một luồng RP nhất quán: issuer, audience, thời hạn, nonce/state và loại token.",
+      "question": "Thay đổi nào giảm nguy cơ token nhầm loại hoặc nhầm client trên nhiều endpoint?",
+      "fallback": "Nếu một quy tắc xác minh bị bỏ quên ở một nơi, cách tổ chức luồng đăng nhập nào giảm lỗi lặp lại?",
+      "analogy": "Hãy hình dung lễ tân xác minh giấy mời cho đúng người; tấm thẻ vào cửa của khách không phải chìa khóa từng phòng.",
+      "points": [
+        {
+          "t": "Client phải xác minh ID Token theo quy tắc OIDC, gồm issuer, audience, chữ ký và thời hạn.",
+          "src": "https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation"
+        },
+        {
+          "t": "Dùng PKCE và ràng buộc transaction cho authorization response giảm nguy cơ code/response bị gắn với request khác.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1.1"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Một web app cần đăng nhập user qua OP rồi gọi API. Token nào dùng cho API?",
+      "src": "https://openid.net/specs/openid-connect-core-1_0.html#IDToken",
+      "opts": [
+        [
+          "Access Token dành cho request đến protected resource; ID Token dành cho client xác minh Authentication.",
+          ""
+        ],
+        [
+          "ID Token, vì nó luôn đại diện cho quyền truy cập API.",
+          "Bạn đang nhầm audience và mục đích của ID Token với access token."
+        ],
+        [
+          "Dùng hai token thay thế cho nhau vì cả hai có thể là JWT.",
+          "Bạn đang nhầm định dạng token với mục đích và bên nhận."
+        ],
+        [
+          "Không cần token nếu browser đã có cookie của OP.",
+          "Bạn chưa phân biệt session của OP với request API của ứng dụng."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "RP nhận ID Token có chữ ký hợp lệ nhưng `aud` không phải client ID của nó.",
+      "src": "https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation",
+      "opts": [
+        [
+          "Từ chối token; chữ ký đúng không sửa được sai audience.",
+          ""
+        ],
+        [
+          "Chấp nhận nếu email claim đúng.",
+          "Bạn chưa kiểm tra token có được phát cho đúng client không."
+        ],
+        [
+          "Gửi ID Token tới API để API xác minh lại.",
+          "Bạn đang dùng sai loại token và sai bên nhận."
+        ],
+        [
+          "Tạo session rồi kiểm tra `aud` ở request sau.",
+          "Bạn đang tạo session trước khi xác minh kết quả Authentication."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Trong Authorization Code Flow, khi nào RP tạo session cục bộ?",
+      "src": "https://openid.net/specs/openid-connect-core-1_0.html#CodeFlowAuth",
+      "opts": [
+        [
+          "Sau khi đổi code, xác minh ID Token và hoàn tất kiểm tra cần thiết.",
+          ""
+        ],
+        [
+          "Ngay khi browser quay về redirect URI với authorization code.",
+          "Bạn đang xem code như bằng chứng Authentication đã được xác minh."
+        ],
+        [
+          "Khi API nhận access token lần đầu.",
+          "Bạn đang gộp đăng nhập user với lần gọi resource server."
+        ],
+        [
+          "Khi thấy cookie của OP trong browser.",
+          "Bạn chưa phân biệt OP session với RP session."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Một public client bắt đầu OIDC Authorization Code Flow. Bảo vệ nào RFC 9700 khuyến nghị?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1.1",
+      "opts": [
+        [
+          "Dùng PKCE để ràng buộc authorization code với transaction của client.",
+          ""
+        ],
+        [
+          "Đưa client secret vào JavaScript để xác thực client.",
+          "Bạn chưa phân biệt public client với confidential client."
+        ],
+        [
+          "Bỏ `state` và `nonce` vì PKCE thay mọi ràng buộc.",
+          "Bạn đang coi một cơ chế là thay thế mọi transaction binding."
+        ],
+        [
+          "Chấp nhận redirect URI bất kỳ nếu TLS đang bật.",
+          "Bạn chưa kiểm soát đích trả về và liên kết response."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "RP xác minh chữ ký ID Token. Những kiểm tra nào còn cần?",
+      "src": "https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation",
+      "opts": [
+        [
+          "Các claim phù hợp như `iss`, `aud`, `exp` và `nonce` khi đã gửi.",
+          ""
+        ],
+        [
+          "Chỉ cần email đã được xác minh.",
+          "Bạn chưa kiểm tra issuer, audience và thời hạn của token."
+        ],
+        [
+          "Chỉ cần kiểm tra access token hết hạn.",
+          "Bạn đang kiểm tra nhầm token cho sự kiện Authentication."
+        ],
+        [
+          "Không cần kiểm tra gì thêm nếu HTTPS được dùng.",
+          "Bạn đang nhầm bảo vệ đường truyền với xác minh token."
+        ]
+      ],
+      "right": 0
+    }
+  ],
+  "plan": {
+    "context": "Hướng dẫn chương OpenID Connect (OIDC) và các nguồn chính thức được trích dẫn trong đó.",
+    "goal": "Sau 7 ngày, bạn có thể vẽ OIDC Authorization Code Flow, phân biệt ID Token với Access Token, và giải thích các bước RP xác minh trước khi tạo session.",
+    "time": "45 phút mỗi ngày trong 7 ngày; bạn có thể điều chỉnh trước khi tạo kế hoạch riêng.",
+    "known": "Mặc định bạn mới học system design web và biết các khái niệm cơ bản như request/response.",
+    "sample": [
+      {
+        "task": "Viết mục đích của OpenID Connect (OIDC) và nêu một tình huống web cần đến nó.",
+        "criterion": "Bạn nêu được mục đích và phân biệt nó với một cơ chế lân cận.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Vẽ trust boundary và ghi rõ bên nào chịu trách nhiệm trong OpenID Connect (OIDC).",
+        "criterion": "Bạn chỉ rõ bên tin cậy, bên không tin cậy và nơi cần xác minh.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Lập danh sách thành phần, vai trò hoặc dữ liệu chính của OpenID Connect (OIDC).",
+        "criterion": "Mỗi phần có một trách nhiệm rõ, không gộp Authentication với Authorization.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Vẽ request flow của OpenID Connect (OIDC) từ đầu đến cuối bằng mũi tên.",
+        "criterion": "Sơ đồ có thứ tự, dữ liệu trao đổi và ít nhất một điểm kiểm tra.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Vẽ một nhánh lỗi, hết hạn hoặc thu hồi liên quan đến OpenID Connect (OIDC).",
+        "criterion": "Bạn mô tả được kết quả an toàn khi trạng thái hoặc credential không còn hợp lệ.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Tìm một rủi ro do cấu hình sai và đề xuất một kiểm tra phòng ngừa.",
+        "criterion": "Đề xuất gắn với một ranh giới và có cách kiểm chứng được.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Tự trình bày lại sáu lăng kính và giải một tình huống thiết kế mới về OpenID Connect (OIDC).",
+        "criterion": "Bạn giải thích được purpose, boundary, parts, flow, feedback và leverage bằng lời của mình.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      }
+    ]
+  }
+}

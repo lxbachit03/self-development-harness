@@ -1,0 +1,171 @@
+{
+  "title": "JWT-based Authentication",
+  "heading": "JWT là dữ liệu có điều kiện tin cậy, không phải một nút Login",
+  "lead": "Bạn sẽ mô hình hóa issuer, client và resource server, rồi tự kiểm tra chữ ký, claims, mục đích token và trạng thái revoke.",
+  "subject": "system design for JWT-based authentication in web applications",
+  "slug": "01-jwt-based-authentication",
+  "source": {
+    "label": "OWASP JSON Web Token Cheat Sheet, RFC 7519 and RFC 8725",
+    "revision": "Các nguồn chính thức được dẫn trong hướng dẫn chương; đọc ngày 2026-12-19",
+    "date": "2026-12-19",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html"
+  },
+  "station1": {
+    "learn_first": [
+      "JWT là định dạng mang claims. Nó không tự định nghĩa đầy đủ protocol đăng nhập, issuer hay audience.",
+      "JWS thường có header, payload và chữ ký. Base64url chỉ là cách biểu diễn; chữ ký không làm payload bí mật.",
+      "Verifier phải ràng buộc thuật toán, key, issuer, audience và thời hạn theo đúng mục đích của token."
+    ],
+    "skip": [
+      "Bỏ qua API của thư viện JWT và cách tự viết thuật toán mật mã.",
+      "Bỏ qua thiết kế OAuth hoặc OIDC đầy đủ; chỉ dùng chúng để phân biệt mục đích token."
+    ],
+    "exercise": "Vẽ luồng user được xác minh, issuer phát hành JWT, client gửi token và resource server kiểm tra rồi chạy Authorization. Thêm nhánh token bị lộ trước khi hết hạn. Ghi rõ quyết định nào cần state server-side và đối chiếu với OWASP JWT cùng RFC 8725."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "JWT mang claims giữa các bên; protocol hoặc profile mới quy định ai phát hành, ai nhận và token dùng cho mục đích nào.",
+      "analogy": "Một tờ giấy có dấu niêm phong giúp người nhận phát hiện bị sửa. Nó không tự nói ai được vào mọi căn phòng.",
+      "scenario": "Một nhóm nói: JWT chỉ cần thay session cookie là ứng dụng đã có một protocol authentication hoàn chỉnh.",
+      "question": "JWT giải quyết phần nào của luồng xác thực, và phần nào vẫn phải do protocol hoặc ứng dụng quy định? Hãy nêu một hậu quả nếu coi JWT là toàn bộ cơ chế đăng nhập.",
+      "fallback": "Định dạng token có tự cho biết issuer, audience và quyền trên từng resource không?",
+      "points": [
+        {"t": "JWT là định dạng compact để truyền claims giữa các bên, không phải protocol authentication hoàn chỉnh.", "src": "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html#introduction"},
+        {"t": "Mỗi ứng dụng phải biết token được phát hành bởi ai, dành cho audience nào và dùng trong profile nào.", "src": "https://www.rfc-editor.org/rfc/rfc8725.html#section-3"}
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Verifier phải chọn key và thuật toán từ cấu hình tin cậy, rồi kiểm tra issuer, audience và loại token.",
+      "analogy": "Người gác cổng chỉ nhận danh sách con dấu từ văn phòng đã đăng ký. Người đưa giấy không được tự chọn con dấu mà cổng sẽ tin.",
+      "scenario": "API chấp nhận mọi JWT có chữ ký hợp lệ và lấy kid trong header để tải key từ URL do token cung cấp.",
+      "question": "Ranh giới tin cậy nào bị phá vỡ? Hãy nêu ít nhất ba kiểm tra mà verifier cần làm ngoài việc gọi hàm verify chữ ký.",
+      "fallback": "Ai sở hữu danh sách issuer, key và thuật toán được chấp nhận: token hay cấu hình của API?",
+      "points": [
+        {"t": "Verifier không được lấy key tin cậy từ header của token và phải ràng buộc key với issuer đã biết.", "src": "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html#issuer-and-audience-confusion"},
+        {"t": "RFC 8725 yêu cầu kiểm tra thuật toán được phép, issuer, audience và các claim thời gian phù hợp với profile.", "src": "https://www.rfc-editor.org/rfc/rfc8725.html#section-3"}
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Một thiết kế JWT nối issuer, client, verifier, claims và resource server; mỗi phần có trách nhiệm riêng.",
+      "analogy": "Một gói hàng có nhãn, nội dung và dấu niêm phong. Người gửi, người nhận và người kiểm kho không làm cùng một việc.",
+      "scenario": "Developer gắn role=admin vào payload rồi cho rằng payload đó tự quyết định quyền truy cập.",
+      "question": "Hãy phân biệt header, payload, chữ ký, issuer, audience và bước Authorization. Vì sao claim trong payload không tự cấp quyền?",
+      "fallback": "Chữ ký chứng minh dữ liệu đến từ đâu có thay thế được quyết định user được làm gì trên object cụ thể không?",
+      "points": [
+        {"t": "JWS tuần tự hóa header, payload và chữ ký; payload có thể đọc được và chữ ký bảo vệ tính toàn vẹn hoặc nguồn phát hành.", "src": "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html#token-structure"},
+        {"t": "Authentication và Authorization là hai quyết định khác nhau; JWT claims không thay thế kiểm tra quyền trên resource và action.", "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html#introduction"}
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Sau khi authenticator xác minh user, issuer phát hành token; resource server xác minh token trước khi chạy Authorization.",
+      "analogy": "Quầy phát thẻ kiểm tra người xin thẻ. Quầy ở cửa kiểm tra thẻ, mục đích và phòng mà người đó muốn vào.",
+      "scenario": "Một API dùng token ngay sau khi decode payload. Nó không kiểm tra iss, aud, exp, nbf hoặc quyền trên resource được yêu cầu.",
+      "question": "Hãy vẽ thứ tự từ authentication đến quyết định permit hoặc deny. Đặt ít nhất bốn bước kiểm tra vào đúng vị trí trong flow.",
+      "fallback": "API đã biết token có thể đọc được. Nó còn phải xác minh điều gì trước khi tin subject và xử lý action?",
+      "points": [
+        {"t": "Luồng khái quát là authenticator xác minh user, issuer tạo token, client gửi token, resource server validate rồi mới quyết định Authorization.", "src": "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html#introduction"},
+        {"t": "Verifier cần kiểm tra chữ ký, issuer, audience và các claim thời gian như exp hoặc nbf khi profile yêu cầu.", "src": "https://www.rfc-editor.org/rfc/rfc8725.html#section-3"}
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "JWT không tự làm hệ thống stateless; denylist, session lookup và trạng thái refresh token tạo ra state phía server.",
+      "analogy": "Một vé có ngày hết hạn vẫn không đủ để cấm ngay vé bị mất nếu quầy không có danh sách vé đã hủy.",
+      "scenario": "Nhóm nói JWT luôn stateless. Sau đó họ tra revoked_tokens trên mỗi request để vô hiệu hóa token bị đánh cắp.",
+      "question": "Hệ thống đang giữ state ở đâu? So sánh hai cách revoke: danh sách hủy và thời hạn token ngắn. Mỗi cách đổi lấy điều gì?",
+      "fallback": "Nếu server phải nhớ token nào đã bị hủy, request còn độc lập hoàn toàn với trạng thái trước đó không?",
+      "points": [
+        {"t": "Denylist hoặc tra cứu trạng thái revoke khiến việc xác minh JWT phụ thuộc vào state phía server.", "src": "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html#jwt-revocation"},
+        {"t": "Token dài hơn làm việc thu hồi quyền khó hơn; thời hạn ngắn và refresh có thể giảm cửa sổ rủi ro nhưng cần thiết kế vòng đời.", "src": "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html#token-storage"}
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Giới hạn thuật toán và ràng buộc token với issuer, audience và type ở verifier chặn cả nhóm lỗi confusion.",
+      "analogy": "Một mẫu kiểm tra chung ở cổng kho ngăn nhiều loại hàng giả. Dán thêm cảnh báo lên từng kệ không tạo cùng mức bảo vệ.",
+      "scenario": "Ứng dụng có nhiều endpoint. Mỗi endpoint tự decode JWT theo cách khác nhau và chỉ một số endpoint kiểm tra audience.",
+      "question": "Điểm đòn bẩy nào nên được gom thành quy tắc dùng chung? Hãy giải thích vì sao kiểm tra tập trung giúp giảm lỗi hơn việc sửa từng endpoint.",
+      "fallback": "Kẻ tấn công chỉ cần tìm một endpoint bỏ sót. Quy tắc chung nào khiến endpoint đó không tự chọn cách xác minh yếu hơn?",
+      "points": [
+        {"t": "RFC 8725 khuyến nghị thuật toán được phép phải được cấu hình rõ và không suy ra từ token.", "src": "https://www.rfc-editor.org/rfc/rfc8725.html#section-3.1"},
+        {"t": "Issuer và audience confusion cần được ngăn bằng cách kiểm tra đúng issuer, audience và mục đích token ở mỗi verifier.", "src": "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html#issuer-and-audience-confusion"}
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Phát biểu nào đúng về JWT?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html#introduction",
+      "opts": [
+        ["JWT là định dạng mang claims; protocol hoặc profile vẫn phải quy định issuer, audience và mục đích dùng token.", ""],
+        ["JWT là một protocol login hoàn chỉnh nên không cần issuer.", "Bạn chưa phân biệt định dạng token với protocol authentication."],
+        ["JWT luôn mã hóa payload nên client không đọc được claims.", "Bạn đang nhầm chữ ký hoặc Base64url với mã hóa."],
+        ["JWT tự cấp quyền trên mọi resource nếu có claim role.", "Bạn đang gộp token validation với Authorization."]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Một JWS có chữ ký hợp lệ. Điều gì vẫn đúng?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html#token-structure",
+      "opts": [
+        ["Chữ ký giúp kiểm tra toàn vẹn và nguồn phát hành; payload không tự trở nên bí mật.", ""],
+        ["Chữ ký làm mọi claim bí mật với client.", "Bạn đang nhầm tính toàn vẹn với tính bí mật."],
+        ["Chữ ký chứng minh user được phép đọc mọi object.", "Bạn chưa tách token validation khỏi Authorization."],
+        ["Chữ ký cho phép verifier tin bất kỳ issuer nào.", "Bạn đang bỏ qua ranh giới issuer và key tin cậy."]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Verifier nên làm gì trước khi chấp nhận một JWT?",
+      "src": "https://www.rfc-editor.org/rfc/rfc8725.html#section-3",
+      "opts": [
+        ["Giới hạn thuật toán, dùng key tin cậy và kiểm tra issuer, audience cùng các claim thời gian cần thiết.", ""],
+        ["Tin thuật toán và key do header của token chỉ định.", "Bạn chưa biết token không được tự chọn trust configuration."],
+        ["Chỉ decode payload vì chữ ký đã được thư viện xử lý.", "Bạn đang bỏ qua xác minh chữ ký và các claim bắt buộc."],
+        ["Cho phép nếu claim role có giá trị admin.", "Bạn đang biến một claim thành quyết định Authorization không có ngữ cảnh."]
+      ],
+      "right": 0
+    },
+    {
+      "q": "JWT dùng denylist revoked_tokens cho mỗi request. Kết luận nào đúng?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html#jwt-revocation",
+      "opts": [
+        ["Cách dùng đó tạo state phía server, nên JWT không còn stateless theo nghĩa không lookup trạng thái.", ""],
+        ["JWT vẫn stateless tuyệt đối vì payload tự chứa mọi thông tin.", "Bạn chưa nhận ra denylist là trạng thái cần được tra cứu."],
+        ["Denylist biến JWT thành session cookie.", "Bạn đang nhầm cách revoke với cơ chế truyền session identifier."],
+        ["Denylist thay thế kiểm tra issuer và audience.", "Bạn đang gộp revoke state với token validation."]
+      ],
+      "right": 0
+    },
+    {
+      "q": "API nhận một ID token có chữ ký hợp lệ để gọi resource. Lỗi thiết kế nào cần xem xét?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html#introduction",
+      "opts": [
+        ["Không nên chấp nhận chỉ vì chữ ký đúng; verifier phải kiểm tra token type, issuer và audience đúng với endpoint.", ""],
+        ["Chữ ký đúng luôn đủ để dùng token ở mọi endpoint.", "Bạn chưa kiểm tra mục đích và audience của token."],
+        ["ID token luôn là token gọi API tốt hơn access token.", "Bạn đang nhầm mục đích của ID token với access token."],
+        ["Chỉ cần đổi tên claim role là API an toàn.", "Bạn đang dựa vào tên claim thay vì validation và Authorization."]
+      ],
+      "right": 0
+    }
+  ],
+  "plan": {
+    "context": "OWASP JSON Web Token Cheat Sheet, RFC 7519 và RFC 8725: cấu trúc JWT, JWS/JWE, claims, issuer/audience, validation, token type, revocation và vòng đời token.",
+    "goal": "Sau 7 ngày, bạn có thể vẽ và phản biện flow JWT cho một web API, chỉ ra trust boundary, các kiểm tra verifier, bước Authorization và đánh đổi revoke/state.",
+    "time": "45 phút mỗi ngày trong 7 ngày; hãy sửa goal và kinh nghiệm trước khi tạo kế hoạch riêng nếu cần.",
+    "known": "Mặc định bạn biết request/response HTTP và đăng nhập cơ bản, nhưng chưa thiết kế verifier JWT.",
+    "sample": [
+      {"task": "Viết ba câu phân biệt JWT, protocol authentication và Authorization.", "criterion": "Bạn nói rõ JWT mang claims nhưng không tự định nghĩa issuer, audience hoặc quyền trên resource.", "avoid": "Đừng bắt đầu bằng chọn thư viện."},
+      {"task": "Vẽ JWS gồm header, payload và signature; ghi dữ liệu nào người đọc được.", "criterion": "Bạn giải thích được chữ ký bảo vệ toàn vẹn nhưng không tạo bí mật.", "avoid": "Đừng gọi Base64url là encryption."},
+      {"task": "Vẽ issuer, client, verifier và resource server trong một flow.", "criterion": "Sơ đồ có thứ tự phát hành, gửi, validate và Authorization.", "avoid": "Đừng cho client tự quyết định permit hoặc deny."},
+      {"task": "Lập checklist verifier cho iss, aud, exp, nbf, algorithm và key.", "criterion": "Mỗi mục có lý do và nguồn tin cậy tương ứng.", "avoid": "Đừng lấy key hoặc algorithm từ token."},
+      {"task": "So sánh token ngắn hạn, refresh state và denylist khi token bị lộ.", "criterion": "Bạn nêu được state phát sinh và cửa sổ rủi ro của từng lựa chọn.", "avoid": "Đừng gọi JWT stateless chỉ vì payload tự chứa claims."},
+      {"task": "Kiểm tra request GET /accounts/42 với token có audience sai và token đúng nhưng không có quyền object.", "criterion": "Bạn tách được token bị từ chối ở validation và token hợp lệ nhưng bị deny ở Authorization.", "avoid": "Đừng dùng claim role làm quyền cuối cùng cho mọi object."},
+      {"task": "Trình bày lại sáu lăng kính và làm năm câu Level 2.", "criterion": "Bạn giải thích được purpose, boundary, parts, flow, feedback và leverage bằng flow JWT hoàn chỉnh.", "avoid": "Đừng mở rộng sang chi tiết cryptography ngoài phạm vi nguồn."}
+    ]
+  }
+}

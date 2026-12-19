@@ -33,3 +33,5 @@ Bạn phân biệt được session với cookie, mô tả được lookup serve
 ## Technical terms
 
 Tra [technical-terms.md](../../../technical-terms.md): Session management, session identifier, session cookie, session store, session rotation, session expiration.
+
+Bài tương tác sáu lăng kính và lộ trình bảy ngày: [Session-based Authentication — bài tương tác](02-session-based-authentication.html), được tạo từ [lesson-data.json](lesson-data.json).

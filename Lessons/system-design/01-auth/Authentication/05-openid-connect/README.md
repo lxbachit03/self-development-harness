@@ -42,3 +42,5 @@ Bạn giải thích được OIDC khác OAuth 2.0 thế nào, phân biệt hai t
 ## Technical terms
 
 Tra [technical-terms.md](../../../technical-terms.md): OIDC, OpenID Provider, Relying Party, ID Token, Access Token, Nonce, State parameter, PKCE.
+
+Bài tương tác sáu lăng kính và lộ trình bảy ngày: [OpenID Connect (OIDC) — bài tương tác](05-openid-connect.html), được tạo từ [lesson-data.json](lesson-data.json).

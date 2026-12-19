@@ -61,3 +61,5 @@ Bạn giải thích được AuthN khác AuthZ thế nào; vẽ được session
 ## Technical terms
 
 Tra [technical-terms.md](../technical-terms.md): Authentication (AuthN), Authorization (AuthZ), Authenticator, Digital identity, Session management, Subject, Resource, Operation/action, Least privilege, Deny by default, Access control check, IDOR, Security logging.
+
+Bài tương tác sáu lăng kính và kế hoạch 7 ngày cho chương Auth: [system-design.html](../system-design.html), được tạo từ [lesson-data.json](../lesson-data.json).

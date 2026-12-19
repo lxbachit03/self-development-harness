@@ -41,3 +41,5 @@ Bạn phân biệt được authentication, authenticator, digital identity và 
 ## Technical terms
 
 Tra [technical-terms.md](../../technical-terms.md): Authentication (AuthN), Authenticator, Digital identity, Identity proofing, Session management, Session identifier, MFA, Re-authentication, Account enumeration, Security logging.
+
+Bài tương tác sáu lăng kính và lộ trình bảy ngày: [Authentication — xác minh danh tính — bài tương tác](authentication.html), được tạo từ [lesson-data.json](lesson-data.json).

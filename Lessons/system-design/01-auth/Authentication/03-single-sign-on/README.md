@@ -44,3 +44,5 @@ Bạn giải thích được SSO là mục tiêu chứ không phải protocol, p
 ## Technical terms
 
 Tra [technical-terms.md](../../../technical-terms.md): SSO, Identity Provider, OpenID Provider, Relying Party, OIDC, ID Token.
+
+Bài tương tác sáu lăng kính và lộ trình bảy ngày: [Single Sign-On (SSO) — bài tương tác](03-single-sign-on.html), được tạo từ [lesson-data.json](lesson-data.json).

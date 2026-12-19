@@ -1,0 +1,295 @@
+{
+  "title": "Stateful và Stateless",
+  "heading": "Hiểu Stateful và Stateless qua một luồng web",
+  "lead": "Phân biệt HTTP stateless với state của ứng dụng; so sánh session-based và token-based auth theo nơi lưu trạng thái, khả năng revoke, scale và độ phức tạp vận hành. Bạn sẽ dựng mô hình, tự nhớ các ý chính, chẩn đoán nhầm lẫn và áp dụng vào một tình huống thiết kế.",
+  "subject": "system design web development: Stateful và Stateless",
+  "slug": "02-stateful-and-stateless",
+  "source": {
+    "label": "OWASP Session Management Cheat Sheet",
+    "revision": "Nguồn chính thức được dẫn trong hướng dẫn chương; đọc ngày 2026-12-19",
+    "date": "2026-12-19",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+  },
+  "station1": {
+    "learn_first": [
+      "HTTP request/response không tự nhớ tương tác trước đó. Ứng dụng có thể thêm session management để nối nhiều request thành một phiên. OWASP Session Management — Introduction",
+      "Stateful session: browser gửi opaque identifier; server tra trạng thái trong session store. Server dễ revoke hoặc cập nhật session, nhưng cần quản lý kho, thời hạn và chia sẻ state giữa các instance. OWASP Session Management",
+      "Stateless request: request được xử lý độc lập với request trước; điều này không có nghĩa resource, database hay cấu hình hệ thống không có state. OWASP REST Security"
+    ],
+    "skip": [
+      "Bỏ qua triển khai framework cụ thể; tập trung trước vào mục đích, ranh giới và luồng Stateful và Stateless.",
+      "Bỏ qua cơ chế ngoài phạm vi nguồn của chương."
+    ],
+    "exercise": "Vẽ cùng một `GET /accounts/42` theo hai phương án: session store và token tự xác minh. Đánh dấu state ở browser, server, session store, key store và database. So sánh logout, revoke, đổi quyền và scale ngang; chọn phương án cho app cần thu hồi phiên ngay sau đổi password và nêu chi phí."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "HTTP request/response không tự nhớ tương tác trước đó. Ứng dụng có thể thêm session management để nối nhiều request thành một phiên. OWASP Session Management — Introduction",
+      "analogy": "Hãy hình dung mỗi lần gọi quầy là một tờ phiếu riêng: muốn nhớ khách cũ, hệ thống phải có sổ hoặc mang đủ thông tin theo.",
+      "scenario": "Một developer nói: “HTTP stateless nghĩa là ứng dụng không có database hay trạng thái nào”. Họ đã gộp hai nghĩa khác nhau của state.",
+      "question": "HTTP stateless nói điều gì về từng request? Vì sao ứng dụng vẫn có thể có database, session hoặc resource state?",
+      "fallback": "Điều gì trong nhận định của nhóm chưa được chứng minh khi xét mục đích? Hãy tìm một bước hoặc trách nhiệm còn thiếu.",
+      "points": [
+        {
+          "t": "HTTP request/response không tự nhớ tương tác trước đó. Ứng dụng có thể thêm session management để nối nhiều request thành một phiên. OWASP Session Management — Introduction",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#introduction"
+        },
+        {
+          "t": "Stateful session: browser gửi opaque identifier; server tra trạng thái trong session store. Server dễ revoke hoặc cập nhật session, nhưng cần quản lý kho, thời hạn và chia sẻ state giữa các instance. OWASP Session Management",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Stateless request: request được xử lý độc lập với request trước; điều này không có nghĩa resource, database hay cấu hình hệ thống không có state. OWASP REST Security",
+      "analogy": "Hãy hình dung sổ khách hàng nằm trong kho của quầy, còn phiếu số chỉ là chìa khóa tra cứu.",
+      "scenario": "Một API nói là stateless nhưng mỗi request đều tra `revoked_tokens` và `session_status`. Team vẫn khẳng định server không giữ state.",
+      "question": "Trong hai mô hình session và token tự xác minh, state nằm ở những boundary nào? Khi nào việc tra denylist khiến request không còn stateless theo nghĩa kiến trúc?",
+      "fallback": "Điều gì trong nhận định của nhóm chưa được chứng minh khi xét ranh giới? Hãy tìm một bước hoặc trách nhiệm còn thiếu.",
+      "points": [
+        {
+          "t": "Stateless request: request được xử lý độc lập với request trước; điều này không có nghĩa resource, database hay cấu hình hệ thống không có state. OWASP REST Security",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html"
+        },
+        {
+          "t": "JWT không đồng nghĩa stateless. Nếu mỗi request kiểm tra denylist, session status hoặc database, kiến trúc vẫn phụ thuộc state phía server. Signed JWT cũng không làm claims bí mật. OWASP JWT · REST Security",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html#jwt-revocation"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Stateless API không có nghĩa bỏ Authorization; mỗi request vẫn cần được kiểm tra cho đúng subject, action và resource. OWASP REST Security",
+      "analogy": "Hãy hình dung hai cách đưa vé: một vé chỉ là số tra sổ, một vé chứa thông tin để người gác tự kiểm tra.",
+      "scenario": "Một team chọn JWT vì nghĩ token tự xác minh sẽ tự cấp quyền. Họ không mô tả key, policy, resource hay Authorization.",
+      "question": "Hãy liệt kê các phần cần có trong session-based và token-based auth: identifier/token, store hoặc key, verifier, resource và Authorization. Mỗi phần làm gì?",
+      "fallback": "Điều gì trong nhận định của nhóm chưa được chứng minh khi xét thành phần? Hãy tìm một bước hoặc trách nhiệm còn thiếu.",
+      "points": [
+        {
+          "t": "Stateless API không có nghĩa bỏ Authorization; mỗi request vẫn cần được kiểm tra cho đúng subject, action và resource. OWASP REST Security",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html"
+        },
+        {
+          "t": "Chọn theo yêu cầu: nhu cầu revoke ngay, dữ liệu cần cập nhật, nơi chạy verifier, số service nhận token, kích thước token, vận hành key/store và hậu quả khi token bị lộ",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "HTTP request/response không tự nhớ tương tác trước đó. Ứng dụng có thể thêm session management để nối nhiều request thành một phiên. OWASP Session Management — Introduction",
+      "analogy": "Hãy hình dung một chuyến giao hàng: một tuyến phải tra kho trung tâm, tuyến kia kiểm tra chữ ký trên phiếu rồi mới giao.",
+      "scenario": "Hai instance phục vụ cùng API. Instance B không biết session-local của instance A nên request sau bị mất danh tính.",
+      "question": "Mô tả flow request qua session store và flow request qua token tự xác minh. Trong mỗi flow, verifier lấy bằng chứng ở đâu trước khi chạy Authorization?",
+      "fallback": "Điều gì trong nhận định của nhóm chưa được chứng minh khi xét kết nối và luồng? Hãy tìm một bước hoặc trách nhiệm còn thiếu.",
+      "points": [
+        {
+          "t": "HTTP request/response không tự nhớ tương tác trước đó. Ứng dụng có thể thêm session management để nối nhiều request thành một phiên. OWASP Session Management — Introduction",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#introduction"
+        },
+        {
+          "t": "Stateful session: browser gửi opaque identifier; server tra trạng thái trong session store. Server dễ revoke hoặc cập nhật session, nhưng cần quản lý kho, thời hạn và chia sẻ state giữa các instance. OWASP Session Management",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Stateless request: request được xử lý độc lập với request trước; điều này không có nghĩa resource, database hay cấu hình hệ thống không có state. OWASP REST Security",
+      "analogy": "Hãy hình dung thẻ ra vào: một loại bị hủy ngay trong sổ, loại kia phải chờ hết hạn hoặc cần danh sách thu hồi.",
+      "scenario": "User đổi password. Session bị hủy ngay, nhưng access token dài hạn vẫn được chấp nhận vì team cho rằng JWT luôn stateless.",
+      "question": "So sánh logout, revoke, đổi quyền và key rotation giữa hai mô hình. Cơ chế nào tạo state server-side và đánh đổi vận hành nào xuất hiện?",
+      "fallback": "Điều gì trong nhận định của nhóm chưa được chứng minh khi xét vòng phản hồi và trạng thái? Hãy tìm một bước hoặc trách nhiệm còn thiếu.",
+      "points": [
+        {
+          "t": "Stateless request: request được xử lý độc lập với request trước; điều này không có nghĩa resource, database hay cấu hình hệ thống không có state. OWASP REST Security",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html"
+        },
+        {
+          "t": "JWT không đồng nghĩa stateless. Nếu mỗi request kiểm tra denylist, session status hoặc database, kiến trúc vẫn phụ thuộc state phía server. Signed JWT cũng không làm claims bí mật. OWASP JWT · REST Security",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html#jwt-revocation"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Stateless API không có nghĩa bỏ Authorization; mỗi request vẫn cần được kiểm tra cho đúng subject, action và resource. OWASP REST Security",
+      "analogy": "Hãy hình dung quyết định chọn sổ hay vé tự kiểm tra dựa trên yêu cầu đổi thẻ, số quầy và chi phí vận hành.",
+      "scenario": "Một nhóm chọn stateless chỉ vì muốn scale, dù product yêu cầu thu hồi phiên ngay và thay đổi quyền liên tục.",
+      "question": "Hãy lập tiêu chí chọn stateful hay stateless dựa trên revoke, cập nhật quyền, số service verifier, kích thước token, key/store và hậu quả khi token bị lộ.",
+      "fallback": "Điều gì trong nhận định của nhóm chưa được chứng minh khi xét điểm đòn bẩy? Hãy tìm một bước hoặc trách nhiệm còn thiếu.",
+      "points": [
+        {
+          "t": "Stateless API không có nghĩa bỏ Authorization; mỗi request vẫn cần được kiểm tra cho đúng subject, action và resource. OWASP REST Security",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html"
+        },
+        {
+          "t": "Chọn theo yêu cầu: nhu cầu revoke ngay, dữ liệu cần cập nhật, nơi chạy verifier, số service nhận token, kích thước token, vận hành key/store và hậu quả khi token bị lộ",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "HTTP stateless có đồng nghĩa hệ thống không có state nào không?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#introduction",
+      "opts": [
+        [
+          "HTTP request/response không tự nhớ tương tác trước đó. Ứng dụng có thể thêm session management để nối nhiều request thành một phiên. OWASP Session Management — Introduction",
+          ""
+        ],
+        [
+          "Cơ chế này tự cấp quyền lên mọi resource mà không cần Authorization riêng.",
+          "Bạn đang gộp cơ chế này với Authorization."
+        ],
+        [
+          "Client có thể tự quyết định kết quả; server không cần kiểm tra lại.",
+          "Bạn chưa đặt quyết định ở đúng trust boundary."
+        ],
+        [
+          "Tên gọi của cơ chế đủ để bảo đảm an toàn, không cần xem luồng và cấu hình.",
+          "Bạn đang suy ra bảo đảm từ tên gọi thay vì kiểm tra luồng."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Stateful session giữ trạng thái ở đâu và browser gửi gì?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+      "opts": [
+        [
+          "Cơ chế này tự cấp quyền lên mọi resource mà không cần Authorization riêng.",
+          "Bạn đang gộp cơ chế này với Authorization."
+        ],
+        [
+          "Client có thể tự quyết định kết quả; server không cần kiểm tra lại.",
+          "Bạn chưa đặt quyết định ở đúng trust boundary."
+        ],
+        [
+          "Tên gọi của cơ chế đủ để bảo đảm an toàn, không cần xem luồng và cấu hình.",
+          "Bạn đang suy ra bảo đảm từ tên gọi thay vì kiểm tra luồng."
+        ],
+        [
+          "Stateful session: browser gửi opaque identifier; server tra trạng thái trong session store. Server dễ revoke hoặc cập nhật session, nhưng cần quản lý kho, thời hạn và chia sẻ state giữa các instance. OWASP Session Management",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Khi nào một request được gọi là stateless theo nghĩa xử lý request?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html",
+      "opts": [
+        [
+          "Client có thể tự quyết định kết quả; server không cần kiểm tra lại.",
+          "Bạn chưa đặt quyết định ở đúng trust boundary."
+        ],
+        [
+          "Tên gọi của cơ chế đủ để bảo đảm an toàn, không cần xem luồng và cấu hình.",
+          "Bạn đang suy ra bảo đảm từ tên gọi thay vì kiểm tra luồng."
+        ],
+        [
+          "Stateless request: request được xử lý độc lập với request trước; điều này không có nghĩa resource, database hay cấu hình hệ thống không có state. OWASP REST Security",
+          ""
+        ],
+        [
+          "Cơ chế này tự cấp quyền lên mọi resource mà không cần Authorization riêng.",
+          "Bạn đang gộp cơ chế này với Authorization."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "JWT có luôn làm hệ thống không có state server-side không?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_Cheat_Sheet.html#jwt-revocation",
+      "opts": [
+        [
+          "Tên gọi của cơ chế đủ để bảo đảm an toàn, không cần xem luồng và cấu hình.",
+          "Bạn đang suy ra bảo đảm từ tên gọi thay vì kiểm tra luồng."
+        ],
+        [
+          "JWT không đồng nghĩa stateless. Nếu mỗi request kiểm tra denylist, session status hoặc database, kiến trúc vẫn phụ thuộc state phía server. Signed JWT cũng không làm claims bí mật. OWASP JWT · REST Security",
+          ""
+        ],
+        [
+          "Cơ chế này tự cấp quyền lên mọi resource mà không cần Authorization riêng.",
+          "Bạn đang gộp cơ chế này với Authorization."
+        ],
+        [
+          "Client có thể tự quyết định kết quả; server không cần kiểm tra lại.",
+          "Bạn chưa đặt quyết định ở đúng trust boundary."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Stateless API có thể bỏ qua Authorization không?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html",
+      "opts": [
+        [
+          "Stateless API không có nghĩa bỏ Authorization; mỗi request vẫn cần được kiểm tra cho đúng subject, action và resource. OWASP REST Security",
+          ""
+        ],
+        [
+          "Cơ chế này tự cấp quyền lên mọi resource mà không cần Authorization riêng.",
+          "Bạn đang gộp cơ chế này với Authorization."
+        ],
+        [
+          "Client có thể tự quyết định kết quả; server không cần kiểm tra lại.",
+          "Bạn chưa đặt quyết định ở đúng trust boundary."
+        ],
+        [
+          "Tên gọi của cơ chế đủ để bảo đảm an toàn, không cần xem luồng và cấu hình.",
+          "Bạn đang suy ra bảo đảm từ tên gọi thay vì kiểm tra luồng."
+        ]
+      ],
+      "right": 0
+    }
+  ],
+  "plan": {
+    "context": "Hướng dẫn chương Stateful và Stateless và các nguồn chính thức được trích dẫn trong đó.",
+    "goal": "Sau 7 ngày, bạn mô tả và áp dụng được Stateful và Stateless trong một sơ đồ web application, giải thích ranh giới, luồng, trạng thái và rủi ro cơ bản.",
+    "time": "45 phút mỗi ngày trong 7 ngày; bạn có thể điều chỉnh trước khi tạo kế hoạch riêng.",
+    "known": "Mặc định bạn mới học system design web và biết các khái niệm cơ bản như request/response.",
+    "sample": [
+      {
+        "task": "Viết định nghĩa riêng cho HTTP stateless và application state, kèm một ví dụ.",
+        "criterion": "Bạn không dùng stateless để nói rằng database hoặc resource không có state.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Vẽ browser, session store, key store, API và database cho hai phương án.",
+        "criterion": "Bạn chỉ rõ request nào phải lookup state và request nào có thể tự xác minh token.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Lập bảng so sánh session identifier với token tự xác minh và nơi giữ key/policy.",
+        "criterion": "Bạn phân biệt identifier với session record và token với Authorization decision.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Vẽ `GET /accounts/42` qua session store và qua token verifier.",
+        "criterion": "Mỗi sơ đồ có thứ tự lookup/verify rồi Authorization trên resource.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Thêm logout, đổi password, revoke và key rotation vào cả hai flow.",
+        "criterion": "Bạn nêu rõ thao tác nào cần state server-side và khi nào token còn hiệu lực.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Chọn app cần revoke ngay và app nhiều service verifier; đề xuất model cho từng app.",
+        "criterion": "Lựa chọn dựa trên yêu cầu và nêu chi phí store, key rotation hoặc consistency.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Giải tình huống: app dùng JWT nhưng tra `revoked_tokens` trên mọi request.",
+        "criterion": "Bạn giải thích được sáu lăng kính, vì sao JWT chưa chắc stateless và Authorization vẫn bắt buộc.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      }
+    ]
+  }
+}

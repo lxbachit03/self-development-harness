@@ -1,0 +1,295 @@
+{
+  "title": "Authorization — quyết định quyền truy cập",
+  "heading": "Hiểu Authorization — quyết định quyền truy cập qua một luồng web",
+  "lead": "Thiết kế được một quyết định AuthZ dựa trên entity, resource, operation và ngữ cảnh cần thiết; bảo đảm user chỉ nhận quyền tối thiểu và mọi request được kiểm tra ở server-side hoặc boundary đáng tin cậy. Bạn sẽ dựng mô hình, tự nhớ các ý chính, chẩn đoán nhầm lẫn và áp dụng vào một tình huống thiết kế.",
+  "subject": "system design web development: Authorization — quyết định quyền truy cập",
+  "slug": "authorization",
+  "source": {
+    "label": "OWASP Authorization Cheat Sheet",
+    "revision": "Nguồn chính thức được dẫn trong hướng dẫn chương; đọc ngày 2026-12-19",
+    "date": "2026-12-19",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+  },
+  "station1": {
+    "learn_first": [
+      "Authorization quyết định một action/service có được chấp thuận cho entity cụ thể không. User đã authenticated vẫn có thể không được phép đọc mọi resource hoặc thực hiện mọi operation; một resource công khai cũng có thể cho anonymous user truy cập",
+      "Khi thiết kế, liệt kê loại user, resource và operation như read/write/update/delete; quyết định user nào có thể làm gì trên resource nào. Nếu policy phụ thuộc attributes, hãy xác định các nhóm attribute cần xét",
+      "Least privilege cấp đúng những quyền tối thiểu cần cho công việc, cả giữa các resource khác nhau và giữa các mức quyền. Deny by default từ chối request không có rule cho phép rõ ràng"
+    ],
+    "skip": [
+      "Bỏ qua triển khai framework cụ thể; tập trung trước vào mục đích, ranh giới và luồng Authorization — quyết định quyền truy cập.",
+      "Bỏ qua cơ chế ngoài phạm vi nguồn của chương."
+    ],
+    "exercise": "Lập ma trận `customer/support/admin × own account/other account/support note × read/update/transfer`. Vẽ request `GET /accounts/523` đi qua authentication, object lookup và server-side authorization. Đặt deny by default, kiểm tra mọi request và một nhánh lỗi không lộ dữ liệu; đối chiếu với nguồn OWASP."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Authorization quyết định một action/service có được chấp thuận cho entity cụ thể không. User đã authenticated vẫn có thể không được phép đọc mọi resource hoặc thực hiện mọi operation; một resource công khai cũng có thể cho anonymous user truy cập",
+      "analogy": "Hãy hình dung người giữ kho: biết bạn là ai vẫn chưa cho biết bạn được lấy món đồ nào.",
+      "scenario": "Một user đã login thành công. Developer cho phép họ đọc mọi URL `/accounts/{id}` vì role là `customer`.",
+      "question": "Authorization phải quyết định điều gì sau khi AuthN đã xác minh user? Hãy nêu ví dụ user authenticated nhưng vẫn bị từ chối một action trên resource cụ thể.",
+      "fallback": "Điều gì trong nhận định của nhóm chưa được chứng minh khi xét mục đích? Hãy tìm một bước hoặc trách nhiệm còn thiếu.",
+      "points": [
+        {
+          "t": "Authorization quyết định một action/service có được chấp thuận cho entity cụ thể không. User đã authenticated vẫn có thể không được phép đọc mọi resource hoặc thực hiện mọi operation; một resource công khai cũng có thể cho anonymous user truy cập",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        },
+        {
+          "t": "Khi thiết kế, liệt kê loại user, resource và operation như read/write/update/delete; quyết định user nào có thể làm gì trên resource nào. Nếu policy phụ thuộc attributes, hãy xác định các nhóm attribute cần xét",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Least privilege cấp đúng những quyền tối thiểu cần cho công việc, cả giữa các resource khác nhau và giữa các mức quyền. Deny by default từ chối request không có rule cho phép rõ ràng",
+      "analogy": "Hãy hình dung cổng kho: bảng tên chỉ là đầu vào; người gác cổng còn kiểm tra đúng cửa và đúng thao tác.",
+      "scenario": "Ứng dụng chỉ ẩn nút Delete trên frontend. User vẫn có thể gửi trực tiếp `DELETE /accounts/523`.",
+      "question": "Ranh giới quyết định AuthZ nên nằm ở đâu? Hãy giải thích vì sao client-side check chỉ hỗ trợ giao diện và server/gateway phải kiểm tra quyền.",
+      "fallback": "Điều gì trong nhận định của nhóm chưa được chứng minh khi xét ranh giới? Hãy tìm một bước hoặc trách nhiệm còn thiếu.",
+      "points": [
+        {
+          "t": "Least privilege cấp đúng những quyền tối thiểu cần cho công việc, cả giữa các resource khác nhau và giữa các mức quyền. Deny by default từ chối request không có rule cho phép rõ ràng",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        },
+        {
+          "t": "Kiểm tra permission trên mọi request, cho đúng object/functionality. Không dựa vào việc ID khó đoán: user đổi ID trong URL không được phép xem object của người khác nếu không có permission",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Kiểm tra ở client chỉ giúp giao diện; logic quyết định quyền cần ở server-side, gateway hoặc serverless function. Khi check thất bại, xử lý an toàn, gom logic xử lý lỗi hợp lý và tránh đưa dữ liệu nhạy cảm vào phản hồi",
+      "analogy": "Hãy hình dung một phiếu mượn đồ: cần biết người mượn, món đồ, thao tác và điều kiện áp dụng.",
+      "scenario": "Policy chỉ lưu role `customer`, nhưng không lưu resource, operation hoặc quan hệ sở hữu.",
+      "question": "Hãy liệt kê các phần của một quyết định AuthZ: entity, resource, operation và attributes/context. Vì sao chỉ có role không đủ để ngăn truy cập chéo account?",
+      "fallback": "Điều gì trong nhận định của nhóm chưa được chứng minh khi xét thành phần? Hãy tìm một bước hoặc trách nhiệm còn thiếu.",
+      "points": [
+        {
+          "t": "Kiểm tra ở client chỉ giúp giao diện; logic quyết định quyền cần ở server-side, gateway hoặc serverless function. Khi check thất bại, xử lý an toàn, gom logic xử lý lỗi hợp lý và tránh đưa dữ liệu nhạy cảm vào phản hồi",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        },
+        {
+          "t": "Log truy cập cần đủ để phát hiện và điều tra, đồng thời không ghi thừa dữ liệu nhạy cảm",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Authorization quyết định một action/service có được chấp thuận cho entity cụ thể không. User đã authenticated vẫn có thể không được phép đọc mọi resource hoặc thực hiện mọi operation; một resource công khai cũng có thể cho anonymous user truy cập",
+      "analogy": "Hãy hình dung quầy giao hàng: kiểm tra người nhận, đối chiếu kiện hàng, rồi mới cho phép nhận hoặc từ chối.",
+      "scenario": "Endpoint kiểm tra quyền ở trang danh sách nhưng bỏ qua kiểm tra object khi request đổi ID từ `901` sang `523`.",
+      "question": "Mô tả flow `request → subject/resource/action → permission check → permit hoặc deny`. Bước nào phải lặp lại cho mọi request và object?",
+      "fallback": "Điều gì trong nhận định của nhóm chưa được chứng minh khi xét kết nối và luồng? Hãy tìm một bước hoặc trách nhiệm còn thiếu.",
+      "points": [
+        {
+          "t": "Authorization quyết định một action/service có được chấp thuận cho entity cụ thể không. User đã authenticated vẫn có thể không được phép đọc mọi resource hoặc thực hiện mọi operation; một resource công khai cũng có thể cho anonymous user truy cập",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        },
+        {
+          "t": "Khi thiết kế, liệt kê loại user, resource và operation như read/write/update/delete; quyết định user nào có thể làm gì trên resource nào. Nếu policy phụ thuộc attributes, hãy xác định các nhóm attribute cần xét",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Least privilege cấp đúng những quyền tối thiểu cần cho công việc, cả giữa các resource khác nhau và giữa các mức quyền. Deny by default từ chối request không có rule cho phép rõ ràng",
+      "analogy": "Hãy hình dung danh sách quyền có thể đổi: khi vai trò bị thu hồi, cửa tiếp theo phải từ chối ngay.",
+      "scenario": "Một user bị hạ quyền nhưng các endpoint vẫn dùng policy cũ trong cache. Team cũng trả stack trace khi check thất bại.",
+      "question": "Khi quyền thay đổi hoặc permission check thất bại, hệ thống nên phản hồi và ghi log thế nào? Hãy nêu vai trò của safe failure và security logging.",
+      "fallback": "Điều gì trong nhận định của nhóm chưa được chứng minh khi xét vòng phản hồi và trạng thái? Hãy tìm một bước hoặc trách nhiệm còn thiếu.",
+      "points": [
+        {
+          "t": "Least privilege cấp đúng những quyền tối thiểu cần cho công việc, cả giữa các resource khác nhau và giữa các mức quyền. Deny by default từ chối request không có rule cho phép rõ ràng",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        },
+        {
+          "t": "Kiểm tra permission trên mọi request, cho đúng object/functionality. Không dựa vào việc ID khó đoán: user đổi ID trong URL không được phép xem object của người khác nếu không có permission",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Kiểm tra ở client chỉ giúp giao diện; logic quyết định quyền cần ở server-side, gateway hoặc serverless function. Khi check thất bại, xử lý an toàn, gom logic xử lý lỗi hợp lý và tránh đưa dữ liệu nhạy cảm vào phản hồi",
+      "analogy": "Hãy hình dung một quy định chung ở cổng: mọi cửa dùng cùng nguyên tắc từ chối mặc định sẽ khó bỏ sót hơn.",
+      "scenario": "Hệ thống có hàng trăm endpoint. Nhóm chỉ kiểm tra các màn hình admin và cho phép mọi request không khớp policy để tránh gián đoạn.",
+      "question": "Hãy nối `least privilege`, `deny by default`, kiểm tra mọi request và server-side enforcement thành một thay đổi kiến trúc có thể giảm nhiều lỗi.",
+      "fallback": "Điều gì trong nhận định của nhóm chưa được chứng minh khi xét điểm đòn bẩy? Hãy tìm một bước hoặc trách nhiệm còn thiếu.",
+      "points": [
+        {
+          "t": "Kiểm tra ở client chỉ giúp giao diện; logic quyết định quyền cần ở server-side, gateway hoặc serverless function. Khi check thất bại, xử lý an toàn, gom logic xử lý lỗi hợp lý và tránh đưa dữ liệu nhạy cảm vào phản hồi",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        },
+        {
+          "t": "Log truy cập cần đủ để phát hiện và điều tra, đồng thời không ghi thừa dữ liệu nhạy cảm",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "User đã đăng nhập nhưng gọi `DELETE /accounts/523`. Điều gì còn phải được quyết định?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+      "opts": [
+        [
+          "Authorization quyết định một action/service có được chấp thuận cho entity cụ thể không. User đã authenticated vẫn có thể không được phép đọc mọi resource hoặc thực hiện mọi operation; một resource công khai cũng có thể cho anonymous user truy cập",
+          ""
+        ],
+        [
+          "Cơ chế này tự cấp quyền lên mọi resource mà không cần Authorization riêng.",
+          "Bạn đang gộp cơ chế này với Authorization."
+        ],
+        [
+          "Client có thể tự quyết định kết quả; server không cần kiểm tra lại.",
+          "Bạn chưa đặt quyết định ở đúng trust boundary."
+        ],
+        [
+          "Tên gọi của cơ chế đủ để bảo đảm an toàn, không cần xem luồng và cấu hình.",
+          "Bạn đang suy ra bảo đảm từ tên gọi thay vì kiểm tra luồng."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Một policy tối thiểu cần liệt kê những loại thông tin nào?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+      "opts": [
+        [
+          "Cơ chế này tự cấp quyền lên mọi resource mà không cần Authorization riêng.",
+          "Bạn đang gộp cơ chế này với Authorization."
+        ],
+        [
+          "Client có thể tự quyết định kết quả; server không cần kiểm tra lại.",
+          "Bạn chưa đặt quyết định ở đúng trust boundary."
+        ],
+        [
+          "Tên gọi của cơ chế đủ để bảo đảm an toàn, không cần xem luồng và cấu hình.",
+          "Bạn đang suy ra bảo đảm từ tên gọi thay vì kiểm tra luồng."
+        ],
+        [
+          "Khi thiết kế, liệt kê loại user, resource và operation như read/write/update/delete; quyết định user nào có thể làm gì trên resource nào. Nếu policy phụ thuộc attributes, hãy xác định các nhóm attribute cần xét",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Request không khớp rule permission nên nhận quyết định mặc định nào?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+      "opts": [
+        [
+          "Client có thể tự quyết định kết quả; server không cần kiểm tra lại.",
+          "Bạn chưa đặt quyết định ở đúng trust boundary."
+        ],
+        [
+          "Tên gọi của cơ chế đủ để bảo đảm an toàn, không cần xem luồng và cấu hình.",
+          "Bạn đang suy ra bảo đảm từ tên gọi thay vì kiểm tra luồng."
+        ],
+        [
+          "Least privilege cấp đúng những quyền tối thiểu cần cho công việc, cả giữa các resource khác nhau và giữa các mức quyền. Deny by default từ chối request không có rule cho phép rõ ràng",
+          ""
+        ],
+        [
+          "Cơ chế này tự cấp quyền lên mọi resource mà không cần Authorization riêng.",
+          "Bạn đang gộp cơ chế này với Authorization."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Customer A đổi ID trong URL sang account của Customer B. Điều gì ngăn IDOR?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+      "opts": [
+        [
+          "Tên gọi của cơ chế đủ để bảo đảm an toàn, không cần xem luồng và cấu hình.",
+          "Bạn đang suy ra bảo đảm từ tên gọi thay vì kiểm tra luồng."
+        ],
+        [
+          "Kiểm tra permission trên mọi request, cho đúng object/functionality. Không dựa vào việc ID khó đoán: user đổi ID trong URL không được phép xem object của người khác nếu không có permission",
+          ""
+        ],
+        [
+          "Cơ chế này tự cấp quyền lên mọi resource mà không cần Authorization riêng.",
+          "Bạn đang gộp cơ chế này với Authorization."
+        ],
+        [
+          "Client có thể tự quyết định kết quả; server không cần kiểm tra lại.",
+          "Bạn chưa đặt quyết định ở đúng trust boundary."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Vì sao ẩn nút Delete ở frontend không đủ, và log cần phục vụ việc gì?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+      "opts": [
+        [
+          "Kiểm tra ở client chỉ giúp giao diện; logic quyết định quyền cần ở server-side, gateway hoặc serverless function. Khi check thất bại, xử lý an toàn, gom logic xử lý lỗi hợp lý và tránh đưa dữ liệu nhạy cảm vào phản hồi",
+          ""
+        ],
+        [
+          "Cơ chế này tự cấp quyền lên mọi resource mà không cần Authorization riêng.",
+          "Bạn đang gộp cơ chế này với Authorization."
+        ],
+        [
+          "Client có thể tự quyết định kết quả; server không cần kiểm tra lại.",
+          "Bạn chưa đặt quyết định ở đúng trust boundary."
+        ],
+        [
+          "Tên gọi của cơ chế đủ để bảo đảm an toàn, không cần xem luồng và cấu hình.",
+          "Bạn đang suy ra bảo đảm từ tên gọi thay vì kiểm tra luồng."
+        ]
+      ],
+      "right": 0
+    }
+  ],
+  "plan": {
+    "context": "Hướng dẫn chương Authorization — quyết định quyền truy cập và các nguồn chính thức được trích dẫn trong đó.",
+    "goal": "Sau 7 ngày, bạn mô tả và áp dụng được Authorization — quyết định quyền truy cập trong một sơ đồ web application, giải thích ranh giới, luồng, trạng thái và rủi ro cơ bản.",
+    "time": "45 phút mỗi ngày trong 7 ngày; bạn có thể điều chỉnh trước khi tạo kế hoạch riêng.",
+    "known": "Mặc định bạn mới học system design web và biết các khái niệm cơ bản như request/response.",
+    "sample": [
+      {
+        "task": "Viết hai câu phân biệt AuthN với AuthZ bằng ví dụ `GET /accounts/523`.",
+        "criterion": "Bạn tách được danh tính đã xác minh khỏi quyết định trên resource/action.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Vẽ browser, API/gateway, policy và resource server; đánh dấu nơi enforcement phải diễn ra.",
+        "criterion": "Bạn đặt quyết định ở server-side hoặc boundary đáng tin cậy, không ở giao diện.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Lập ma trận user type × resource × operation cho customer, support và admin.",
+        "criterion": "Mỗi quyền có lý do nghiệp vụ và chỉ cấp mức tối thiểu cần thiết.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Vẽ flow request có object lookup, permission check, permit/deny và phản hồi an toàn.",
+        "criterion": "Bạn kiểm tra đúng object trên mọi request và không dựa vào ID khó đoán.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Thêm nhánh không có rule, quyền bị thu hồi và request truy cập account người khác.",
+        "criterion": "Các nhánh đều deny an toàn, không lộ dữ liệu và có log đủ để điều tra.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Tìm một lỗi client-side-only hoặc missing object check và viết một kiểm tra phòng ngừa.",
+        "criterion": "Bạn chỉ rõ nơi enforcement và cách kiểm chứng request truy cập chéo object bị từ chối.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Giải tình huống: customer A đổi ID sang account B và endpoint mới chưa có policy.",
+        "criterion": "Bạn trình bày đủ sáu lăng kính, deny by default, object check, safe failure và logging.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      }
+    ]
+  }
+}

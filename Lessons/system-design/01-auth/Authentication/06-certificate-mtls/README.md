@@ -47,3 +47,5 @@ Bạn phân biệt được server-auth TLS, client-certificate authentication v
 ## Technical terms
 
 Tra [technical-terms.md](../../../technical-terms.md): Certificate authentication, mTLS, X.509 certificate, CertificateRequest, certificate-bound access token.
+
+Bài tương tác sáu lăng kính và lộ trình bảy ngày: [Certificate Authentication / mTLS — bài tương tác](06-certificate-mtls.html), được tạo từ [lesson-data.json](lesson-data.json).

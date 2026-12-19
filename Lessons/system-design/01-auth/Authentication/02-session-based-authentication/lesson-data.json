@@ -1,0 +1,171 @@
+{
+  "title": "Session-based Authentication",
+  "heading": "Session là trạng thái server, cookie chỉ là cách mang identifier",
+  "lead": "Bạn sẽ vẽ login, session lookup và Authorization qua nhiều request, rồi phân biệt session record với session cookie.",
+  "subject": "system design for session-based authentication in web applications",
+  "slug": "02-session-based-authentication",
+  "source": {
+    "label": "OWASP Session Management and Authentication Cheat Sheets",
+    "revision": "Các nguồn chính thức được dẫn trong hướng dẫn chương; đọc ngày 2026-12-19",
+    "date": "2026-12-19",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+  },
+  "station1": {
+    "learn_first": [
+      "Authentication xác minh danh tính ban đầu. Sau đó server tạo session để nối các request tiếp theo với entity.",
+      "Session identifier là giá trị opaque để server tra trạng thái. Session cookie chỉ là cách browser gửi identifier, không phải bản ghi session.",
+      "Cookie cần các thuộc tính phù hợp như Secure, HttpOnly và SameSite; session identifier cần khó đoán, được rotate và có expiry."
+    ],
+    "skip": [
+      "Bỏ qua API của framework và chi tiết triển khai kho session.",
+      "Bỏ qua các protocol token ngoài phạm vi; tập trung vào vòng đời session server-side."
+    ],
+    "exercise": "Vẽ login → server tạo session → Set-Cookie → request kế tiếp → lookup → Authorization. Thêm rotate sau login, logout/revoke, expiry và tình huống hai instance dùng chung session store. Đối chiếu với OWASP Session Management."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Session management giúp server duy trì trạng thái entity qua các request sau khi authentication thành công.",
+      "analogy": "Quầy cấp thẻ ghi một hồ sơ riêng. Người khách đưa mã hồ sơ ở lần sau để quầy tìm lại thông tin đã lưu.",
+      "scenario": "Một developer nói HTTP đã có cookie nên không cần session management; chỉ cần lưu username trong cookie là đủ.",
+      "question": "Session giải quyết vấn đề nào sau authentication? Vì sao cookie chứa username không thay thế được session state và các kiểm tra server-side?",
+      "fallback": "Cookie gửi lên cho biết dữ liệu do ai kiểm soát. Server cần giữ và kiểm chứng trạng thái nào để tin request kế tiếp?",
+      "points": [
+        {"t": "Session management duy trì trạng thái của entity giữa nhiều request trong một giao dịch.", "src": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#introduction"},
+        {"t": "Session identifier phải là giá trị duy nhất, khó đoán và không nên chứa dữ liệu có ý nghĩa do client tự sửa.", "src": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#session-id-properties"}
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Cookie đi qua browser; session record và quyết định quyền thuộc server hoặc session store tin cậy.",
+      "analogy": "Mã vé nằm trong tay khách nhưng danh sách vé hợp lệ nằm ở quầy. Khách không được tự sửa danh sách của quầy.",
+      "scenario": "Ứng dụng ẩn nút Delete ở browser và tin rằng user không thể gọi endpoint trực tiếp.",
+      "question": "Ranh giới nào phải giữ session identifier và Authorization? Hãy chỉ ra vì sao client-side control không thể là quyết định cuối cùng.",
+      "fallback": "Nếu user tự gửi request thay vì bấm nút, thành phần nào còn đủ tin cậy để kiểm tra quyền?",
+      "points": [
+        {"t": "Session identifier chỉ nối request với session; quyền truy cập vẫn phải được kiểm tra ở server.", "src": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#introduction"},
+        {"t": "OWASP cảnh báo client-side access checks có thể bị bypass; access control check cần ở server-side hoặc boundary tin cậy.", "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#verify-that-authorization-checks-are-performed-in-the-right-location"}
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Session record, session identifier, cookie và session store là các phần khác nhau trong cùng một flow.",
+      "analogy": "Mã nhận hàng, phiếu nhận và kho lưu hàng không phải là một vật. Mã chỉ giúp nhân viên tìm đúng phiếu.",
+      "scenario": "Nhóm gọi chuỗi session_id trong Cookie là session và nghĩ browser đã giữ toàn bộ trạng thái đăng nhập.",
+      "question": "Hãy phân biệt session, identifier, cookie và store. Khi có hai application instance, phần nào cần chia sẻ để request không mất trạng thái?",
+      "fallback": "Cookie có chứa bản ghi session hay chỉ chứa giá trị để server dùng tra bản ghi?",
+      "points": [
+        {"t": "Session là trạng thái ứng dụng; session identifier là giá trị opaque được server dùng để tra trạng thái đó.", "src": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#session-id-properties"},
+        {"t": "Session store có thể nằm trong process hoặc kho chia sẻ; kho chia sẻ vẫn là stateful design.", "src": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#introduction"}
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Sau login server tạo session, gửi identifier qua cookie, lookup ở request sau rồi mới kiểm tra quyền.",
+      "analogy": "Quầy phát mã, khách mang mã tới quầy kế tiếp, nhân viên tra hồ sơ rồi mới giao đúng món hàng.",
+      "scenario": "Ứng dụng tạo session trước khi login hoàn tất và giữ nguyên identifier sau khi user đổi privilege.",
+      "question": "Hãy vẽ thứ tự login, tạo session, Set-Cookie, lookup và Authorization. Vì sao cần rotate identifier sau login hoặc thay đổi privilege?",
+      "fallback": "Nếu mã tồn tại trước khi xác thực và không đổi sau đó, ai có thể biết hoặc giữ mã cũ?",
+      "points": [
+        {"t": "Server tạo session sau authentication và dùng session identifier trong các request tiếp theo.", "src": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#introduction"},
+        {"t": "OWASP khuyến nghị đổi session ID sau login hoặc thay đổi privilege để giảm session fixation.", "src": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#renew-the-session-id-after-authentication"}
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Expiry, logout, revoke và rotation thay đổi trạng thái session theo thời gian; cookie tự hết hạn không đủ để hủy record server-side.",
+      "analogy": "Thẻ có ngày hết hạn không xóa hồ sơ ở quầy. Muốn chặn ngay phải đánh dấu hoặc xóa hồ sơ hợp lệ.",
+      "scenario": "Logout chỉ xóa cookie ở browser. Session record vẫn sống nhiều ngày trong store.",
+      "question": "Hãy mô tả trạng thái server sau logout, idle timeout và absolute timeout. Vì sao cần hủy session phía server khi revoke?",
+      "fallback": "Nếu một browser cũ gửi lại identifier trước khi hết hạn, server dựa vào trạng thái nào để từ chối?",
+      "points": [
+        {"t": "Session cần idle và absolute expiration phù hợp; server phải hủy session khi logout hoặc revoke.", "src": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#automatic-session-expiration"},
+        {"t": "Session identifier nên được rotate trong các sự kiện nhạy cảm như authentication hoặc thay đổi privilege.", "src": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#renew-the-session-id-after-authentication"}
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Một policy cookie và vòng đời session dùng chung có thể chặn nhiều lỗi hơn việc sửa từng màn hình.",
+      "analogy": "Một quy định chung cho mọi cửa kho hiệu quả hơn việc dán lời nhắc lên từng cửa.",
+      "scenario": "Mỗi endpoint tự đặt cookie flag và timeout. Một endpoint quên HttpOnly và cho session ID vào URL.",
+      "question": "Quy tắc nào nên được đặt ở lớp session dùng chung? Hãy nối cookie flags, không đưa ID vào URL, rotation và per-request Authorization với nhóm rủi ro chúng giảm.",
+      "fallback": "Lỗi bỏ sót một endpoint sẽ biến mất nếu mọi request đi qua policy nào?",
+      "points": [
+        {"t": "Cookie session nên dùng Secure, HttpOnly và SameSite phù hợp; session ID không nên đặt trong URL.", "src": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#cookies"},
+        {"t": "Permission phải được kiểm tra trên mọi request, không chỉ ở một số màn hình.", "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#validate-the-permissions-on-every-request"}
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Session cookie là gì?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#cookies",
+      "opts": [
+        ["Cách browser gửi session identifier; nó không phải bản ghi session phía server.", ""],
+        ["Toàn bộ session record được lưu trong browser.", "Bạn đang nhầm phương tiện truyền identifier với trạng thái server."],
+        ["Một quyền Authorization cho mọi request.", "Bạn đang gộp cookie với quyết định quyền."],
+        ["Một token luôn có thể đọc và sửa an toàn ở client.", "Bạn chưa biết identifier phải opaque và được bảo vệ."]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Hai instance cần phục vụ cùng user. Thiết kế nào vẫn stateful?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#introduction",
+      "opts": [
+        ["Cả hai tra một session store dùng chung; state vẫn nằm phía server.", ""],
+        ["Mỗi instance quên session sau mỗi request.", "Bạn chưa nhận ra session store mới là nơi giữ trạng thái."],
+        ["Cookie tự biến hệ thống thành stateless.", "Bạn đang nhầm carrier của identifier với kiến trúc xử lý."],
+        ["Chỉ cần ID tuần tự để instance tự đoán session.", "Bạn đang bỏ qua store tin cậy và tính khó đoán của ID."]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Thuộc tính nào giúp bảo vệ session cookie?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#cookies",
+      "opts": [
+        ["Secure, HttpOnly và SameSite được chọn theo rủi ro và flow của ứng dụng.", ""],
+        ["Đặt session ID vào URL để browser luôn gửi đúng.", "Bạn đang tạo nguy cơ lộ identifier qua URL và log."],
+        ["Tắt mọi thuộc tính để cookie hoạt động ở mọi context.", "Bạn chưa biết cookie cần chính sách truyền và truy cập rõ."],
+        ["Chỉ cần đổi tên cookie là đủ.", "Bạn đang nhầm tên với cơ chế bảo vệ."]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Khi nào nên rotate session identifier?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html#renew-the-session-id-after-authentication",
+      "opts": [
+        ["Sau login hoặc thay đổi privilege để giảm nguy cơ session fixation.", ""],
+        ["Chỉ khi user đổi màu giao diện.", "Bạn chưa nhận ra rotation gắn với thay đổi trust hoặc privilege."],
+        ["Không bao giờ; ID cũ giúp session ổn định.", "Bạn đang bỏ qua vòng đời identifier và session fixation."],
+        ["Sau mọi request mà không cần giữ trạng thái.", "Bạn chưa cân bằng rotation với flow session thực tế."]
+      ],
+      "right": 0
+    },
+    {
+      "q": "User đã login. Điều gì vẫn phải xảy ra với GET /accounts/other?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#validate-the-permissions-on-every-request",
+      "opts": [
+        ["Server lookup session rồi kiểm tra permission trên object cụ thể trước khi trả lời.", ""],
+        ["Cho phép vì session hợp lệ chứng minh mọi resource đều thuộc user.", "Bạn đang gộp Authentication với Authorization."],
+        ["Cho phép nếu frontend không ẩn đường dẫn.", "Bạn đang để client quyết định quyền."],
+        ["Từ chối mọi request của user đã login.", "Bạn chưa phân biệt session hợp lệ với resource không thuộc user."]
+      ],
+      "right": 0
+    }
+  ],
+  "plan": {
+    "context": "OWASP Session Management, Authentication và Authorization Cheat Sheets: session identifier, cookie, store, rotation, expiry, revoke, cookie protection và per-request checks.",
+    "goal": "Sau 7 ngày, bạn có thể vẽ session-based authentication đầy đủ và giải thích session cookie, store, rotation, expiry cùng Authorization.",
+    "time": "45 phút mỗi ngày trong 7 ngày; hãy sửa goal và kinh nghiệm trước khi tạo kế hoạch riêng nếu cần.",
+    "known": "Mặc định bạn biết HTTP cookie và login cơ bản, nhưng chưa thiết kế vòng đời session server-side.",
+    "sample": [
+      {"task": "Viết sự khác nhau giữa session, session identifier và session cookie.", "criterion": "Bạn nói rõ cookie chỉ mang identifier còn record nằm ở server.", "avoid": "Đừng gọi chuỗi cookie là toàn bộ session."},
+      {"task": "Vẽ login và tạo session trong store.", "criterion": "Sơ đồ có authentication, tạo identifier và phản hồi Set-Cookie.", "avoid": "Đừng tạo session trước khi xác thực thành công."},
+      {"task": "Vẽ request kế tiếp và lookup qua hai app instance.", "criterion": "Bạn chỉ ra store dùng chung và bước Authorization.", "avoid": "Đừng để frontend tự cấp quyền."},
+      {"task": "Lập checklist Secure, HttpOnly, SameSite và không đặt ID trong URL.", "criterion": "Mỗi thuộc tính có rủi ro tương ứng.", "avoid": "Đừng chọn flag theo thói quen mà không xét flow."},
+      {"task": "Mô tả rotation sau login, đổi privilege và logout.", "criterion": "Bạn nêu được ID nào bị vô hiệu và record nào bị hủy.", "avoid": "Đừng chỉ xóa cookie mà bỏ record server-side."},
+      {"task": "So sánh idle timeout, absolute timeout và revoke khi user đổi password.", "criterion": "Bạn mô tả được trạng thái session và request cũ bị xử lý thế nào.", "avoid": "Đừng coi cookie expiry là revoke server-side."},
+      {"task": "Trình bày sáu lăng kính và làm năm câu Level 2.", "criterion": "Bạn giải thích được flow session từ login đến deny trên object không thuộc user.", "avoid": "Đừng mở rộng sang token-based auth trước khi flow session rõ."}
+    ]
+  }
+}

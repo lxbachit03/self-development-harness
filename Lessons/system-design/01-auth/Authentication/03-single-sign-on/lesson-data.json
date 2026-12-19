@@ -1,0 +1,171 @@
+{
+  "title": "Single Sign-On (SSO)",
+  "heading": "SSO là mục tiêu liên ứng dụng, không phải cookie dùng chung",
+  "lead": "Bạn sẽ tách phiên IdP khỏi phiên từng ứng dụng và vẽ cách SSO dùng OIDC để khởi tạo các session cục bộ.",
+  "subject": "system design for single sign-on across web applications",
+  "slug": "03-single-sign-on",
+  "source": {
+    "label": "OpenID Foundation: How OpenID Connect Works and OpenID Connect Core 1.0",
+    "revision": "Các nguồn chính thức được dẫn trong hướng dẫn chương; đọc ngày 2026-12-19",
+    "date": "2026-12-19",
+    "url": "https://openid.net/developers/how-connect-works/"
+  },
+  "station1": {
+    "learn_first": [
+      "SSO là mục tiêu cho phép một lần xác thực tại IdP mở nhiều ứng dụng tin cậy; SSO không phải tên của một protocol.",
+      "Trong OIDC, OP/IdP xác thực user; mỗi RP kiểm tra response và tạo session của ứng dụng mình.",
+      "IdP session, RP session và token có phạm vi khác nhau. Logout một RP không tự chứng minh mọi phiên đã logout."
+    ],
+    "skip": [
+      "Bỏ qua cấu hình SAML hoặc sản phẩm IdP cụ thể; tập trung vào OIDC SSO và trust boundary.",
+      "Bỏ qua UI logout chi tiết; trước hết hãy mô tả phạm vi session và response validation."
+    ],
+    "exercise": "Vẽ Browser → RP A → OP/IdP → RP A session, rồi thêm RP B. Ghi rõ authorization code, response validation, hai session cục bộ và nhánh IdP session hết hạn. Cuối cùng mô tả logout ở RP A và giới hạn của nó."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "SSO cho phép user xác thực một lần tại identity provider rồi bắt đầu phiên ở nhiều ứng dụng tin cậy.",
+      "analogy": "Một quầy trung tâm cấp giấy xác nhận. Các quầy khác vẫn xem giấy và mở hồ sơ riêng cho khách.",
+      "scenario": "Nhóm gọi SSO là một token đặc biệt và nói chỉ cần chia sẻ cookie login giữa mọi ứng dụng.",
+      "question": "SSO mô tả mục tiêu nào? Vì sao nói SSO là mục tiêu kiến trúc/trải nghiệm chứ không phải một protocol hoặc cookie chung?",
+      "fallback": "Điều gì xảy ra nếu mỗi ứng dụng dùng protocol khác nhau nhưng cùng dựa vào một IdP tin cậy?",
+      "points": [
+        {"t": "SSO là khả năng dùng một lần xác thực để truy cập nhiều ứng dụng tin cậy mà không nhập lại credential.", "src": "https://openid.net/developers/how-connect-works/"},
+        {"t": "OIDC là một identity layer trên OAuth 2.0; nó là một cách triển khai flow identity, không đồng nghĩa với toàn bộ khái niệm SSO.", "src": "https://openid.net/specs/openid-connect-core-1_0.html#Introduction"}
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "OP/IdP xác thực và phát response; mỗi RP chịu trách nhiệm kiểm tra response rồi quản lý session cục bộ.",
+      "analogy": "Văn phòng trung tâm xác nhận danh tính. Mỗi chi nhánh quyết định khách có hồ sơ gì trong chi nhánh của mình.",
+      "scenario": "App B đọc cookie của App A và cho user vào mà không gửi request hoặc kiểm tra response từ OP.",
+      "question": "Ranh giới tin cậy nào bị phá vỡ? Hãy chỉ ra vì sao App B không nên tin cookie của App A và bên nào phải kiểm tra response.",
+      "fallback": "Cookie của App A có phải là bằng chứng được phát cho App B với audience và policy của App B không?",
+      "points": [
+        {"t": "Trong OIDC, RP chuyển browser tới OP; OP xác thực user và trả kết quả để RP kiểm tra.", "src": "https://openid.net/specs/openid-connect-core-1_0.html#introduction"},
+        {"t": "Mỗi RP phải validate response/token theo client của mình và tạo session cục bộ.", "src": "https://openid.net/specs/openid-connect-core-1_0.html#CodeFlowAuth"}
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "SSO flow gồm browser, IdP/OP session, RP, authorization response/token và session riêng của từng RP.",
+      "analogy": "Khách mang một giấy giới thiệu đi qua nhiều quầy. Mỗi quầy lưu một phiếu giao dịch riêng.",
+      "scenario": "Sơ đồ chỉ có một session cookie duy nhất cho IdP, App A và App B.",
+      "question": "Hãy liệt kê các phần của flow và nói state nào thuộc IdP, state nào thuộc RP. Vì sao không nên vẽ mọi ứng dụng cùng sở hữu một session cookie?",
+      "fallback": "Nếu App A logout hoặc đổi quyền, record nào của App B chắc chắn đã thay đổi?",
+      "points": [
+        {"t": "IdP session có thể giúp lần đăng nhập sau không cần nhập lại credential, nhưng không có nghĩa mọi RP chia sẻ một cookie.", "src": "https://openid.net/developers/how-connect-works/"},
+        {"t": "RP nhận response từ OP, kiểm tra rồi tạo session của ứng dụng.", "src": "https://openid.net/specs/openid-connect-core-1_0.html#CodeFlowAuth"}
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "RP redirect browser tới OP, nhận authorization code/response, validate rồi tạo local session; RP khác lặp lại với IdP session hiện có.",
+      "analogy": "Quầy A gửi khách tới quầy trung tâm, nhận giấy xác nhận rồi mở hồ sơ A. Quầy B cũng tự mở hồ sơ B.",
+      "scenario": "App A nhận code và tạo session ngay, không kiểm tra response; App B tin rằng user đã login ở A.",
+      "question": "Hãy vẽ các bước SSO qua OIDC cho hai RP. Đặt validation và tạo session ở đâu, và điều gì có thể bỏ qua prompt đăng nhập ở RP B?",
+      "fallback": "IdP session giúp tránh nhập lại credential, nhưng RP B cần nhận bằng chứng dành cho client nào?",
+      "points": [
+        {"t": "Authorization Code Flow đưa code qua redirect, rồi RP đổi code và validate ID token trước khi tạo session.", "src": "https://openid.net/specs/openid-connect-core-1_0.html#CodeFlowAuth"},
+        {"t": "Một IdP session còn hiệu lực có thể làm lần xác thực kế tiếp không cần prompt credential mới.", "src": "https://openid.net/developers/how-connect-works/"}
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "SSO tập trung tác động của IdP; session hết hạn, logout và IdP compromise cần được xử lý theo phạm vi rõ.",
+      "analogy": "Nếu quầy trung tâm đóng cửa, nhiều chi nhánh bị ảnh hưởng. Mỗi chi nhánh vẫn phải biết hồ sơ địa phương còn hợp lệ không.",
+      "scenario": "Logout khỏi App A được quảng bá là đã logout khỏi IdP và tất cả app khác.",
+      "question": "Hãy phân biệt logout một RP, logout IdP và session của RP khác. Rủi ro nào tăng khi một IdP bị chiếm?",
+      "fallback": "Bạn đã xóa session nào, và bằng chứng nào cho thấy các session còn lại cũng bị hủy?",
+      "points": [
+        {"t": "Logout một RP không tự động chứng minh IdP session hoặc session của mọi RP đã bị logout.", "src": "https://openid.net/specs/openid-connect-core-1_0.html#Security"},
+        {"t": "SSO làm tăng tác động nếu account hoặc IdP bị chiếm; cần xét MFA, thời hạn, revoke và logout.", "src": "https://openid.net/specs/openid-connect-core-1_0.html#Security"}
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Quản trị IdP, validation chung và chính sách session rõ ràng tạo điểm kiểm soát có tác động tới nhiều RP.",
+      "analogy": "Một quy định tại cổng trung tâm ảnh hưởng nhiều chi nhánh. Nó cần được kiểm tra kỹ hơn từng lời nhắc ở quầy nhỏ.",
+      "scenario": "Mỗi RP tự bỏ qua một claim khác nhau và không có chuẩn chung về audience, expiry, MFA hoặc logout.",
+      "question": "Điểm đòn bẩy nào nên được chuẩn hóa ở IdP và thư viện RP? Hãy nêu các kiểm tra bảo vệ nhiều ứng dụng cùng lúc.",
+      "fallback": "Nếu mỗi RP tự diễn giải response, một lỗi nhỏ lặp lại ở bao nhiêu ứng dụng?",
+      "points": [
+        {"t": "RP phải kiểm tra response/ID token theo đúng client, issuer và audience của mình.", "src": "https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation"},
+        {"t": "Security considerations của OIDC yêu cầu xét session, logout, thời hạn và nguy cơ tập trung tại provider.", "src": "https://openid.net/specs/openid-connect-core-1_0.html#Security"}
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "SSO là gì?",
+      "src": "https://openid.net/developers/how-connect-works/",
+      "opts": [
+        ["Mục tiêu cho phép một lần xác thực tại IdP mở nhiều ứng dụng tin cậy.", ""],
+        ["Một cookie duy nhất mà mọi ứng dụng phải đọc.", "Bạn đang nhầm mục tiêu SSO với cơ chế chia sẻ cookie."],
+        ["Một protocol luôn thay thế OAuth và OIDC.", "Bạn đang gộp khái niệm SSO với một protocol cụ thể."],
+        ["Quyền admin tự động trên mọi RP.", "Bạn đang nhầm Authentication với Authorization."]
+      ],
+      "right": 0
+    },
+    {
+      "q": "App B nên làm gì khi user đã login App A?",
+      "src": "https://openid.net/specs/openid-connect-core-1_0.html#introduction",
+      "opts": [
+        ["Tự nhận response dành cho B từ OP, validate rồi tạo session B.", ""],
+        ["Tin cookie của App A vì cùng một browser.", "Bạn chưa nhận ra cookie của A không phải bằng chứng dành cho B."],
+        ["Bỏ qua OP vì SSO có nghĩa mọi app dùng chung session.", "Bạn đang gộp SSO với shared session."],
+        ["Cấp mọi quyền vì IdP đã authenticate user.", "Bạn đang bỏ qua Authorization của App B."]
+      ],
+      "right": 0
+    },
+    {
+      "q": "IdP session khác RP session thế nào?",
+      "src": "https://openid.net/developers/how-connect-works/",
+      "opts": [
+        ["IdP session giúp xác thực lại; mỗi RP vẫn có session cục bộ theo policy của mình.", ""],
+        ["Chúng luôn là cùng một cookie và cùng một record.", "Bạn đang nhầm identity provider state với application state."],
+        ["RP session nằm ở IdP nên RP không cần quản lý expiry.", "Bạn chưa biết RP chịu trách nhiệm session của chính nó."],
+        ["IdP session quyết định mọi resource trong RP.", "Bạn đang gộp Authentication với Authorization."]
+      ],
+      "right": 0
+    },
+    {
+      "q": "RP nên làm gì trước khi tạo local session?",
+      "src": "https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation",
+      "opts": [
+        ["Validate response/ID token theo issuer, audience, thời hạn và ràng buộc của client.", ""],
+        ["Chỉ decode token vì OP đã ký.", "Bạn chưa biết chữ ký không thay thế các kiểm tra claim."],
+        ["Tin mọi response có email giống user cũ.", "Bạn đang bỏ qua issuer, audience và transaction binding."],
+        ["Dùng cookie của RP khác làm bằng chứng.", "Bạn đang vượt qua ranh giới giữa các RP."]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Logout khỏi RP A có kết luận nào an toàn?",
+      "src": "https://openid.net/specs/openid-connect-core-1_0.html#Security",
+      "opts": [
+        ["Nó chắc chắn hủy session A; phạm vi ảnh hưởng tới IdP và RP khác phải được thiết kế riêng.", ""],
+        ["Nó luôn hủy mọi RP và IdP session.", "Bạn đang giả định global logout không có cơ chế phối hợp."],
+        ["Nó không cần xóa session A nếu IdP còn login.", "Bạn đang nhầm IdP convenience với session cục bộ."],
+        ["Nó cấp lại token mới cho RP A.", "Bạn đang nhầm logout với token issuance."]
+      ],
+      "right": 0
+    }
+  ],
+  "plan": {
+    "context": "OpenID Foundation How OIDC Works và OIDC Core: SSO, OP/IdP, RP, authorization code, ID token validation, local sessions và security considerations.",
+    "goal": "Sau 7 ngày, bạn có thể vẽ SSO cho hai web app, phân biệt IdP/RP sessions, mô tả validation và nêu giới hạn logout.",
+    "time": "45 phút mỗi ngày trong 7 ngày; hãy sửa goal và kinh nghiệm trước khi tạo kế hoạch riêng nếu cần.",
+    "known": "Mặc định bạn biết login web và session cơ bản, nhưng chưa thiết kế flow qua nhiều ứng dụng.",
+    "sample": [
+      {"task": "Viết định nghĩa SSO và phân biệt nó với OIDC.", "criterion": "Bạn mô tả SSO là mục tiêu và OIDC là một identity layer/protocol flow.", "avoid": "Đừng gọi SSO là một cookie."},
+      {"task": "Vẽ browser, IdP/OP và hai RP.", "criterion": "Bạn đánh dấu trust boundary và trách nhiệm của từng bên.", "avoid": "Đừng vẽ mọi app dùng chung session record."},
+      {"task": "Vẽ authorization code và validation ở RP A.", "criterion": "RP A chỉ tạo local session sau khi kiểm tra response.", "avoid": "Đừng tạo session ngay khi nhận code."},
+      {"task": "Thêm RP B và IdP session đang hoạt động.", "criterion": "Bạn giải thích được vì sao B có thể không hỏi lại credential nhưng vẫn có session riêng.", "avoid": "Đừng để B tin cookie của A."},
+      {"task": "Vẽ ba nhánh logout: RP, IdP và RP khác.", "criterion": "Mỗi nhánh có phạm vi session bị hủy rõ.", "avoid": "Đừng tuyên bố logout local là global logout."},
+      {"task": "Lập checklist MFA, expiry, issuer, audience và session policy.", "criterion": "Bạn nối mỗi kiểm tra với rủi ro SSO tương ứng.", "avoid": "Đừng bỏ qua tác động tập trung của IdP."},
+      {"task": "Trình bày sáu lăng kính và làm năm câu Level 2.", "criterion": "Bạn phản biện được thiết kế shared-cookie và mô tả flow SSO hoàn chỉnh.", "avoid": "Đừng mở rộng sang SAML trước khi OIDC flow rõ."}
+    ]
+  }
+}

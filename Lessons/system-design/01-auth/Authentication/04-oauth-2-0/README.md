@@ -45,3 +45,5 @@ Bạn nêu được bốn role OAuth, phân biệt access token với kết qu�
 ## Technical terms
 
 Tra [technical-terms.md](../../../technical-terms.md): OAuth 2.0, Resource Owner, Client, Authorization Server, Resource Server, Scope, Authorization Code, PKCE, State parameter.
+
+Bài tương tác sáu lăng kính và lộ trình bảy ngày: [OAuth 2.0 — bài tương tác](04-oauth-2-0.html), được tạo từ [lesson-data.json](lesson-data.json).

@@ -1,0 +1,171 @@
+{
+  "title": "OAuth 2.0",
+  "heading": "OAuth cấp quyền truy cập giới hạn, không tự xác minh danh tính",
+  "lead": "Bạn sẽ phân biệt bốn role OAuth, vẽ Authorization Code Flow với PKCE và giữ Authorization tách khỏi Authentication.",
+  "subject": "system design for OAuth 2.0 authorization in web applications",
+  "slug": "04-oauth-2-0",
+  "source": {
+    "label": "RFC 6749 OAuth 2.0 Authorization Framework and RFC 9700",
+    "revision": "Các nguồn chính thức được dẫn trong hướng dẫn chương; đọc ngày 2026-12-19",
+    "date": "2026-12-19",
+    "url": "https://www.rfc-editor.org/rfc/rfc6749.html"
+  },
+  "station1": {
+    "learn_first": [
+      "OAuth 2.0 cho phép client xin quyền giới hạn tới protected resource; nó không tự định nghĩa Authentication của end-user.",
+      "Bốn role là resource owner, client, authorization server và resource server. Một sản phẩm có thể gộp role nhưng không gộp trách nhiệm.",
+      "Authorization Code + PKCE ràng buộc code với transaction; scope giới hạn yêu cầu nhưng resource server vẫn kiểm tra quyền trên resource."
+    ],
+    "skip": [
+      "Bỏ qua password grant và cấu hình nhà cung cấp cụ thể.",
+      "Bỏ qua chi tiết token format; tập trung role, code flow, PKCE, redirect và scope."
+    ],
+    "exercise": "Vẽ app ghi chú xin đọc danh bạ từ API. Đặt bốn role, scope tối thiểu, state, redirect URI, code_verifier/challenge, token endpoint và resource-server check. Thêm nhánh code bị chặn trước khi đổi token."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "OAuth 2.0 cho phép client truy cập protected resource giới hạn thay mặt resource owner hoặc cho chính client; nó không tự là Authentication.",
+      "analogy": "Chủ nhà cấp giấy cho khách lấy một ngăn tủ. Tờ giấy không phải chứng minh toàn bộ danh tính khách ở mọi nơi.",
+      "scenario": "Ứng dụng nói OAuth đã login user nên access token đủ để hiển thị mọi thông tin về user.",
+      "question": "OAuth giải quyết quyền delegated access nào? Vì sao access token không tự chứng minh Authentication của user cho client?",
+      "fallback": "Token đang trả lời câu hỏi được gọi resource nào hay câu hỏi user là ai?",
+      "points": [
+        {"t": "OAuth cho phép client xin quyền truy cập giới hạn tới protected resource thay mặt resource owner.", "src": "https://www.rfc-editor.org/rfc/rfc6749.html#section-1"},
+        {"t": "RFC 6749 không định nghĩa Authentication của resource owner như một protocol identity hoàn chỉnh.", "src": "https://www.rfc-editor.org/rfc/rfc6749.html#section-1.1"}
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Authorization server cấp grant/token; resource server bảo vệ resource; client không nên thu password của resource owner.",
+      "analogy": "Phòng cấp vé và phòng soát vé có nhiệm vụ khác nhau. Người bán vé không giao chìa khóa kho cho người mua vé.",
+      "scenario": "Một client hỏi user password rồi gửi password đó tới API bên thứ ba để lấy dữ liệu.",
+      "question": "Ranh giới credential nào bị phá vỡ? Hãy phân biệt trách nhiệm của authorization server, client và resource server.",
+      "fallback": "Bên nào nên thấy credential gốc, và bên nào chỉ cần grant hoặc access token giới hạn?",
+      "points": [
+        {"t": "OAuth tách resource owner khỏi client bằng authorization grant/token; client không cần thu password để gọi resource.", "src": "https://www.rfc-editor.org/rfc/rfc6749.html#section-1"},
+        {"t": "Authorization server phát hành token; resource server lưu protected resources và chấp nhận token cho request được phép.", "src": "https://www.rfc-editor.org/rfc/rfc6749.html#section-1.1"}
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Bốn role và các artifact code, scope, state, access token, redirect URI tạo thành một hệ thống OAuth.",
+      "analogy": "Có chủ tài sản, người xin giấy, phòng cấp giấy và kho giữ tài sản. Mỗi loại giấy có phạm vi khác nhau.",
+      "scenario": "Sơ đồ chỉ có client và access token, không có resource owner, authorization server hoặc resource server.",
+      "question": "Hãy liệt kê bốn role, rồi nói code, scope và access token nằm ở bước nào. Vì sao scope không phải là một quyết định object-level hoàn chỉnh?",
+      "fallback": "Ai sở hữu resource, ai cấp grant và ai cuối cùng phục vụ request đến resource?",
+      "points": [
+        {"t": "RFC 6749 định nghĩa resource owner, client, authorization server và resource server là bốn role chính.", "src": "https://www.rfc-editor.org/rfc/rfc6749.html#section-1.1"},
+        {"t": "Scope biểu diễn phạm vi quyền được yêu cầu hoặc cấp; resource server vẫn quyết định request cụ thể.", "src": "https://www.rfc-editor.org/rfc/rfc6749.html#section-3.3"}
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Authorization Code Flow đưa code qua redirect rồi client đổi code ở token endpoint; PKCE gắn code với transaction.",
+      "analogy": "Quầy cấp giấy đưa một phiếu hẹn dùng một lần. Người xin phải chứng minh mình giữ phần bí mật đã đăng ký khi nhận vé cuối.",
+      "scenario": "Client gửi access token qua redirect và không dùng state hoặc PKCE vì code đã được ký.",
+      "question": "Hãy vẽ Authorization Code + PKCE từ request authorize tới resource server. Đặt state, code_challenge và code_verifier vào đúng bước.",
+      "fallback": "Code được gửi qua browser. Cơ chế nào chứng minh client đổi code là client đã bắt đầu transaction?",
+      "points": [
+        {"t": "Authorization Code Flow trả code qua redirect, sau đó client đổi code tại token endpoint.", "src": "https://www.rfc-editor.org/rfc/rfc6749.html#section-4.1"},
+        {"t": "RFC 9700 yêu cầu PKCE cho public clients và khuyến nghị cho confidential clients để ràng buộc code với transaction.", "src": "https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1.1"}
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Redirect URI, state, PKCE và scope kiểm soát các điểm phản hồi có thể bị đổi hoặc bị chặn trong flow.",
+      "analogy": "Phiếu hẹn phải quay lại đúng quầy, đúng khách và đúng việc. Nếu phiếu bị đổi, quầy không giao vé.",
+      "scenario": "Client chấp nhận mọi redirect URI và không so state; kẻ tấn công có thể trộn response của transaction khác.",
+      "question": "Hãy mô tả lỗi nếu redirect URI, state hoặc PKCE không khớp. Scope quá rộng tạo tác động nào khi token bị lộ?",
+      "fallback": "Response đang quay lại transaction nào, và thành phần nào kiểm tra nó trước khi đổi code?",
+      "points": [
+        {"t": "Redirect URI phải được đăng ký và kiểm tra chính xác; state giúp nối response với transaction ban đầu.", "src": "https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1.1"},
+        {"t": "Scope là quyền giới hạn được yêu cầu/cấp; scope rộng làm tăng hậu quả khi access token bị lộ.", "src": "https://www.rfc-editor.org/rfc/rfc6749.html#section-3.3"}
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "PKCE, exact redirect matching, không thu password và scope tối thiểu tạo các điểm đòn bẩy ở cấp flow.",
+      "analogy": "Một bộ khóa chung ở quy trình nhận hàng chặn nhiều lỗi hơn việc nhắc từng nhân viên sau khi hàng đã thất thoát.",
+      "scenario": "Mỗi client tự kiểm tra một phần redirect và scope; client mới sao chép flow cũ không có PKCE.",
+      "question": "Hãy chọn ba policy cần bắt buộc ở authorization platform để bảo vệ mọi client. Giải thích rủi ro mà mỗi policy giảm.",
+      "fallback": "Một client mới quên kiểm tra gì sẽ tạo lỗ hổng lặp lại ở bao nhiêu integration nếu platform không ép policy?",
+      "points": [
+        {"t": "RFC 9700 khuyến nghị PKCE, redirect URI đã đăng ký chính xác và transaction binding.", "src": "https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1.1"},
+        {"t": "OAuth không yêu cầu client bên thứ ba thu password của user; grant/token tách credential khỏi client.", "src": "https://www.rfc-editor.org/rfc/rfc6749.html#section-1"}
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "OAuth 2.0 tự bảo đảm điều gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc6749.html#section-1",
+      "opts": [
+        ["Delegated access giới hạn tới protected resource; Authentication của user cần lớp hoặc protocol phù hợp.", ""],
+        ["OAuth luôn xác minh danh tính user và tạo session cho mọi app.", "Bạn đang nhầm authorization framework với identity layer."],
+        ["Access token luôn chứa đầy đủ profile user.", "Bạn đang suy ra nội dung token ngoài chuẩn framework."],
+        ["Scope tự cấp quyền trên từng object.", "Bạn chưa biết resource server vẫn phải kiểm tra request cụ thể."]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Bốn role chính của OAuth là gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc6749.html#section-1.1",
+      "opts": [
+        ["Resource owner, client, authorization server và resource server.", ""],
+        ["Browser, cookie, database và frontend.", "Bạn đang liệt kê thành phần triển khai, không phải role của framework."],
+        ["Issuer, verifier, admin và auditor.", "Bạn đang trộn role JWT với role OAuth."],
+        ["User, password, session và API key.", "Bạn chưa phân biệt role với credential hoặc artifact."]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Public client nên bảo vệ authorization code bằng gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9700.html#section-2.1.1",
+      "opts": [
+        ["PKCE với code_challenge và code_verifier gắn cùng transaction.", ""],
+        ["Gửi client secret trong browser.", "Bạn đang đưa secret không thể giữ kín vào public client."],
+        ["Chỉ dùng access token trong redirect.", "Bạn đang bỏ qua code flow và tăng rủi ro lộ token."],
+        ["Tin mọi redirect URI để tăng khả năng tương thích.", "Bạn chưa biết redirect URI phải được đăng ký và kiểm tra."]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Scope profile.read có nghĩa gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc6749.html#section-3.3",
+      "opts": [
+        ["Nó biểu diễn phạm vi quyền được yêu cầu/cấp; resource server vẫn quyết định request trên resource cụ thể.", ""],
+        ["User được đọc mọi resource có chữ profile.", "Bạn đang biến scope thành quyền object-level không giới hạn."],
+        ["Client đã được Authentication thành công.", "Bạn đang nhầm scope authorization với identity proof."],
+        ["Authorization server không cần kiểm tra consent.", "Bạn đang bỏ qua việc scope là phạm vi được yêu cầu hoặc cấp."]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Authorization code nên được đổi ở đâu?",
+      "src": "https://www.rfc-editor.org/rfc/rfc6749.html#section-4.1",
+      "opts": [
+        ["Client đổi code tại token endpoint rồi dùng access token gọi resource server.", ""],
+        ["Resource server đổi code trực tiếp ở browser.", "Bạn chưa phân biệt token endpoint với resource endpoint."],
+        ["Client gửi password tới resource server thay cho code.", "Bạn đang đi ngược mục tiêu tách credential khỏi client."],
+        ["Client dùng code nhiều lần như access token.", "Bạn chưa biết code là grant trung gian, không phải token dùng dài hạn."]
+      ],
+      "right": 0
+    }
+  ],
+  "plan": {
+    "context": "RFC 6749 và RFC 9700: bốn role, delegated authorization, scope, Authorization Code Flow, redirect URI, state, PKCE và credential separation.",
+    "goal": "Sau 7 ngày, bạn có thể vẽ Authorization Code + PKCE, chỉ ra trust boundary và phân biệt access authorization với Authentication.",
+    "time": "45 phút mỗi ngày trong 7 ngày; hãy sửa goal và kinh nghiệm trước khi tạo kế hoạch riêng nếu cần.",
+    "known": "Mặc định bạn biết HTTP redirect và API cơ bản, nhưng chưa thiết kế OAuth integration.",
+    "sample": [
+      {"task": "Viết sự khác nhau giữa OAuth authorization và Authentication.", "criterion": "Bạn nói rõ OAuth cấp quyền truy cập giới hạn nhưng không tự xác minh identity.", "avoid": "Đừng gọi access token là bằng chứng login."},
+      {"task": "Vẽ bốn role trên một flow xin đọc danh bạ.", "criterion": "Mỗi role có trách nhiệm và boundary rõ.", "avoid": "Đừng bắt đầu bằng tên framework."},
+      {"task": "Chọn scope tối thiểu cho hai API và giải thích resource-server check.", "criterion": "Bạn không biến scope thành quyền trên mọi object.", "avoid": "Đừng dùng scope rộng chỉ vì dễ triển khai."},
+      {"task": "Vẽ Authorization Code với state, PKCE challenge và verifier.", "criterion": "Code chỉ được đổi khi transaction binding khớp.", "avoid": "Đừng gửi password của user cho client bên thứ ba."},
+      {"task": "Thêm nhánh redirect URI sai và code bị chặn.", "criterion": "Bạn chỉ ra điểm reject trước khi token được cấp.", "avoid": "Đừng chấp nhận wildcard redirect không có policy."},
+      {"task": "Kiểm tra access token tại resource server cho GET /contacts.", "criterion": "Bạn phân biệt token hợp lệ với action/resource được phép.", "avoid": "Đừng để authorization server thay resource server quyết định mọi object."},
+      {"task": "Trình bày sáu lăng kính và làm năm câu Level 2.", "criterion": "Bạn có thể phản biện flow không PKCE và giải thích vì sao OAuth không đồng nghĩa OIDC.", "avoid": "Đừng mở rộng sang provider-specific API trước khi framework rõ."}
+    ]
+  }
+}

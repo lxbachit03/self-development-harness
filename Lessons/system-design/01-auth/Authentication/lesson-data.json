@@ -1,0 +1,295 @@
+{
+  "title": "Authentication — xác minh danh tính",
+  "heading": "Hiểu Authentication — xác minh danh tính qua một luồng web",
+  "lead": "Giải thích được Authentication (AuthN) xác minh điều gì, authenticator khác digital identity ra sao, và session giúp server nối các request tiếp theo như thế nào. Bạn sẽ dựng mô hình, tự nhớ các ý chính, chẩn đoán nhầm lẫn và áp dụng vào một tình huống thiết kế.",
+  "subject": "system design web development: Authentication — xác minh danh tính",
+  "slug": "authentication",
+  "source": {
+    "label": "OWASP Authentication Cheat Sheet",
+    "revision": "Nguồn chính thức được dẫn trong hướng dẫn chương; đọc ngày 2026-12-19",
+    "date": "2026-12-19",
+    "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+  },
+  "station1": {
+    "learn_first": [
+      "AuthN kiểm tra một cá nhân, entity hoặc website có đúng như khai báo bằng cách xác minh một hay nhiều authenticator. Password, fingerprint và security token là ví dụ trong nguồn",
+      "Digital identity là định danh duy nhất trong ngữ cảnh của một dịch vụ; identity proofing là câu hỏi riêng về việc ràng buộc danh tính số với một người thật. Đừng mặc định mọi tài khoản ứng dụng đều đã chứng minh danh tính ngoài đời",
+      "Session Management giữ trạng thái của entity qua các request. Server duy trì session; session identifier được truyền qua lại giữa client và server, và OWASP khuyến nghị giá trị duy nhất theo user, khó đoán"
+    ],
+    "skip": [
+      "Bỏ qua triển khai framework cụ thể; tập trung trước vào mục đích, ranh giới và luồng Authentication — xác minh danh tính.",
+      "Bỏ qua cơ chế ngoài phạm vi nguồn của chương."
+    ],
+    "exercise": "Vẽ luồng login cho một web app: user gửi authenticator, server xác minh AuthN, tạo session và gửi session identifier cho request sau. Thêm bước re-authentication trước khi đổi email, một phản hồi login tổng quát để tránh account enumeration, và log thất bại không chứa bí mật. Đối chiếu từng bước với nguồn OWASP."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "AuthN kiểm tra một cá nhân, entity hoặc website có đúng như khai báo bằng cách xác minh một hay nhiều authenticator. Password, fingerprint và security token là ví dụ trong nguồn",
+      "analogy": "Hãy hình dung quầy kiểm tra giấy tờ: nó xác nhận bạn là ai, nhưng không tự mở mọi phòng.",
+      "scenario": "Một developer nói: “Biết đúng username và password là đủ để user thực hiện mọi thao tác”. Họ đang dùng bằng chứng danh tính để thay cho các quyết định khác.",
+      "question": "AuthN cần trả lời câu hỏi nào trong request đăng nhập? Hãy phân biệt câu trả lời đó với việc cấp quyền và nêu một lỗi có thể xảy ra nếu bỏ qua AuthN.",
+      "fallback": "Điều gì trong nhận định của nhóm chưa được chứng minh khi xét mục đích? Hãy tìm một bước hoặc trách nhiệm còn thiếu.",
+      "points": [
+        {
+          "t": "AuthN kiểm tra một cá nhân, entity hoặc website có đúng như khai báo bằng cách xác minh một hay nhiều authenticator. Password, fingerprint và security token là ví dụ trong nguồn",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+        },
+        {
+          "t": "Digital identity là định danh duy nhất trong ngữ cảnh của một dịch vụ; identity proofing là câu hỏi riêng về việc ràng buộc danh tính số với một người thật. Đừng mặc định mọi tài khoản ứng dụng đều đã chứng minh danh tính ngoài đời",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Session Management giữ trạng thái của entity qua các request. Server duy trì session; session identifier được truyền qua lại giữa client và server, và OWASP khuyến nghị giá trị duy nhất theo user, khó đoán",
+      "analogy": "Hãy hình dung một cuốn sổ ở quầy: browser chỉ cầm số tra cứu, còn dữ liệu phiên nằm ở khu vực server.",
+      "scenario": "Một nhóm đặt toàn bộ quyết định xác thực trong JavaScript của browser và tin rằng người dùng sẽ không sửa được kết quả.",
+      "question": "Trong session-based Authentication, browser, server và session store nằm ở ranh giới nào? Hãy chỉ ra phần nào phải được tin và vì sao client không được là nơi quyết định xác thực.",
+      "fallback": "Điều gì trong nhận định của nhóm chưa được chứng minh khi xét ranh giới? Hãy tìm một bước hoặc trách nhiệm còn thiếu.",
+      "points": [
+        {
+          "t": "Session Management giữ trạng thái của entity qua các request. Server duy trì session; session identifier được truyền qua lại giữa client và server, và OWASP khuyến nghị giá trị duy nhất theo user, khó đoán",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+        },
+        {
+          "t": "Với thay đổi nhạy cảm hoặc sự kiện rủi ro như recovery/reset password hay hành vi đáng ngờ, nguồn khuyến nghị cân nhắc re-authentication. Đăng nhập ban đầu không phải lúc nào cũng đủ cho một thao tác nhạy cảm",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "MFA và login throttling giúp chống tấn công tự động dựa trên password. Một kiểm soát riêng lẻ không bảo đảm bảo vệ hoàn toàn; nguồn khuyến nghị cách tiếp cận defense-in-depth",
+      "analogy": "Hãy hình dung một quầy có người kiểm tra, sổ phiên và chuông cảnh báo: mỗi phần làm một việc khác nhau.",
+      "scenario": "Một thiết kế chỉ có bảng user và password. Nó không mô tả authenticator, digital identity, session identifier hay cơ chế theo dõi thất bại.",
+      "question": "Hãy liệt kê các phần chính của một luồng AuthN web: authenticator, digital identity, session và logging. Mỗi phần chứng minh hoặc giữ điều gì?",
+      "fallback": "Điều gì trong nhận định của nhóm chưa được chứng minh khi xét thành phần? Hãy tìm một bước hoặc trách nhiệm còn thiếu.",
+      "points": [
+        {
+          "t": "MFA và login throttling giúp chống tấn công tự động dựa trên password. Một kiểm soát riêng lẻ không bảo đảm bảo vệ hoàn toàn; nguồn khuyến nghị cách tiếp cận defense-in-depth",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+        },
+        {
+          "t": "Phản hồi login/recovery nên tránh tiết lộ account có tồn tại hay không. Logging và monitoring các lần thất bại giúp phát hiện và điều tra vấn đề",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "AuthN kiểm tra một cá nhân, entity hoặc website có đúng như khai báo bằng cách xác minh một hay nhiều authenticator. Password, fingerprint và security token là ví dụ trong nguồn",
+      "analogy": "Hãy hình dung thủ tục vào tòa nhà: xuất trình giấy tờ, nhận thẻ tạm, rồi dùng thẻ ở các lần qua cửa sau.",
+      "scenario": "Sau khi login, ứng dụng chỉ trả về trang thành công. Request kế tiếp không có cách nào nối với user đã xác minh.",
+      "question": "Mô tả thứ tự `authenticator → server xác minh → tạo session → session identifier → request tiếp theo`. Ở bước nào server biết user là ai, và ở bước nào cần kiểm tra lại?",
+      "fallback": "Điều gì trong nhận định của nhóm chưa được chứng minh khi xét kết nối và luồng? Hãy tìm một bước hoặc trách nhiệm còn thiếu.",
+      "points": [
+        {
+          "t": "AuthN kiểm tra một cá nhân, entity hoặc website có đúng như khai báo bằng cách xác minh một hay nhiều authenticator. Password, fingerprint và security token là ví dụ trong nguồn",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+        },
+        {
+          "t": "Digital identity là định danh duy nhất trong ngữ cảnh của một dịch vụ; identity proofing là câu hỏi riêng về việc ràng buộc danh tính số với một người thật. Đừng mặc định mọi tài khoản ứng dụng đều đã chứng minh danh tính ngoài đời",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Session Management giữ trạng thái của entity qua các request. Server duy trì session; session identifier được truyền qua lại giữa client và server, và OWASP khuyến nghị giá trị duy nhất theo user, khó đoán",
+      "analogy": "Hãy hình dung thẻ ra vào có thể hết hạn: quầy có thể đổi số thẻ hoặc hủy thẻ khi có rủi ro.",
+      "scenario": "User đăng nhập trên máy dùng chung rồi đổi email mà không cần nhập lại credential. Team nói session còn sống nên thao tác luôn an toàn.",
+      "question": "Session thay đổi thế nào sau login, logout, hết hạn hoặc sự kiện rủi ro? Vì sao đổi email có thể cần re-authentication dù session vẫn còn hiệu lực?",
+      "fallback": "Điều gì trong nhận định của nhóm chưa được chứng minh khi xét vòng phản hồi và trạng thái? Hãy tìm một bước hoặc trách nhiệm còn thiếu.",
+      "points": [
+        {
+          "t": "Session Management giữ trạng thái của entity qua các request. Server duy trì session; session identifier được truyền qua lại giữa client và server, và OWASP khuyến nghị giá trị duy nhất theo user, khó đoán",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+        },
+        {
+          "t": "Với thay đổi nhạy cảm hoặc sự kiện rủi ro như recovery/reset password hay hành vi đáng ngờ, nguồn khuyến nghị cân nhắc re-authentication. Đăng nhập ban đầu không phải lúc nào cũng đủ cho một thao tác nhạy cảm",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "MFA và login throttling giúp chống tấn công tự động dựa trên password. Một kiểm soát riêng lẻ không bảo đảm bảo vệ hoàn toàn; nguồn khuyến nghị cách tiếp cận defense-in-depth",
+      "analogy": "Hãy hình dung nhiều lớp cửa: một lớp bị vượt qua thì lớp khác vẫn giảm cơ hội kẻ xấu đi tiếp.",
+      "scenario": "Một nhóm chỉ làm password dài hơn và bỏ qua MFA, throttling, thông báo lỗi tổng quát và monitoring.",
+      "question": "Hãy chọn hai biện pháp có tác động rộng nhất để giảm tấn công vào login. Giải thích cách defense-in-depth, MFA hoặc throttling làm thay đổi cả luồng thành công và thất bại.",
+      "fallback": "Điều gì trong nhận định của nhóm chưa được chứng minh khi xét điểm đòn bẩy? Hãy tìm một bước hoặc trách nhiệm còn thiếu.",
+      "points": [
+        {
+          "t": "MFA và login throttling giúp chống tấn công tự động dựa trên password. Một kiểm soát riêng lẻ không bảo đảm bảo vệ hoàn toàn; nguồn khuyến nghị cách tiếp cận defense-in-depth",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+        },
+        {
+          "t": "Phản hồi login/recovery nên tránh tiết lộ account có tồn tại hay không. Logging và monitoring các lần thất bại giúp phát hiện và điều tra vấn đề",
+          "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Một user nhập đúng password. Kết luận nào đúng về Authentication và Authorization?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+      "opts": [
+        [
+          "AuthN kiểm tra một cá nhân, entity hoặc website có đúng như khai báo bằng cách xác minh một hay nhiều authenticator. Password, fingerprint và security token là ví dụ trong nguồn",
+          ""
+        ],
+        [
+          "Cơ chế này tự cấp quyền lên mọi resource mà không cần Authorization riêng.",
+          "Bạn đang gộp cơ chế này với Authorization."
+        ],
+        [
+          "Client có thể tự quyết định kết quả; server không cần kiểm tra lại.",
+          "Bạn chưa đặt quyết định ở đúng trust boundary."
+        ],
+        [
+          "Tên gọi của cơ chế đủ để bảo đảm an toàn, không cần xem luồng và cấu hình.",
+          "Bạn đang suy ra bảo đảm từ tên gọi thay vì kiểm tra luồng."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Digital identity khác identity proofing ở điểm nào?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+      "opts": [
+        [
+          "Cơ chế này tự cấp quyền lên mọi resource mà không cần Authorization riêng.",
+          "Bạn đang gộp cơ chế này với Authorization."
+        ],
+        [
+          "Client có thể tự quyết định kết quả; server không cần kiểm tra lại.",
+          "Bạn chưa đặt quyết định ở đúng trust boundary."
+        ],
+        [
+          "Tên gọi của cơ chế đủ để bảo đảm an toàn, không cần xem luồng và cấu hình.",
+          "Bạn đang suy ra bảo đảm từ tên gọi thay vì kiểm tra luồng."
+        ],
+        [
+          "Digital identity là định danh duy nhất trong ngữ cảnh của một dịch vụ; identity proofing là câu hỏi riêng về việc ràng buộc danh tính số với một người thật. Đừng mặc định mọi tài khoản ứng dụng đều đã chứng minh danh tính ngoài đời",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Request thứ hai nối với user đã login bằng cơ chế nào?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+      "opts": [
+        [
+          "Client có thể tự quyết định kết quả; server không cần kiểm tra lại.",
+          "Bạn chưa đặt quyết định ở đúng trust boundary."
+        ],
+        [
+          "Tên gọi của cơ chế đủ để bảo đảm an toàn, không cần xem luồng và cấu hình.",
+          "Bạn đang suy ra bảo đảm từ tên gọi thay vì kiểm tra luồng."
+        ],
+        [
+          "Session Management giữ trạng thái của entity qua các request. Server duy trì session; session identifier được truyền qua lại giữa client và server, và OWASP khuyến nghị giá trị duy nhất theo user, khó đoán",
+          ""
+        ],
+        [
+          "Cơ chế này tự cấp quyền lên mọi resource mà không cần Authorization riêng.",
+          "Bạn đang gộp cơ chế này với Authorization."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Khi nào một session đang hoạt động vẫn cần re-authentication?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+      "opts": [
+        [
+          "Tên gọi của cơ chế đủ để bảo đảm an toàn, không cần xem luồng và cấu hình.",
+          "Bạn đang suy ra bảo đảm từ tên gọi thay vì kiểm tra luồng."
+        ],
+        [
+          "Với thay đổi nhạy cảm hoặc sự kiện rủi ro như recovery/reset password hay hành vi đáng ngờ, nguồn khuyến nghị cân nhắc re-authentication. Đăng nhập ban đầu không phải lúc nào cũng đủ cho một thao tác nhạy cảm",
+          ""
+        ],
+        [
+          "Cơ chế này tự cấp quyền lên mọi resource mà không cần Authorization riêng.",
+          "Bạn đang gộp cơ chế này với Authorization."
+        ],
+        [
+          "Client có thể tự quyết định kết quả; server không cần kiểm tra lại.",
+          "Bạn chưa đặt quyết định ở đúng trust boundary."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Biện pháp nào tạo defense-in-depth cho login và giảm account enumeration?",
+      "src": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+      "opts": [
+        [
+          "MFA và login throttling giúp chống tấn công tự động dựa trên password. Một kiểm soát riêng lẻ không bảo đảm bảo vệ hoàn toàn; nguồn khuyến nghị cách tiếp cận defense-in-depth",
+          ""
+        ],
+        [
+          "Cơ chế này tự cấp quyền lên mọi resource mà không cần Authorization riêng.",
+          "Bạn đang gộp cơ chế này với Authorization."
+        ],
+        [
+          "Client có thể tự quyết định kết quả; server không cần kiểm tra lại.",
+          "Bạn chưa đặt quyết định ở đúng trust boundary."
+        ],
+        [
+          "Tên gọi của cơ chế đủ để bảo đảm an toàn, không cần xem luồng và cấu hình.",
+          "Bạn đang suy ra bảo đảm từ tên gọi thay vì kiểm tra luồng."
+        ]
+      ],
+      "right": 0
+    }
+  ],
+  "plan": {
+    "context": "Hướng dẫn chương Authentication — xác minh danh tính và các nguồn chính thức được trích dẫn trong đó.",
+    "goal": "Sau 7 ngày, bạn mô tả và áp dụng được Authentication — xác minh danh tính trong một sơ đồ web application, giải thích ranh giới, luồng, trạng thái và rủi ro cơ bản.",
+    "time": "45 phút mỗi ngày trong 7 ngày; bạn có thể điều chỉnh trước khi tạo kế hoạch riêng.",
+    "known": "Mặc định bạn mới học system design web và biết các khái niệm cơ bản như request/response.",
+    "sample": [
+      {
+        "task": "Viết hai câu phân biệt AuthN với AuthZ, rồi gắn mỗi câu với một request web.",
+        "criterion": "Bạn nói rõ AuthN xác minh danh tính còn AuthZ quyết định action trên resource.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Vẽ browser, server và session store; đánh dấu nơi xác minh authenticator và nơi giữ session.",
+        "criterion": "Bạn chỉ rõ client không tự quyết định AuthN và session identifier không phải bản ghi session.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Lập bảng authenticator, digital identity, session identifier, session store và security log.",
+        "criterion": "Mỗi phần có trách nhiệm riêng và bạn không dùng một thuật ngữ để chỉ hai phần.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Vẽ `login → verify authenticator → create session → Set-Cookie → next request`.",
+        "criterion": "Sơ đồ có thứ tự và chỉ ra nơi server nối request sau với session.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Thêm nhánh đổi email, logout, session hết hạn và login thất bại.",
+        "criterion": "Bạn đặt re-authentication, revoke hoặc phản hồi tổng quát ở đúng nhánh.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Chọn một rủi ro password attack hoặc account enumeration và đề xuất hai lớp kiểm soát.",
+        "criterion": "Đề xuất có MFA/throttling hoặc response tổng quát và có cách kiểm tra kết quả.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Giải tình huống: user đăng nhập trên máy dùng chung rồi muốn đổi email.",
+        "criterion": "Bạn trình bày đủ sáu lăng kính và giải thích AuthN, session, re-authentication, logging.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      }
+    ]
+  }
+}

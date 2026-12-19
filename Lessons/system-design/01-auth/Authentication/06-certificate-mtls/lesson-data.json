@@ -1,0 +1,295 @@
+{
+  "title": "Certificate Authentication / mTLS",
+  "heading": "Hiểu Certificate Authentication / mTLS qua một luồng web",
+  "lead": "Vẽ được xác thực client bằng certificate trong TLS, phân biệt mTLS với TLS chỉ xác thực server, và nêu được cách OAuth mTLS gắn client certificate với access token Bạn sẽ dựng mô hình, tự nhớ các ý chính, chẩn đoán nhầm lẫn và áp dụng vào một tình huống thiết kế.",
+  "subject": "system design web development: Certificate Authentication / mTLS",
+  "slug": "06-certificate-mtls",
+  "source": {
+    "label": "RFC 8446 — TLS 1.3",
+    "revision": "Nguồn chính thức được dẫn trong hướng dẫn chương; đọc ngày 2026-12-19",
+    "date": "2026-12-19",
+    "url": "https://www.rfc-editor.org/rfc/rfc8446.html"
+  },
+  "station1": {
+    "learn_first": [
+      "Trong TLS server-auth thông thường, client kiểm tra certificate của server. Với TLS client authentication, server gửi CertificateRequest; client có thể gửi certificate và chứng minh đang giữ private key tương ứng trong handshake. RFC 8446 §4.3.2 · RFC 8446 §4.4.2",
+      "mTLS thường chỉ luồng mà hai phía xác thực certificate trong TLS; chính sách server quyết định certificate nào được chấp nhận và ánh xạ certificate sang client identity. RFC 8705 §2",
+      "Certificate authentication phù hợp cho service-to-service hoặc client được quản lý khi tổ chức có quy trình cấp, phân phối, xoay vòng và thu hồi certificate. Đây là điều kiện vận hành, không phải bảo đảm an toàn tự động"
+    ],
+    "skip": [
+      "Bỏ qua triển khai framework cụ thể; tập trung trước vào mục đích, ranh giới và luồng Certificate Authentication / mTLS.",
+      "Bỏ qua cơ chế ngoài phạm vi nguồn của chương."
+    ],
+    "exercise": "Vẽ được xác thực client bằng certificate trong TLS, phân biệt mTLS với TLS chỉ xác thực server, và nêu được cách OAuth mTLS gắn client certificate với access token Vẽ sơ đồ cho một web app nhỏ, thêm một nhánh lỗi và đối chiếu từng quyết định với các ý chính được dẫn nguồn trong bài."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Trong TLS server-auth thông thường, client kiểm tra certificate của server. Với TLS client authentication, server gửi CertificateRequest; client có thể gửi certificate và chứng minh đang giữ private key tương ứng trong handshake. RFC 8446 §4.3.2 · RFC 8446 §4.4.2",
+      "analogy": "Hãy hình dung một quầy dịch vụ: mỗi người và mỗi bước chỉ được tin trong phạm vi đã giao.",
+      "scenario": "Một nhóm thiết kế Certificate Authentication / mTLS và khẳng định: “Trong TLS server-auth thông thường, client kiểm tra certificate của server. Với TLS client authentication, server gửi CertificateRequest; client có thể gửi certificate và”. Họ chưa giải thích ranh giới hay trường hợp lỗi.",
+      "question": "Tại sao cần cơ chế này, và lỗi nào xuất hiện nếu bỏ qua? Dựa vào bài này, hãy giải thích mục đích của Certificate Authentication / mTLS bằng 2–5 câu và nêu một trường hợp sai thiết kế.",
+      "fallback": "Điều gì trong nhận định của nhóm chưa được chứng minh khi xét mục đích? Hãy tìm một bước hoặc trách nhiệm còn thiếu.",
+      "points": [
+        {
+          "t": "Trong TLS server-auth thông thường, client kiểm tra certificate của server. Với TLS client authentication, server gửi CertificateRequest; client có thể gửi certificate và chứng minh đang giữ private key tương ứng trong handshake. RFC 8446 §4.3.2 · RFC 8446 §4.4.2",
+          "src": "https://www.rfc-editor.org/rfc/rfc8446.html#section-4.3.2"
+        },
+        {
+          "t": "mTLS thường chỉ luồng mà hai phía xác thực certificate trong TLS; chính sách server quyết định certificate nào được chấp nhận và ánh xạ certificate sang client identity. RFC 8705 §2",
+          "src": "https://www.rfc-editor.org/rfc/rfc8705.html#section-2"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Certificate authentication phù hợp cho service-to-service hoặc client được quản lý khi tổ chức có quy trình cấp, phân phối, xoay vòng và thu hồi certificate. Đây là điều kiện vận hành, không phải bảo đảm an toàn tự động",
+      "analogy": "Hãy hình dung một quầy dịch vụ: mỗi người và mỗi bước chỉ được tin trong phạm vi đã giao.",
+      "scenario": "Một nhóm thiết kế Certificate Authentication / mTLS và khẳng định: “Certificate authentication phù hợp cho service-to-service hoặc client được quản lý khi tổ chức có quy trình cấp, phân phối, xoay vòng và thu hồi certificate. Đây là điều ”. Họ chưa giải thích ranh giới hay trường hợp lỗi.",
+      "question": "Ai là bên tin cậy, thành phần nào xử lý, và đâu là ranh giới bảo mật? Dựa vào bài này, hãy giải thích ranh giới của Certificate Authentication / mTLS bằng 2–5 câu và nêu một trường hợp sai thiết kế.",
+      "fallback": "Điều gì trong nhận định của nhóm chưa được chứng minh khi xét ranh giới? Hãy tìm một bước hoặc trách nhiệm còn thiếu.",
+      "points": [
+        {
+          "t": "Certificate authentication phù hợp cho service-to-service hoặc client được quản lý khi tổ chức có quy trình cấp, phân phối, xoay vòng và thu hồi certificate. Đây là điều kiện vận hành, không phải bảo đảm an toàn tự động",
+          "src": "https://www.rfc-editor.org/rfc/rfc8446.html"
+        },
+        {
+          "t": "Trong OAuth mTLS, client có thể dùng certificate để xác thực với authorization server. RFC 8705 cũng định nghĩa cách bind access token với certificate để resource server kiểm tra token đi cùng client đang sở hữu private key tương ứng. Hai cơ chế này có thể được dùng độc lập. RFC 8705 §2–3",
+          "src": "https://www.rfc-editor.org/rfc/rfc8705.html#section-2"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "mTLS xác thực client ở tầng kết nối; nó không tự quyết định end-user được làm gì trên resource. Authorization và kiểm tra quyền ứng dụng vẫn cần thiết",
+      "analogy": "Hãy hình dung một quầy dịch vụ: mỗi người và mỗi bước chỉ được tin trong phạm vi đã giao.",
+      "scenario": "Một nhóm thiết kế Certificate Authentication / mTLS và khẳng định: “mTLS xác thực client ở tầng kết nối; nó không tự quyết định end-user được làm gì trên resource. Authorization và kiểm tra quyền ứng dụng vẫn cần thiết”. Họ chưa giải thích ranh giới hay trường hợp lỗi.",
+      "question": "Các vai trò hoặc dữ liệu chính là gì, mỗi phần chịu trách nhiệm nào? Dựa vào bài này, hãy giải thích thành phần của Certificate Authentication / mTLS bằng 2–5 câu và nêu một trường hợp sai thiết kế.",
+      "fallback": "Điều gì trong nhận định của nhóm chưa được chứng minh khi xét thành phần? Hãy tìm một bước hoặc trách nhiệm còn thiếu.",
+      "points": [
+        {
+          "t": "mTLS xác thực client ở tầng kết nối; nó không tự quyết định end-user được làm gì trên resource. Authorization và kiểm tra quyền ứng dụng vẫn cần thiết",
+          "src": "https://www.rfc-editor.org/rfc/rfc8446.html"
+        },
+        {
+          "t": "Nếu TLS kết thúc tại load balancer hoặc reverse proxy, cần biết bên nào kiểm tra client certificate và cách truyền danh tính đã xác minh tới ứng dụng. Chỉ tin header danh tính từ proxy được cấu hình tin cậy",
+          "src": "https://www.rfc-editor.org/rfc/rfc8446.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Trong TLS server-auth thông thường, client kiểm tra certificate của server. Với TLS client authentication, server gửi CertificateRequest; client có thể gửi certificate và chứng minh đang giữ private key tương ứng trong handshake. RFC 8446 §4.3.2 · RFC 8446 §4.4.2",
+      "analogy": "Hãy hình dung một quầy dịch vụ: mỗi người và mỗi bước chỉ được tin trong phạm vi đã giao.",
+      "scenario": "Một nhóm thiết kế Certificate Authentication / mTLS và khẳng định: “Trong TLS server-auth thông thường, client kiểm tra certificate của server. Với TLS client authentication, server gửi CertificateRequest; client có thể gửi certificate và”. Họ chưa giải thích ranh giới hay trường hợp lỗi.",
+      "question": "Một request đi qua các bước nào, theo thứ tự nào? Dựa vào bài này, hãy giải thích kết nối và luồng của Certificate Authentication / mTLS bằng 2–5 câu và nêu một trường hợp sai thiết kế.",
+      "fallback": "Điều gì trong nhận định của nhóm chưa được chứng minh khi xét kết nối và luồng? Hãy tìm một bước hoặc trách nhiệm còn thiếu.",
+      "points": [
+        {
+          "t": "Trong TLS server-auth thông thường, client kiểm tra certificate của server. Với TLS client authentication, server gửi CertificateRequest; client có thể gửi certificate và chứng minh đang giữ private key tương ứng trong handshake. RFC 8446 §4.3.2 · RFC 8446 §4.4.2",
+          "src": "https://www.rfc-editor.org/rfc/rfc8446.html#section-4.3.2"
+        },
+        {
+          "t": "mTLS thường chỉ luồng mà hai phía xác thực certificate trong TLS; chính sách server quyết định certificate nào được chấp nhận và ánh xạ certificate sang client identity. RFC 8705 §2",
+          "src": "https://www.rfc-editor.org/rfc/rfc8705.html#section-2"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Certificate authentication phù hợp cho service-to-service hoặc client được quản lý khi tổ chức có quy trình cấp, phân phối, xoay vòng và thu hồi certificate. Đây là điều kiện vận hành, không phải bảo đảm an toàn tự động",
+      "analogy": "Hãy hình dung một quầy dịch vụ: mỗi người và mỗi bước chỉ được tin trong phạm vi đã giao.",
+      "scenario": "Một nhóm thiết kế Certificate Authentication / mTLS và khẳng định: “Certificate authentication phù hợp cho service-to-service hoặc client được quản lý khi tổ chức có quy trình cấp, phân phối, xoay vòng và thu hồi certificate. Đây là điều ”. Họ chưa giải thích ranh giới hay trường hợp lỗi.",
+      "question": "Trạng thái nào thay đổi theo thời gian, và lỗi/thu hồi được xử lý ra sao? Dựa vào bài này, hãy giải thích vòng phản hồi và trạng thái của Certificate Authentication / mTLS bằng 2–5 câu và nêu một trường hợp sai thiết kế.",
+      "fallback": "Điều gì trong nhận định của nhóm chưa được chứng minh khi xét vòng phản hồi và trạng thái? Hãy tìm một bước hoặc trách nhiệm còn thiếu.",
+      "points": [
+        {
+          "t": "Certificate authentication phù hợp cho service-to-service hoặc client được quản lý khi tổ chức có quy trình cấp, phân phối, xoay vòng và thu hồi certificate. Đây là điều kiện vận hành, không phải bảo đảm an toàn tự động",
+          "src": "https://www.rfc-editor.org/rfc/rfc8446.html"
+        },
+        {
+          "t": "Trong OAuth mTLS, client có thể dùng certificate để xác thực với authorization server. RFC 8705 cũng định nghĩa cách bind access token với certificate để resource server kiểm tra token đi cùng client đang sở hữu private key tương ứng. Hai cơ chế này có thể được dùng độc lập. RFC 8705 §2–3",
+          "src": "https://www.rfc-editor.org/rfc/rfc8705.html#section-2"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "mTLS xác thực client ở tầng kết nối; nó không tự quyết định end-user được làm gì trên resource. Authorization và kiểm tra quyền ứng dụng vẫn cần thiết",
+      "analogy": "Hãy hình dung một quầy dịch vụ: mỗi người và mỗi bước chỉ được tin trong phạm vi đã giao.",
+      "scenario": "Một nhóm thiết kế Certificate Authentication / mTLS và khẳng định: “mTLS xác thực client ở tầng kết nối; nó không tự quyết định end-user được làm gì trên resource. Authorization và kiểm tra quyền ứng dụng vẫn cần thiết”. Họ chưa giải thích ranh giới hay trường hợp lỗi.",
+      "question": "Một quy tắc hoặc thay đổi thiết kế nào giảm được nhiều lỗi cùng lúc? Dựa vào bài này, hãy giải thích điểm đòn bẩy của Certificate Authentication / mTLS bằng 2–5 câu và nêu một trường hợp sai thiết kế.",
+      "fallback": "Điều gì trong nhận định của nhóm chưa được chứng minh khi xét điểm đòn bẩy? Hãy tìm một bước hoặc trách nhiệm còn thiếu.",
+      "points": [
+        {
+          "t": "mTLS xác thực client ở tầng kết nối; nó không tự quyết định end-user được làm gì trên resource. Authorization và kiểm tra quyền ứng dụng vẫn cần thiết",
+          "src": "https://www.rfc-editor.org/rfc/rfc8446.html"
+        },
+        {
+          "t": "Nếu TLS kết thúc tại load balancer hoặc reverse proxy, cần biết bên nào kiểm tra client certificate và cách truyền danh tính đã xác minh tới ứng dụng. Chỉ tin header danh tính từ proxy được cấu hình tin cậy",
+          "src": "https://www.rfc-editor.org/rfc/rfc8446.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Phát biểu nào mô tả đúng nhất Certificate Authentication / mTLS theo nguồn đã học?",
+      "src": "https://www.rfc-editor.org/rfc/rfc8446.html#section-4.3.2",
+      "opts": [
+        [
+          "Trong TLS server-auth thông thường, client kiểm tra certificate của server. Với TLS client authentication, server gửi CertificateRequest; client có thể gửi certificate và chứng minh đang giữ private key tương ứng trong handshake. RFC 8446 §4.3.2 · RFC 8446 §4.4.2",
+          ""
+        ],
+        [
+          "Cơ chế này tự cấp quyền lên mọi resource mà không cần Authorization riêng.",
+          "Bạn đang gộp cơ chế này với Authorization."
+        ],
+        [
+          "Client có thể tự quyết định kết quả; server không cần kiểm tra lại.",
+          "Bạn chưa đặt quyết định ở đúng trust boundary."
+        ],
+        [
+          "Tên gọi của cơ chế đủ để bảo đảm an toàn, không cần xem luồng và cấu hình.",
+          "Bạn đang suy ra bảo đảm từ tên gọi thay vì kiểm tra luồng."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Phát biểu nào mô tả đúng nhất Certificate Authentication / mTLS theo nguồn đã học?",
+      "src": "https://www.rfc-editor.org/rfc/rfc8705.html#section-2",
+      "opts": [
+        [
+          "Cơ chế này tự cấp quyền lên mọi resource mà không cần Authorization riêng.",
+          "Bạn đang gộp cơ chế này với Authorization."
+        ],
+        [
+          "Client có thể tự quyết định kết quả; server không cần kiểm tra lại.",
+          "Bạn chưa đặt quyết định ở đúng trust boundary."
+        ],
+        [
+          "Tên gọi của cơ chế đủ để bảo đảm an toàn, không cần xem luồng và cấu hình.",
+          "Bạn đang suy ra bảo đảm từ tên gọi thay vì kiểm tra luồng."
+        ],
+        [
+          "mTLS thường chỉ luồng mà hai phía xác thực certificate trong TLS; chính sách server quyết định certificate nào được chấp nhận và ánh xạ certificate sang client identity. RFC 8705 §2",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Phát biểu nào mô tả đúng nhất Certificate Authentication / mTLS theo nguồn đã học?",
+      "src": "https://www.rfc-editor.org/rfc/rfc8446.html",
+      "opts": [
+        [
+          "Client có thể tự quyết định kết quả; server không cần kiểm tra lại.",
+          "Bạn chưa đặt quyết định ở đúng trust boundary."
+        ],
+        [
+          "Tên gọi của cơ chế đủ để bảo đảm an toàn, không cần xem luồng và cấu hình.",
+          "Bạn đang suy ra bảo đảm từ tên gọi thay vì kiểm tra luồng."
+        ],
+        [
+          "Certificate authentication phù hợp cho service-to-service hoặc client được quản lý khi tổ chức có quy trình cấp, phân phối, xoay vòng và thu hồi certificate. Đây là điều kiện vận hành, không phải bảo đảm an toàn tự động",
+          ""
+        ],
+        [
+          "Cơ chế này tự cấp quyền lên mọi resource mà không cần Authorization riêng.",
+          "Bạn đang gộp cơ chế này với Authorization."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Phát biểu nào mô tả đúng nhất Certificate Authentication / mTLS theo nguồn đã học?",
+      "src": "https://www.rfc-editor.org/rfc/rfc8705.html#section-2",
+      "opts": [
+        [
+          "Tên gọi của cơ chế đủ để bảo đảm an toàn, không cần xem luồng và cấu hình.",
+          "Bạn đang suy ra bảo đảm từ tên gọi thay vì kiểm tra luồng."
+        ],
+        [
+          "Trong OAuth mTLS, client có thể dùng certificate để xác thực với authorization server. RFC 8705 cũng định nghĩa cách bind access token với certificate để resource server kiểm tra token đi cùng client đang sở hữu private key tương ứng. Hai cơ chế này có thể được dùng độc lập. RFC 8705 §2–3",
+          ""
+        ],
+        [
+          "Cơ chế này tự cấp quyền lên mọi resource mà không cần Authorization riêng.",
+          "Bạn đang gộp cơ chế này với Authorization."
+        ],
+        [
+          "Client có thể tự quyết định kết quả; server không cần kiểm tra lại.",
+          "Bạn chưa đặt quyết định ở đúng trust boundary."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Phát biểu nào mô tả đúng nhất Certificate Authentication / mTLS theo nguồn đã học?",
+      "src": "https://www.rfc-editor.org/rfc/rfc8446.html",
+      "opts": [
+        [
+          "mTLS xác thực client ở tầng kết nối; nó không tự quyết định end-user được làm gì trên resource. Authorization và kiểm tra quyền ứng dụng vẫn cần thiết",
+          ""
+        ],
+        [
+          "Cơ chế này tự cấp quyền lên mọi resource mà không cần Authorization riêng.",
+          "Bạn đang gộp cơ chế này với Authorization."
+        ],
+        [
+          "Client có thể tự quyết định kết quả; server không cần kiểm tra lại.",
+          "Bạn chưa đặt quyết định ở đúng trust boundary."
+        ],
+        [
+          "Tên gọi của cơ chế đủ để bảo đảm an toàn, không cần xem luồng và cấu hình.",
+          "Bạn đang suy ra bảo đảm từ tên gọi thay vì kiểm tra luồng."
+        ]
+      ],
+      "right": 0
+    }
+  ],
+  "plan": {
+    "context": "Hướng dẫn chương Certificate Authentication / mTLS và các nguồn chính thức được trích dẫn trong đó.",
+    "goal": "Sau 7 ngày, bạn mô tả và áp dụng được Certificate Authentication / mTLS trong một sơ đồ web application, giải thích ranh giới, luồng, trạng thái và rủi ro cơ bản.",
+    "time": "45 phút mỗi ngày trong 7 ngày; bạn có thể điều chỉnh trước khi tạo kế hoạch riêng.",
+    "known": "Mặc định bạn mới học system design web và biết các khái niệm cơ bản như request/response.",
+    "sample": [
+      {
+        "task": "Viết mục đích của Certificate Authentication / mTLS và nêu một tình huống web cần đến nó.",
+        "criterion": "Bạn nêu được mục đích và phân biệt nó với một cơ chế lân cận.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Vẽ trust boundary và ghi rõ bên nào chịu trách nhiệm trong Certificate Authentication / mTLS.",
+        "criterion": "Bạn chỉ rõ bên tin cậy, bên không tin cậy và nơi cần xác minh.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Lập danh sách thành phần, vai trò hoặc dữ liệu chính của Certificate Authentication / mTLS.",
+        "criterion": "Mỗi phần có một trách nhiệm rõ, không gộp Authentication với Authorization.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Vẽ request flow của Certificate Authentication / mTLS từ đầu đến cuối bằng mũi tên.",
+        "criterion": "Sơ đồ có thứ tự, dữ liệu trao đổi và ít nhất một điểm kiểm tra.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Vẽ một nhánh lỗi, hết hạn hoặc thu hồi liên quan đến Certificate Authentication / mTLS.",
+        "criterion": "Bạn mô tả được kết quả an toàn khi trạng thái hoặc credential không còn hợp lệ.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Tìm một rủi ro do cấu hình sai và đề xuất một kiểm tra phòng ngừa.",
+        "criterion": "Đề xuất gắn với một ranh giới và có cách kiểm chứng được.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      },
+      {
+        "task": "Tự trình bày lại sáu lăng kính và giải một tình huống thiết kế mới về Certificate Authentication / mTLS.",
+        "criterion": "Bạn giải thích được purpose, boundary, parts, flow, feedback và leverage bằng lời của mình.",
+        "avoid": "Đừng mở rộng sang cấu hình framework hoặc thuật toán ngoài phạm vi nguồn của bài."
+      }
+    ]
+  }
+}
