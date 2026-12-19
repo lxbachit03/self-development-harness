@@ -1,12 +1,9 @@
 # harness-usage-mods
 
 Three mods in the `claude-mods` marketplace: Harness builds of Read Router,
-Sub-agent Router and Effort Optimizer from `usage-mods` 0.1.0 by Nhật Anh AI. The study
-and the measurements behind them are in [R&D/usage-mods-research/](../../../R&D/usage-mods-research/);
-the changes from 0.1.0 are in the repository's `README.md`, and the live test of the
-originals against these builds is in
-[live-tests/2026-12-11/](../../../R&D/usage-mods-research/live-tests/2026-12-11/README.md); the mod-read-router test on the
-FRD PDF is in [live-tests/2026-12-11-frd-pdf/](../../../R&D/usage-mods-research/live-tests/2026-12-11-frd-pdf/README.md).
+Sub-agent Router and Effort Optimizer from `usage-mods` 0.1.0 by Nhật Anh AI.
+The supporting study and live-test artifacts are not bundled in this consumer
+Harness; the operational behavior and version notes are recorded below.
 
 - `mod-read-router@claude-mods`: Haiku summarises a big MCP connector result and keeps
   the raw text on disk; guides and artifacts pass whole. File notes stay off until
