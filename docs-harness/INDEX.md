@@ -84,8 +84,10 @@ Match shared folders on disk, including template scaffolds, in any order.
 | Saved lesson or course | [Lessons](../Lessons/) and [lesson-path](../.agents/skills/lesson-path/SKILL.md) | Read the course README and course-root `MENTOR.md` before teaching. |
 | System design course | [System design](../Lessons/system-design/) | Use the Solution Architect and Senior Web Developer mentor perspectives and the course source boundaries. |
 | Computer networking course | [Computer networking](../Lessons/computer-networking/) | Follow the numbered chapter sequence and shared lesson-path method. |
-| English writing guidance | [English mindset notes](mindsets/english/) | Load only the relevant collocation, lexical chunk, natural-writing or sentence-mining note. |
-| Harness improvement history | [General improvements](harness-improvements/general/) and [English improvements](harness-improvements/english/) | Read history only when directly relevant. |
+| English writing guidance | [English mindset notes](mindsets/english/README.md) | Choose the relevant collocation, lexical chunk, natural-writing or sentence-mining note from the index. |
+| Harness improvement history | [General improvements](harness-improvements/general/README.md) and [English improvements](harness-improvements/english/README.md) | Read only the relevant historical record; current rules remain in their owning guides. |
+
+Direct English writing notes: [Collocations](mindsets/english/collocations.md) · [Lexical chunks](mindsets/english/lexical-chunks.md) · [Natural writing](mindsets/english/natural-fluent-writing.md) · [Sentence mining](mindsets/english/sentence-mining.md). Use the [English notes index](mindsets/english/README.md) to choose among them.
 
 ## Shared learning method
 
