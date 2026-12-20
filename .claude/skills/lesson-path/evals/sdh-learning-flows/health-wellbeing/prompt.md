@@ -1,0 +1,1 @@
+Tạo lộ trình cho người mới để hiểu cách `docs/health/README.md` tổ chức kiến thức sức khỏe và các đòn bẩy được nêu trong đó. Chỉ dùng nguồn này, không đưa lời khuyên điều trị hoặc chi tiết sức khỏe cá nhân. Nếu thiếu bằng chứng cho một lăng kính, hãy hỏi mình chọn thêm nguồn.

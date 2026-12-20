@@ -49,6 +49,8 @@ docs-harness/
 │           └── search-worker-gate/
 ├── mindsets/
 │   └── english/
+├── domain/
+├── formal-verification/
 ├── onboarding/
 ├── plans/
 │   ├── active/
@@ -127,6 +129,8 @@ They await approval and do not apply.
 | [layers](layers/README.md) | Model layers or hooks are in scope. |
 | [claude-instructions](claude-instructions/README.md) | A Claude model or platform is in scope. |
 | [agy-instructions](agy-instructions/README.md) | Antigravity is in scope. |
+| [domain](domain/README.md) | Check domain claims and change impact. |
+| [formal-verification](formal-verification/README.md) | Check registry coverage and evidence. |
 | [onboarding](onboarding/README.md) | An onboarding flow is requested. |
 | [templates](templates/README.md) | Creating resources or checking IDs and metadata. |
 

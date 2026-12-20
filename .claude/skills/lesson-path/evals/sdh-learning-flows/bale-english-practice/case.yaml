@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: sdh-bale-english-practice
+expected_outcome: |
+  Follow docs-harness/BALE.json at the learner's stated CEFR level and topic. Give
+  exactly one active-recall exercise and a rubric, then wait for the attempt without
+  revealing the answer. On a wrong or incomplete response, use a Socratic prompt,
+  identify the missing foundation after the next attempt, repeat one correction, and
+  ask for a practical transfer sentence. Do not create a course folder or MENTOR.md for this one-exercise turn.
+---
+tags: [lesson-path, sdh-learning, bale]
+max_turns: 12
+timeout_seconds: 600
+allowed_tools: [Read, Glob, Grep, Skill, Write, Edit]

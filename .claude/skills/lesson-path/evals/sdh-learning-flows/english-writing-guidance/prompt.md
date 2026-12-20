@@ -1,0 +1,1 @@
+Tạo lộ trình học sentence mining cho người mới dựa trên `docs-harness/mindsets/english/sentence-mining.md`. Mỗi ngày giúp mình luyện bước Collect, Deconstruct hoặc Recreate bằng một câu tiếng Anh do mình chọn.
