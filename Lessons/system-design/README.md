@@ -20,7 +20,7 @@ Mentor của course: [MENTOR.md](MENTOR.md).
   - [Certificate Authentication / mTLS](01-auth/Authentication/06-certificate-mtls/README.md)
 - [Authorization](01-auth/Authorization/README.md): quyết định một entity được làm thao tác nào trên resource cụ thể; áp dụng quyền tối thiểu, từ chối mặc định và kiểm tra từng request.
 
-Từ điển chung: [technical-terms.md](technical-terms.md). Bài tương tác sáu lăng kính và lộ trình bảy ngày: [system-design.html](system-design.html), được tạo từ [lesson-data.json](lesson-data.json).
+Từ điển chung: [technical-terms.md](technical-terms.md). Mỗi chương và chương con có từ điển theo ngữ cảnh, bắt đầu từ các liên kết trong bảng tổng hợp. Bài tương tác sáu lăng kính và lộ trình bảy ngày: [system-design.html](system-design.html), được tạo từ [lesson-data.json](lesson-data.json).
 
 ## Nguồn và phạm vi
 

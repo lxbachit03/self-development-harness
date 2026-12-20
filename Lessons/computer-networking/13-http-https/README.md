@@ -30,4 +30,4 @@ Bạn phân tích được URI mẫu, kể đúng các phần của HTTP request
 
 ## Technical terms
 
-Tra [technical-terms.md](../technical-terms.md): URI, HTTP request, HTTP response, HTTP header, HTTP status code, HTTPS, TLS.
+Tra [technical-terms.md](technical-terms.md) và [glossary toàn khóa](../technical-terms.md): URI, HTTP request, HTTP response, HTTP header, HTTP status code, HTTPS, TLS.

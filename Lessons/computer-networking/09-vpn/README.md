@@ -29,4 +29,4 @@ Bạn phân biệt được VPN client, VPN server và VPN tunnel; giải thích
 
 ## Technical terms
 
-Tra [technical-terms.md](../technical-terms.md): VPN (Virtual Private Network), VPN client, VPN server, VPN tunnel, VPN provider, ISP (Internet Service Provider), Encryption.
+Tra [technical-terms.md](technical-terms.md) và [glossary toàn khóa](../technical-terms.md): VPN (Virtual Private Network), VPN client, VPN server, VPN tunnel, VPN provider, ISP (Internet Service Provider), Encryption.

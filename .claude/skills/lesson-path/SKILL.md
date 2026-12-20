@@ -21,6 +21,8 @@ Lessons/<slug>/
 └── <slug>.html        # built from the data; never edit it by hand
 ```
 
+For SDH courses, also produce the glossaries specified in step 3.
+
 ## 1. Scope the source
 
 Fix the source exactly: local path, or canonical URL with the commit, version or date
@@ -57,6 +59,31 @@ Mark code, paths and commands with backticks.
 Done when every station is filled: Station 1, one to three Level 1 questions per
 lens, five Level 2 questions, and the 7-day sample plan.
 
+### SDH technical terms
+
+When creating or updating an SDH course or chapter, use the course README
+to identify the course root and chapter hierarchy. Study sessions and
+one-off explanations leave files unchanged.
+
+- Write `technical-terms.md` beside each chapter README at every depth,
+  including intermediate chapters. Include only terms taught in that
+  chapter's own material, even when another chapter introduces them first.
+  For a grouping chapter with no terms of its own, link its child glossaries.
+  Skip asset and tooling folders.
+- Maintain one `Lessons/<slug>/technical-terms.md` for the entire course.
+  Include course-level terms and the union of all chapter terms. Merge
+  aliases and repeated meanings, distinguish different senses, and link
+  each entry to its first introduction in course order.
+- In both tables give the English term, a concise Vietnamese explanation
+  and a source citation. Use the local context for chapter explanations.
+  Link each README to its glossary and each chapter glossary back to the
+  course glossary using relative paths.
+
+For a chapter-only update, refresh the affected glossaries and the course
+table. Preserve sibling entries and learner notes. Check coverage against
+chapter material even when older chapters lack glossaries. Report gaps
+outside the requested scope.
+
 ## 4. Build and check
 
 ```bash
@@ -70,6 +97,11 @@ it again. A URL source has no `--root`: its citations count as unchecked, so reo
 each cited page and confirm the claim yourself.
 
 Done when the script prints `OK` and every unchecked citation is confirmed by hand.
+
+For SDH, separately verify glossary coverage for each in-scope chapter,
+one course entry per meaning, and all relative links from their own folders.
+Report glossary paths and any missing coverage. The HTML build checks JSON
+and citations only.
 
 ## 5. Publish and report
 

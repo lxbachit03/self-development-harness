@@ -40,6 +40,8 @@ Bạn phân biệt được HTTP stateless và app stateful, không đồng nh�
 
 ## Technical terms
 
-Tra [technical-terms.md](../technical-terms.md): Stateless request, Stateful session, Session store, JWT, Token revocation.
+Tra [technical-terms.md](technical-terms.md): Stateless request, Stateful session, Session store, JWT, Token revocation.
+
+Từ điển toàn khóa: [technical-terms.md](../technical-terms.md).
 
 Bài tương tác sáu lăng kính và lộ trình bảy ngày: [Stateful và Stateless — bài tương tác](02-stateful-and-stateless.html), được tạo từ [lesson-data.json](lesson-data.json).

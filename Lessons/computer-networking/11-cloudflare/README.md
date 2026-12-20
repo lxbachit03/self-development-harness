@@ -29,4 +29,4 @@ Bạn giải thích được khác biệt giữa Proxied và DNS-only, vẽ đú
 
 ## Technical terms
 
-Tra [technical-terms.md](../technical-terms.md): CDN (Content Delivery Network), Anycast IP address, Proxy status, DNS-only, Authoritative DNS, DNS record, HTTPS, Reverse proxy, Origin server.
+Tra [technical-terms.md](technical-terms.md) và [glossary toàn khóa](../technical-terms.md): CDN (Content Delivery Network), Anycast IP address, Proxy status, DNS-only, Authoritative DNS, DNS record, HTTPS, Reverse proxy, Origin server.

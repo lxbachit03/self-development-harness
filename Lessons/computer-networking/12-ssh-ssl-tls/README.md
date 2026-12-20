@@ -30,4 +30,4 @@ Bạn giải thích được SSH dùng cho remote login, TLS/HTTPS bảo vệ ph
 
 ## Technical terms
 
-Tra [technical-terms.md](../technical-terms.md): SSH (Secure Shell), SSH client, SSH server, SSH tunneling (port forwarding), Public key, Private key, Authentication, SSL, TLS, HTTPS.
+Tra [technical-terms.md](technical-terms.md) và [glossary toàn khóa](../technical-terms.md): SSH (Secure Shell), SSH client, SSH server, SSH tunneling (port forwarding), Public key, Private key, Authentication, SSL, TLS, HTTPS.

@@ -25,4 +25,4 @@ Bạn chỉ ra được request, response, segment và port; bạn giải thích
 
 ## Technical terms
 
-Tra [technical-terms.md](../technical-terms.md): Client-server, HTTP, HTTP request, HTTP response, Application layer, Transport layer, Segment, Port number, TCP, UDP.
+Tra [technical-terms.md](technical-terms.md) và [glossary toàn khóa](../technical-terms.md): Client-server, HTTP, HTTP request, HTTP response, Application layer, Transport layer, Segment, Port number, TCP, UDP.

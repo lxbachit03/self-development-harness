@@ -24,4 +24,4 @@ Bạn phân biệt được bits với frames và giải thích được giới 
 
 ## Technical terms
 
-Tra các mục liên quan trong [technical-terms.md](../technical-terms.md): Host, Link, Physical layer, Datalink layer, Frame.
+Tra các mục liên quan trong [technical-terms.md](technical-terms.md) và [glossary toàn khóa](../technical-terms.md): Host, Link, Physical layer, Datalink layer, Frame.

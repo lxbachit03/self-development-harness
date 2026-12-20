@@ -43,6 +43,8 @@ Bạn phân biệt JWT/JWS/JWE, mô tả được verifier, giải thích chữ 
 
 ## Technical terms
 
-Tra [technical-terms.md](../../../technical-terms.md): JWT, JWS, JWE, claim, issuer, audience, access token, token revocation.
+Tra [technical-terms.md](technical-terms.md): JWT, JWS, JWE, JWT claim, Issuer (`iss`), Audience (`aud`), Access Token, Token revocation.
+
+Từ điển nhóm Authentication: [technical-terms.md](../technical-terms.md). Từ điển toàn khóa: [technical-terms.md](../../../technical-terms.md).
 
 Bài tương tác sáu lăng kính và lộ trình bảy ngày: [JWT-based Authentication — bài tương tác](01-jwt-based-authentication.html), được tạo từ [lesson-data.json](lesson-data.json).

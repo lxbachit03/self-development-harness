@@ -26,4 +26,4 @@ Bạn có thể giải thích cả request lẫn response bằng sơ đồ và c
 
 ## Technical terms
 
-Tra [technical-terms.md](../technical-terms.md): DNS, Domain name, HTTP, HTTP status code, TCP, Segment, Packet, Router, ACK, Congestion control.
+Tra [technical-terms.md](technical-terms.md) và [glossary toàn khóa](../technical-terms.md): DNS, Domain name, HTTP, HTTP status code, TCP, Segment, Packet, Router, ACK, Congestion control.

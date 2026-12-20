@@ -43,4 +43,4 @@ Bạn phân biệt được switch với router, nêu được vai trò của AP
 
 ## Technical terms
 
-Tra [technical-terms.md](../technical-terms.md): Switch, Switch port, Router, MAC address, MAC address table, Access point (AP), Wi-Fi, Modem, Firewall, NIC (Network Interface Card), LAN (Local Area Network).
+Tra [technical-terms.md](technical-terms.md) và [glossary toàn khóa](../technical-terms.md): Switch, Switch port, Router, MAC address, MAC address table, Access point (AP), Wi-Fi, Modem, Firewall, NIC (Network Interface Card), LAN (Local Area Network).

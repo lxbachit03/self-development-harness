@@ -30,4 +30,4 @@ Bạn chỉ đúng phía client hoặc server mà từng proxy đứng trước,
 
 ## Technical terms
 
-Tra [technical-terms.md](../technical-terms.md): Proxy server, Forward proxy, Reverse proxy, Origin server, Load balancing, Caching, TLS.
+Tra [technical-terms.md](technical-terms.md) và [glossary toàn khóa](../technical-terms.md): Proxy server, Forward proxy, Reverse proxy, Origin server, Load balancing, Caching, TLS.

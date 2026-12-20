@@ -29,4 +29,4 @@ Bạn kể đúng bảy lớp OSI từ dưới lên, phân biệt được mô h
 
 ## Technical terms
 
-Tra [technical-terms.md](../technical-terms.md): Reference model, OSI (Open Systems Interconnection) model, ISO, Five-layer model, Session layer, Presentation layer, Application layer.
+Tra [technical-terms.md](technical-terms.md) và [glossary toàn khóa](../technical-terms.md): Reference model, OSI (Open Systems Interconnection) model, ISO, Five-layer model, Session layer, Presentation layer, Application layer.

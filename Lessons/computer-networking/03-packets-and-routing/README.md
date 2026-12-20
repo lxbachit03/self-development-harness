@@ -24,4 +24,4 @@ Bạn giải thích được vì sao địa chỉ đích khác với next hop, v
 
 ## Technical terms
 
-Tra [technical-terms.md](../technical-terms.md): Network layer, Packet, Datagram, Router, Forwarding table, Network address.
+Tra [technical-terms.md](technical-terms.md) và [glossary toàn khóa](../technical-terms.md): Network layer, Packet, Datagram, Router, Forwarding table, Network address.

@@ -24,4 +24,4 @@ Bạn giải thích được DNS dùng để làm gì và nói được vì sao 
 
 ## Technical terms
 
-Tra [technical-terms.md](../technical-terms.md): Domain name, DNS, Network address, Name server.
+Tra [technical-terms.md](technical-terms.md) và [glossary toàn khóa](../technical-terms.md): Domain name, DNS, Network address, Name server.

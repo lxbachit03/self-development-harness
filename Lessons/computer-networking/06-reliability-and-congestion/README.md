@@ -24,4 +24,4 @@ Bạn phân biệt được retransmission để phục hồi dữ liệu với 
 
 ## Technical terms
 
-Tra [technical-terms.md](../technical-terms.md): ACK, Retransmission, Bandwidth, Bottleneck link, Congestion, Congestion control.
+Tra [technical-terms.md](technical-terms.md) và [glossary toàn khóa](../technical-terms.md): ACK, Retransmission, Bandwidth, Bottleneck link, Congestion, Congestion control.

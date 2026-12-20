@@ -24,4 +24,4 @@ Bạn nêu đúng năm lớp theo thứ tự và phân biệt được đơn v�
 
 ## Technical terms
 
-Tra [technical-terms.md](../technical-terms.md): Five-layer model, Application layer, Transport layer, Network layer, Datalink layer, Physical layer, Segment, Packet, Frame.
+Tra [technical-terms.md](technical-terms.md) và [glossary toàn khóa](../technical-terms.md): Five-layer model, Application layer, Transport layer, Network layer, Datalink layer, Physical layer, Segment, Packet, Frame.
