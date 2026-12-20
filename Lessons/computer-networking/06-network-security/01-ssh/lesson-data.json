@@ -1,0 +1,294 @@
+{
+  "title": "SSH — remote access, authentication và channels",
+  "heading": "Một tunnel SSH có nhiều trách nhiệm tách biệt",
+  "lead": "Bạn sẽ lần theo transport, user authentication và connection channels để hiểu SSH bảo vệ phiên remote access như thế nào.",
+  "subject": "computer networking foundation for SSH",
+  "slug": "01-ssh",
+  "source": {
+    "label": "RFC 4251, RFC 4252 and RFC 4254",
+    "revision": "IETF RFCs, read 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://datatracker.ietf.org/doc/html/rfc4251.html"
+  },
+  "station1": {
+    "learn_first": [
+      "SSH tách transport, user authentication và connection protocol.",
+      "Host authentication và user authentication là hai quyết định khác nhau.",
+      "Một connection có thể multiplex nhiều channel, gồm shell và TCP forwarding."
+    ],
+    "skip": [
+      "Bỏ qua chi tiết packet encoding và cấu hình daemon trong giai đoạn này."
+    ],
+    "exercise": "Vẽ flow client tới SSH server với transport, user authentication, shell channel và port-forward channel; ghi ranh giới trust của host key."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "SSH bảo vệ remote login và các dịch vụ mạng trên mạng không tin cậy.",
+      "analogy": "Một đường hầm có nhân viên kiểm tra người vào và nhiều lối đi bên trong.",
+      "scenario": "Một đồng nghiệp nói SSH chỉ là cách chạy lệnh từ xa và không có mô hình giao thức riêng.",
+      "question": "SSH giải quyết vấn đề hệ thống nào và vì sao transport, authentication, connection cần tách nhau?",
+      "fallback": "Nếu chỉ có mã hóa mà không xác thực server hoặc user thì remote login còn an toàn không?",
+      "points": [
+        {
+          "t": "SSH dành cho secure remote login và các dịch vụ mạng trên mạng không tin cậy.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc4251.html"
+        },
+        {
+          "t": "Kiến trúc SSH gồm transport, user authentication và connection protocol.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc4251.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Host key xác lập danh tính server, còn user authentication xác minh client user.",
+      "analogy": "Cổng kiểm tra tòa nhà trước, quầy lễ tân kiểm tra người đến sau.",
+      "scenario": "Client thấy kênh đã mã hóa nên tin mọi server mà không kiểm tra host key.",
+      "question": "Ranh giới trust nào bị bỏ qua và client cần xác minh điều gì trước khi gửi credential?",
+      "fallback": "Mã hóa chứng minh bí mật nhưng có chứng minh đúng server không?",
+      "points": [
+        {
+          "t": "SSH transport cung cấp server authentication.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc4251.html"
+        },
+        {
+          "t": "User authentication chạy trên transport và xác thực client-side user.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc4252.html"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Ba component của SSH có trách nhiệm khác nhau.",
+      "analogy": "Một chuyến bay có kiểm tra máy bay, kiểm tra hành khách và các khoang dịch vụ.",
+      "scenario": "Developer gộp public key user với host key rồi gọi cả hai là một loại identity.",
+      "question": "Hãy phân biệt transport, user authentication, connection protocol, host key và channel.",
+      "fallback": "Khóa nào xác minh server và phương thức nào xác minh user?",
+      "points": [
+        {
+          "t": "Transport cung cấp server authentication, confidentiality và integrity.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc4251.html"
+        },
+        {
+          "t": "Connection protocol multiplex encrypted tunnel thành logical channels.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc4251.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Connection channels chạy sau transport và user authentication.",
+      "analogy": "Sau khi qua cổng và xuất trình thẻ, bạn mới chọn phòng làm việc.",
+      "scenario": "Một người mở port forward trước khi nói rõ transport và user authentication đã hoàn tất.",
+      "question": "Sắp xếp các bước thiết lập SSH và chỉ ra lúc shell hoặc TCP forwarding được mở.",
+      "fallback": "Channel có thể dùng tunnel trước khi tunnel và user đã được xác thực không?",
+      "points": [
+        {
+          "t": "SSH connection protocol chạy trên transport và user authentication.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc4254.html"
+        },
+        {
+          "t": "Connection protocol cung cấp interactive login, remote command và forwarded TCP/IP.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc4254.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Channel và session có trạng thái mở, truyền dữ liệu, flow control và đóng.",
+      "analogy": "Một cuộc gọi có thể mở nhiều đường dây phụ rồi đóng từng đường dây.",
+      "scenario": "Forwarded connection bị đóng nhưng người học cho rằng toàn bộ SSH identity đã mất.",
+      "question": "Phân biệt vòng đời một channel với vòng đời connection và user authentication.",
+      "fallback": "Đóng một channel có nhất thiết đóng mọi channel khác không?",
+      "points": [
+        {
+          "t": "SSH Connection Protocol có cơ chế mở, truyền dữ liệu và đóng channel.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc4254.html"
+        },
+        {
+          "t": "Một encrypted tunnel có thể chứa nhiều logical channels.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc4251.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Kiểm tra host key đúng và giới hạn forwarding tạo đòn bẩy bảo vệ lớn.",
+      "analogy": "Kiểm tra người gác cổng và giới hạn cửa mở quan trọng hơn trang trí từng phòng.",
+      "scenario": "Nhóm chỉ tập trung mã hóa nhưng bỏ qua host key và cho phép forwarding tùy ý.",
+      "question": "Hai kiểm soát nào có tác động lớn nhất tới trust boundary của SSH và vì sao?",
+      "fallback": "Kẻ tấn công giả server hoặc lạm dụng channel sẽ bị chặn ở đâu?",
+      "points": [
+        {
+          "t": "SSH clients cần gắn hostname với public host key trong trust model.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc4251.html"
+        },
+        {
+          "t": "SSH forwarding tạo các TCP/IP connections được chuyển qua channel.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc4254.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "SSH transport chịu trách nhiệm chính nào?",
+      "src": "https://datatracker.ietf.org/doc/html/rfc4251.html",
+      "opts": [
+        [
+          "Chỉ đổi password của user.",
+          "Bạn đang nhầm transport với user authentication."
+        ],
+        [
+          "Chỉ phân quyền file trên server.",
+          "Bạn chưa tách transport khỏi ứng dụng trên server."
+        ],
+        [
+          "Chỉ tạo HTTP response.",
+          "Bạn đang gán trách nhiệm web vào SSH."
+        ],
+        [
+          "Server authentication, confidentiality và integrity.",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Public key authentication trong SSH chạy ở đâu?",
+      "src": "https://datatracker.ietf.org/doc/html/rfc4252.html",
+      "opts": [
+        [
+          "Trong user authentication protocol trên transport đã bảo vệ.",
+          ""
+        ],
+        [
+          "Chỉ trong DNS.",
+          "Bạn chưa biết SSH authentication chạy trong tunnel."
+        ],
+        [
+          "Sau khi channel đã đóng.",
+          "Bạn đang đảo thứ tự flow."
+        ],
+        [
+          "Thay thế host key của server.",
+          "Bạn đang nhầm danh tính server với danh tính user."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "SSH port forwarding có ý nghĩa gì?",
+      "src": "https://datatracker.ietf.org/doc/html/rfc4254.html",
+      "opts": [
+        [
+          "Nó chỉ là đổi tên host.",
+          "Bạn chưa phân biệt forwarding với DNS."
+        ],
+        [
+          "Một TCP/IP connection được chuyển qua SSH channel.",
+          ""
+        ],
+        [
+          "Toàn bộ lưu lượng của thiết bị tự động đi qua VPN.",
+          "Bạn đang nhầm forwarding với VPN toàn thiết bị."
+        ],
+        [
+          "Nó bỏ qua user authentication.",
+          "Bạn đang bỏ qua thứ tự thiết lập SSH."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Host key dùng để làm gì?",
+      "src": "https://datatracker.ietf.org/doc/html/rfc4251.html",
+      "opts": [
+        [
+          "Thay thế TCP handshake.",
+          "Bạn đang nhầm identity với transport TCP."
+        ],
+        [
+          "Mã hóa mọi file trên client.",
+          "Bạn đang mở rộng phạm vi của host key."
+        ],
+        [
+          "Giúp client kiểm tra association giữa hostname và server public key.",
+          ""
+        ],
+        [
+          "Cấp role admin cho user.",
+          "Bạn đang gộp host identity với authorization."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Một SSH connection có thể làm gì?",
+      "src": "https://datatracker.ietf.org/doc/html/rfc4254.html",
+      "opts": [
+        [
+          "Tự cấp network route cho mọi interface.",
+          "Bạn đang nhầm channel với routing."
+        ],
+        [
+          "Multiplex shell, remote command và forwarded connections thành các channel.",
+          ""
+        ],
+        [
+          "Không cần transport layer.",
+          "Bạn đang đảo dependency của SSH protocol."
+        ],
+        [
+          "Chỉ cho phép một shell duy nhất.",
+          "Bạn bỏ qua channel multiplexing."
+        ]
+      ],
+      "right": 1
+    }
+  ],
+  "plan": {
+    "context": "RFC 4251, RFC 4252 và RFC 4254: architecture, authentication, channels và forwarding.",
+    "goal": "Sau 7 ngày, bạn vẽ và giải thích được flow SSH cùng trust boundary của host key và channel.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn biết TCP và remote command cơ bản nhưng chưa tách các component của SSH.",
+    "sample": [
+      {
+        "task": "Đọc architecture và viết ba component SSH.",
+        "criterion": "Bạn phân biệt transport, user authentication và connection.",
+        "avoid": "Đừng bắt đầu bằng config daemon."
+      },
+      {
+        "task": "Vẽ host key và user authentication.",
+        "criterion": "Hai trust decision ở hai bước khác nhau.",
+        "avoid": "Đừng gọi mọi public key là user key."
+      },
+      {
+        "task": "Vẽ shell channel và port-forward channel.",
+        "criterion": "Bạn chỉ rõ dữ liệu nào đi qua tunnel.",
+        "avoid": "Đừng gọi forwarding là VPN."
+      },
+      {
+        "task": "Đọc RFC 4252 và so sánh public key với password.",
+        "criterion": "Bạn nói được cả hai chạy trên transport.",
+        "avoid": "Đừng bàn credential storage ngoài phạm vi."
+      },
+      {
+        "task": "Đọc RFC 4254 và mô hình hóa channel lifecycle.",
+        "criterion": "Bạn mô tả mở, truyền, đóng channel.",
+        "avoid": "Đừng giả định đóng một channel đóng connection."
+      },
+      {
+        "task": "Phản biện một thiết kế không kiểm tra host key.",
+        "criterion": "Bạn chỉ ra man-in-the-middle boundary.",
+        "avoid": "Đừng chỉ nói mã hóa là đủ."
+      },
+      {
+        "task": "Tự trả lời sáu lens và năm câu Level 2.",
+        "criterion": "Bạn giải thích được SSH end-to-end.",
+        "avoid": "Đừng mở rộng sang triển khai production."
+      }
+    ]
+  }
+}

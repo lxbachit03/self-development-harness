@@ -1,0 +1,296 @@
+{
+  "title": "Độ tin cậy và tắc nghẽn",
+  "heading": "Phân biệt truyền lại với điều khiển congestion",
+  "lead": "Bạn sẽ nối ACK, timer, retransmission, bottleneck và congestion control thành một vòng phản hồi có thể chẩn đoán.",
+  "subject": "network reliability and congestion for a complete beginner",
+  "slug": "reliability-and-congestion",
+  "source": {
+    "label": "CNP3 — Connecting two hosts và Sharing resources",
+    "revision": "Third-edition online text; accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://beta.computer-networking.info/syllabus/default/principles/reliability.html"
+  },
+  "station1": {
+    "learn_first": [
+      "ACK là feedback cho biết dữ liệu đã được nhận theo quy tắc của giao thức.",
+      "Timer và retransmission giúp phục hồi dữ liệu chưa được xác nhận; chúng không làm link rộng hơn.",
+      "Congestion xảy ra khi nhiều flow cùng tranh tài nguyên giới hạn, làm queue và delay tăng.",
+      "Congestion control thay đổi transmission rate theo feedback để tránh quá tải và chia sẻ tài nguyên công bằng hơn."
+    ],
+    "skip": [
+      "Bỏ qua chi tiết từng thuật toán TCP congestion control trong lần học đầu.",
+      "Bỏ qua cấu hình thiết bị và công thức queueing; tập trung vào mô hình feedback."
+    ],
+    "exercise": "Vẽ sender, router có buffer và receiver. Đánh dấu ACK, timer, retransmission, bottleneck link và queue. Viết hai vòng feedback riêng: một vòng phục hồi packet mất và một vòng điều chỉnh rate khi congestion."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Reliable transfer dùng acknowledgment và retransmission để biến link có thể lỗi thành dịch vụ truyền dữ liệu đáng tin hơn.",
+      "analogy": "Giống gửi bưu kiện có biên nhận: không thấy biên nhận thì kiểm tra và gửi lại kiện chưa được xác nhận.",
+      "scenario": "Một người nói: “Có ACK rồi thì network không thể mất dữ liệu nữa.”",
+      "question": "ACK và retransmission giải quyết vấn đề nào, và vì sao chúng không thể làm mọi nguyên nhân mất dữ liệu biến mất?",
+      "fallback": "Nếu sender không nhận được xác nhận đúng lúc, nó có bằng chứng nào để quyết định gửi lại?",
+      "points": [
+        {
+          "t": "Reliable transfer dùng acknowledgment để xác nhận dữ liệu và có thể retransmit dữ liệu chưa được xác nhận.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/reliability.html"
+        },
+        {
+          "t": "Tín hiệu trên link có thể bị ảnh hưởng bởi nhiễu và không bảo đảm bit gửi đi giống bit nhận được.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/reliability.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Reliability của một link và congestion của tài nguyên dùng chung là hai vấn đề liên quan nhưng khác ranh giới.",
+      "analogy": "Một kiện hỏng trong chuyến xe khác với bến xe quá đông; cách xử lý không thể giống hệt nhau.",
+      "scenario": "Dashboard thấy timeout tăng và kết luận mọi timeout đều do cáp lỗi.",
+      "question": "Bạn sẽ tách lỗi truyền trên link khỏi congestion ở tài nguyên dùng chung bằng những quan sát nào?",
+      "fallback": "Triệu chứng timeout cho biết dữ liệu chưa đến đúng lúc, nhưng nó không tự nói nguyên nhân nằm ở link hay queue.",
+      "points": [
+        {
+          "t": "Reliable transfer tập trung vào việc dữ liệu có được nhận đúng hay không trên kết nối.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/reliability.html"
+        },
+        {
+          "t": "Congestion xuất hiện khi nhiều người dùng chia sẻ tài nguyên giới hạn như link bandwidth.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/sharing.html"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "ACK, timer, retransmission, bandwidth, bottleneck link, queue và congestion-control feedback tạo thành các phần chính của mô hình.",
+      "analogy": "Một hệ thống giao hàng có biên nhận, đồng hồ chờ, kho trung chuyển, đường hẹp và người điều phối.",
+      "scenario": "Một bạn chỉ vẽ sender và receiver, bỏ qua router buffer và link dùng chung.",
+      "question": "Hãy bổ sung các phần còn thiếu và nói vai trò của từng phần trong một path có congestion.",
+      "fallback": "Nếu đường đi có một link hẹp, nơi nào giữ packet khi tốc độ đến lớn hơn tốc độ phục vụ?",
+      "points": [
+        {
+          "t": "Bandwidth là tài nguyên được nhiều host chia sẻ trong network.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/sharing.html"
+        },
+        {
+          "t": "Bottleneck link có thể giới hạn phần bandwidth mỗi flow nhận được khi nhiều flow dùng chung path.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/sharing.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Sender truyền dữ liệu, receiver gửi feedback; khi ACK không đến, timer dẫn tới retransmission, còn congestion feedback điều chỉnh rate.",
+      "analogy": "Người gửi giao từng kiện, nhận biên nhận, rồi giảm nhịp khi bến trung chuyển báo đang đầy.",
+      "scenario": "Một ứng dụng gửi nhanh hơn bottleneck và thấy nhiều retransmission, nhưng vẫn tăng rate vì nghĩ retry sẽ bù được.",
+      "question": "Mô tả chuỗi từ sender đến receiver và ngược lại khi packet mất, rồi khi queue do congestion tăng.",
+      "fallback": "Hai feedback khác nhau là gì: một feedback cho dữ liệu chưa được xác nhận và một feedback cho tài nguyên đang quá tải?",
+      "points": [
+        {
+          "t": "Khi frame chưa được xác nhận đúng lúc, sender có thể retransmit dữ liệu.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/reliability.html"
+        },
+        {
+          "t": "Congestion-control feedback được dùng để điều chỉnh transmission rate theo tình trạng network.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/sharing.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "ACK, timeout, retransmission và thay đổi queue/rate tạo thành các vòng phản hồi; phản hồi sai có thể làm tải tăng thêm.",
+      "analogy": "Biển báo ùn tắc giúp tài xế giảm tốc; nếu mọi xe chỉ tăng tốc khi thấy xe trước chậm, hàng chờ sẽ dài hơn.",
+      "scenario": "Nhóm thấy timeout tăng và bật retry vô hạn cho tất cả request.",
+      "question": "Vì sao retry vô hạn có thể làm congestion tệ hơn, và bạn sẽ đặt giới hạn feedback nào?",
+      "fallback": "Retry tạo thêm traffic. Khi resource đã đầy, traffic mới tác động thế nào lên queue và các flow khác?",
+      "points": [
+        {
+          "t": "Khi nhiều flow dùng chung resource, cần chia sẻ bandwidth hiệu quả và công bằng.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/sharing.html"
+        },
+        {
+          "t": "Congestion control điều chỉnh tốc độ gửi dựa trên feedback để tránh quá tải.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/sharing.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Phân biệt retransmission với congestion control là điểm đòn bẩy giúp sửa đúng vòng feedback thay vì chỉ tăng retry.",
+      "analogy": "Sửa biên nhận bị thất lạc khác với mở rộng con đường; làm sai việc có thể tốn thêm nguồn lực.",
+      "scenario": "Đội ngũ muốn giải quyết latency bằng cách tăng số lần retransmission mà không đo queue hay bottleneck.",
+      "question": "Bạn sẽ đo và thay đổi điểm nào trước để giảm lỗi mà không làm tải tăng thêm?",
+      "fallback": "Nếu bottleneck đang đầy, can thiệp nào giảm offered load hoặc điều chỉnh rate thay vì gửi thêm packet?",
+      "points": [
+        {
+          "t": "Mục tiêu congestion control gồm tránh quá tải, dùng hiệu quả link và chia sẻ công bằng.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/sharing.html"
+        },
+        {
+          "t": "ACK có thể giúp sender khớp tốc độ với nhịp dữ liệu được nhận.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/sharing.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "ACK có vai trò chính nào trong reliable transfer?",
+      "src": "https://beta.computer-networking.info/syllabus/default/principles/reliability.html",
+      "opts": [
+        [
+          "Loại bỏ mọi khả năng nhiễu.",
+          "Bạn đang nhầm xác nhận với việc ngăn lỗi vật lý."
+        ],
+        [
+          "Đổi địa chỉ IP của receiver.",
+          "Bạn đang nhầm reliability với addressing."
+        ],
+        [
+          "Xác nhận dữ liệu đã được nhận theo quy tắc giao thức.",
+          ""
+        ],
+        [
+          "Tăng bandwidth vật lý của link.",
+          "Bạn đang nhầm feedback với capacity."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Khi timer hết hạn mà ACK chưa đến, hành động nào phù hợp với reliable transfer?",
+      "src": "https://beta.computer-networking.info/syllabus/default/principles/reliability.html",
+      "opts": [
+        [
+          "Đổi tên miền của server.",
+          "Bạn đang nhầm transport feedback với DNS."
+        ],
+        [
+          "Bỏ qua mọi dữ liệu sau đó.",
+          "Bạn đang biến một sự kiện mất dữ liệu thành mất cả stream."
+        ],
+        [
+          "Tăng bandwidth của router.",
+          "Bạn đang nhầm phục hồi dữ liệu với nâng cấp link."
+        ],
+        [
+          "Retransmit dữ liệu chưa được xác nhận theo policy.",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Congestion thường xuất hiện khi nào?",
+      "src": "https://beta.computer-networking.info/syllabus/default/principles/sharing.html",
+      "opts": [
+        [
+          "Khi nhiều flow tranh tài nguyên giới hạn và offered load vượt khả năng phục vụ.",
+          ""
+        ],
+        [
+          "Khi một host có tên miền dài.",
+          "Bạn đang nhầm naming với resource contention."
+        ],
+        [
+          "Khi receiver gửi một ACK.",
+          "Bạn đang nhầm feedback bình thường với quá tải."
+        ],
+        [
+          "Khi mọi packet đều đi qua link riêng.",
+          "Bạn đang bỏ qua điều kiện chia sẻ tài nguyên."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Mục tiêu nào phù hợp với congestion control?",
+      "src": "https://beta.computer-networking.info/syllabus/default/principles/sharing.html",
+      "opts": [
+        [
+          "Tránh quá tải, dùng link hiệu quả và chia sẻ công bằng hơn.",
+          ""
+        ],
+        [
+          "Xóa queue để không cần feedback.",
+          "Bạn đang nhầm triệu chứng với cơ chế điều khiển."
+        ],
+        [
+          "Truyền lại mọi packet càng nhiều càng tốt.",
+          "Bạn đang làm offered load tăng thêm."
+        ],
+        [
+          "Gửi nhanh nhất bất kể các flow khác.",
+          "Bạn đang bỏ qua tài nguyên dùng chung."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Một queue tăng và retransmission tăng cùng lúc. Giả thuyết nào nên kiểm tra trước?",
+      "src": "https://beta.computer-networking.info/syllabus/default/principles/sharing.html",
+      "opts": [
+        [
+          "Tên miền đã hết hạn.",
+          "Bạn đang nhầm DNS với queue của path."
+        ],
+        [
+          "Có thể offered load vượt bottleneck và rate cần phản hồi điều chỉnh.",
+          ""
+        ],
+        [
+          "ACK chắc chắn làm link hỏng.",
+          "Bạn đang gán nguyên nhân cho feedback bình thường."
+        ],
+        [
+          "Chỉ cần bật retry vô hạn.",
+          "Bạn đang tăng traffic khi chưa xử lý congestion."
+        ]
+      ],
+      "right": 1
+    }
+  ],
+  "plan": {
+    "context": "CNP3 — Connecting two hosts, phần reliability/reliable transfer, và Sharing resources, phần bandwidth, congestion và congestion control.",
+    "goal": "Sau 7 ngày, bạn vẽ được hai vòng feedback: retransmission để phục hồi dữ liệu và congestion control để điều chỉnh tốc độ trên tài nguyên dùng chung.",
+    "time": "45 phút mỗi ngày trong 7 ngày; có thể sửa mục tiêu và thời lượng trước khi tạo lộ trình riêng.",
+    "known": "Bạn đã biết packet, transport, ACK ở mức nhập môn và đã đọc các chương về link, routing và TCP.",
+    "sample": [
+      {
+        "task": "Vẽ sender–router–receiver và đánh dấu ACK, timer, retransmission.",
+        "criterion": "Bạn chỉ ra được dữ liệu nào được gửi lại và vì sao.",
+        "avoid": "Đừng gọi retransmission là tăng bandwidth."
+      },
+      {
+        "task": "Đọc phần reliability trong CNP3 và viết một timeline packet mất.",
+        "criterion": "Timeline có send, timeout, retransmit và ACK.",
+        "avoid": "Đừng bỏ qua thứ tự sự kiện."
+      },
+      {
+        "task": "Vẽ hai flow dùng chung một bottleneck link.",
+        "criterion": "Bạn chỉ ra link nào tạo giới hạn và nơi queue tăng.",
+        "avoid": "Đừng nhìn mỗi server."
+      },
+      {
+        "task": "Đọc phần sharing resources và viết chuỗi offered load–queue–delay.",
+        "criterion": "Bạn giải thích được vì sao tải tăng có thể làm delay tăng.",
+        "avoid": "Đừng kết luận gửi nhanh hơn luôn tốt hơn."
+      },
+      {
+        "task": "Đặt hai policy cho timeout/retry và rate control.",
+        "criterion": "Bạn phân biệt mục tiêu reliability với congestion control.",
+        "avoid": "Đừng dùng retry vô hạn."
+      },
+      {
+        "task": "Phân tích một incident có timeout và retransmission tăng.",
+        "criterion": "Bạn đưa ra hai giả thuyết và phép đo phân biệt.",
+        "avoid": "Đừng chốt nguyên nhân từ một triệu chứng."
+      },
+      {
+        "task": "Tự trả lời sáu câu Level 1 và làm Level 2.",
+        "criterion": "Bạn nối được ACK, queue, bottleneck và feedback trong cùng một sơ đồ.",
+        "avoid": "Đừng học thuộc thuật ngữ mà không mô tả vòng lặp."
+      }
+    ]
+  }
+}

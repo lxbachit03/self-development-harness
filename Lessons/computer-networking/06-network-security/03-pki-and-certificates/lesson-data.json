@@ -1,0 +1,294 @@
+{
+  "title": "PKI và certificates",
+  "heading": "Certificate là một binding cần validation, không phải bằng chứng tuyệt đối",
+  "lead": "Bạn sẽ lần theo trust anchor, certification path, X.509 certificate và revocation.",
+  "subject": "computer networking foundation for PKI and certificates",
+  "slug": "03-pki-and-certificates",
+  "source": {
+    "label": "RFC 5280 — Internet X.509 PKI Certificate and CRL Profile",
+    "revision": "IETF RFC 5280, read 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://datatracker.ietf.org/doc/html/rfc5280.html"
+  },
+  "station1": {
+    "learn_first": [
+      "Certificate gắn public key với subject bằng chữ ký issuer.",
+      "Certification path nối target certificate tới trust anchor.",
+      "Validation gồm chữ ký, validity, policy và trạng thái revocation."
+    ],
+    "skip": [
+      "Bỏ qua ASN.1 encoding và quy trình vận hành CA trong giai đoạn này."
+    ],
+    "exercise": "Vẽ root CA, intermediate CA và server certificate; viết checklist để verifier quyết định accept hoặc reject."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "PKI tạo mô hình để tin public key dựa trên certificate và certification path.",
+      "analogy": "Một chuỗi giấy giới thiệu có chữ ký dẫn về người bảo lãnh mà bạn đã tin.",
+      "scenario": "Một người nói certificate chỉ là public key được gửi qua mạng.",
+      "question": "PKI thêm binding và trust nào quanh public key?",
+      "fallback": "Ai ký binding và verifier bắt đầu tin từ đâu?",
+      "points": [
+        {
+          "t": "RFC 5280 profile X.509 certificate và certification path validation.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc5280.html"
+        },
+        {
+          "t": "Certificate mang subject public key info và issuer signature.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc5280.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Trust anchor nằm ngoài chain cần kiểm chứng và là policy input của verifier.",
+      "analogy": "Người bảo lãnh gốc được tin trước, các giấy giới thiệu sau phải nối về người đó.",
+      "scenario": "Verifier chấp nhận bất kỳ root nào được server gửi kèm.",
+      "question": "Ranh giới trust của chain nằm ở đâu và tại sao server không tự chọn trust anchor cho client?",
+      "fallback": "Nếu dữ liệu đang được kiểm chứng được tự chọn root, trust còn độc lập không?",
+      "points": [
+        {
+          "t": "Certification path validation bắt đầu từ trust anchor.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc5280.html"
+        },
+        {
+          "t": "Verifier cần policy và acceptable trust configuration ngoài certificate input.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc5280.html"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Certificate, issuer, subject, CA, trust anchor, path và CRL có vai trò riêng.",
+      "analogy": "Một hồ sơ gồm người xin, người ký, cơ quan trung gian, cơ quan gốc và danh sách hủy.",
+      "scenario": "Developer gọi intermediate certificate là root vì nó cũng ký certificate server.",
+      "question": "Phân biệt root trust anchor, intermediate CA, leaf certificate và CRL.",
+      "fallback": "Ai là điểm tin cậy ban đầu và ai chỉ được tin nhờ chữ ký của cấp trên?",
+      "points": [
+        {
+          "t": "RFC 5280 mô tả X.509 v3 certificate và certificate extensions.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc5280.html"
+        },
+        {
+          "t": "RFC 5280 mô tả certification paths và revocation.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc5280.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Verifier xây path, kiểm tra chữ ký từng link, validity và policy trước khi accept.",
+      "analogy": "Kiểm tra từng chữ ký trên hồ sơ từ người xin ngược về cơ quan gốc.",
+      "scenario": "Leaf signature đúng nên API bỏ qua chain và validity dates.",
+      "question": "Mô tả flow validation từ leaf tới trust anchor và điểm CRL tham gia.",
+      "fallback": "Chữ ký leaf có chứng minh toàn bộ chain và certificate còn được phép dùng không?",
+      "points": [
+        {
+          "t": "RFC 5280 mô tả thuật toán certification path validation.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc5280.html"
+        },
+        {
+          "t": "CRL profile cung cấp format và semantics cho certificate revocation.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc5280.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Revocation và expiration thay đổi việc certificate được chấp nhận theo thời gian.",
+      "analogy": "Thẻ còn ngày dùng nhưng có thể bị hủy trước khi hết hạn.",
+      "scenario": "Certificate còn một tháng validity nên operator bỏ qua CRL.",
+      "question": "So sánh expiration với revocation và nêu state nào verifier cần quan sát.",
+      "fallback": "Certificate còn hạn có luôn được chấp nhận nếu issuer đã revoke không?",
+      "points": [
+        {
+          "t": "Certificate có validity interval.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc5280.html"
+        },
+        {
+          "t": "CRL chứa certificate đã bị revoke và là cơ chế trạng thái khác với expiration.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc5280.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Giữ trust store và validation policy tập trung là đòn bẩy bảo vệ toàn bộ chain.",
+      "analogy": "Một danh sách người bảo lãnh chuẩn giúp mọi quầy kiểm tra nhất quán.",
+      "scenario": "Mỗi service tự thêm root và bỏ qua name constraints.",
+      "question": "Điểm đòn bẩy nào giúp giảm lỗi certificate validation trên nhiều service?",
+      "fallback": "Một service tự mở rộng trust anchor có làm yếu toàn bộ boundary không?",
+      "points": [
+        {
+          "t": "PKI phụ thuộc acceptable criteria và administrator expectations.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc5280.html"
+        },
+        {
+          "t": "Certification path validation và certificate extensions cung cấp policy checks có cấu trúc.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc5280.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Trust anchor là gì?",
+      "src": "https://datatracker.ietf.org/doc/html/rfc5280.html",
+      "opts": [
+        [
+          "Private key của client.",
+          "Bạn đang gộp key material với trust policy."
+        ],
+        [
+          "Điểm tin cậy gốc để verifier bắt đầu path validation.",
+          ""
+        ],
+        [
+          "CRL entry.",
+          "Bạn đang nhầm trust input với revocation state."
+        ],
+        [
+          "Leaf certificate do server tự tạo.",
+          "Bạn chưa phân biệt root trust với target certificate."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "CRL dùng để làm gì?",
+      "src": "https://datatracker.ietf.org/doc/html/rfc5280.html",
+      "opts": [
+        [
+          "Công bố certificate đã bị revoke.",
+          ""
+        ],
+        [
+          "Thay thế root CA.",
+          "Bạn chưa biết CRL là trạng thái của certificate."
+        ],
+        [
+          "Kéo dài validity của certificate.",
+          "Bạn đang nhầm CRL với renewal."
+        ],
+        [
+          "Cấp public key mới cho mọi user.",
+          "Bạn đang nhầm revocation với issuance."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Leaf certificate có chữ ký đúng nhưng chain không nối trust anchor. Kết luận nào hợp lý?",
+      "src": "https://datatracker.ietf.org/doc/html/rfc5280.html",
+      "opts": [
+        [
+          "Chỉ cần đổi hostname.",
+          "Bạn đang nhầm name với chain."
+        ],
+        [
+          "Luôn accept vì leaf signature đủ.",
+          "Bạn đang bỏ qua trust path."
+        ],
+        [
+          "CRL tự sửa chain.",
+          "Bạn đang nhầm revocation với path validation."
+        ],
+        [
+          "Verifier có thể reject vì certification path không được chứng minh.",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Validity khác revocation ở điểm nào?",
+      "src": "https://datatracker.ietf.org/doc/html/rfc5280.html",
+      "opts": [
+        [
+          "Validity do client tùy ý đặt.",
+          "Bạn đang bỏ qua certificate fields."
+        ],
+        [
+          "Revocation chỉ dành cho root.",
+          "Bạn đang giới hạn sai phạm vi."
+        ],
+        [
+          "Validity là khoảng thời gian, còn revocation là thu hồi trước hạn.",
+          ""
+        ],
+        [
+          "Hai khái niệm hoàn toàn giống nhau.",
+          "Bạn chưa phân biệt thời gian và trạng thái hủy."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "CA intermediate có vai trò gì?",
+      "src": "https://datatracker.ietf.org/doc/html/rfc5280.html",
+      "opts": [
+        [
+          "Luôn là trust anchor được cài sẵn.",
+          "Bạn đang nhầm intermediate với root."
+        ],
+        [
+          "Thay thế CRL.",
+          "Bạn đang gộp issuance với revocation."
+        ],
+        [
+          "Nối leaf certificate tới trust anchor trong certification path.",
+          ""
+        ],
+        [
+          "Chỉ mã hóa application data.",
+          "Bạn đang nhầm CA với session key."
+        ]
+      ],
+      "right": 2
+    }
+  ],
+  "plan": {
+    "context": "RFC 5280: X.509 certificate, trust path, extensions, validity và CRL.",
+    "goal": "Sau 7 ngày, bạn có thể vẽ và kiểm tra một X.509 certification path.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn biết public key nhưng chưa mô hình hóa PKI.",
+    "sample": [
+      {
+        "task": "Đọc abstract RFC 5280 và định nghĩa certificate.",
+        "criterion": "Bạn nói rõ subject, public key và issuer signature.",
+        "avoid": "Đừng gọi certificate là private key."
+      },
+      {
+        "task": "Vẽ root, intermediate và leaf.",
+        "criterion": "Bạn chỉ rõ ai ký ai và trust anchor.",
+        "avoid": "Đừng để server tự chọn root."
+      },
+      {
+        "task": "Viết path validation checklist.",
+        "criterion": "Có chain, signature, validity và policy.",
+        "avoid": "Đừng chỉ kiểm tra leaf signature."
+      },
+      {
+        "task": "Đọc CRL section và mô tả revocation.",
+        "criterion": "Bạn phân biệt revoke với expiration.",
+        "avoid": "Đừng coi CRL là renewal."
+      },
+      {
+        "task": "Phân tích chain thiếu intermediate.",
+        "criterion": "Bạn giải thích được path fail.",
+        "avoid": "Đừng sửa bằng cách thêm mọi root."
+      },
+      {
+        "task": "Phản biện trust store tự mở rộng.",
+        "criterion": "Bạn chỉ ra boundary bị nới rộng.",
+        "avoid": "Đừng coi convenience là trust."
+      },
+      {
+        "task": "Tự trả lời sáu lens và năm câu Level 2.",
+        "criterion": "Bạn giải thích được PKI end-to-end.",
+        "avoid": "Đừng triển khai CA thật trong bài này."
+      }
+    ]
+  }
+}

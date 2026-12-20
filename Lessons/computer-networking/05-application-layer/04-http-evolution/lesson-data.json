@@ -1,0 +1,295 @@
+{
+  "title": "HTTP evolution",
+  "heading": "Từ HTTP/1.1 tới HTTP/3",
+  "lead": "Bạn sẽ giữ semantics của HTTP trong đầu, rồi so sánh framing, connection và transport của ba phiên bản chính.",
+  "subject": "HTTP evolution for a complete beginner",
+  "slug": "http-evolution",
+  "source": {
+    "label": "IETF RFC 9110, RFC 9112, RFC 9113, RFC 9114 và RFC 9000",
+    "revision": "RFCs đã công bố; đọc ngày 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://www.rfc-editor.org/rfc/rfc9110.html"
+  },
+  "station1": {
+    "learn_first": [
+      "HTTP semantics mô tả ý nghĩa request và response, còn mỗi phiên bản chọn syntax và transport khác nhau.",
+      "HTTP/2 multiplex nhiều stream trên TCP bằng binary frames.",
+      "HTTP/3 dùng QUIC trên UDP để các stream ít phụ thuộc vào việc truyền lại của stream khác hơn."
+    ],
+    "skip": [
+      "Bỏ qua chi tiết HPACK, QPACK và priority tree ở bài đầu.",
+      "Bỏ qua benchmark cụ thể; tập trung vào mô hình và trade-off."
+    ],
+    "exercise": "Vẽ một request cùng semantics qua HTTP/1.1, HTTP/2 và HTTP/3. Ghi transport, frame và cách các request chia sẻ connection."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "HTTP cung cấp giao diện chung để client và server trao đổi representation của resource.",
+      "analogy": "Giống cùng một mẫu đơn được gửi bằng các tuyến vận chuyển khác nhau.",
+      "scenario": "Một bạn nói HTTP/3 không còn là HTTP vì dùng UDP.",
+      "question": "Phần nào của HTTP vẫn giữ nguyên khi transport thay đổi?",
+      "fallback": "Method, status và resource có biến mất khi đổi transport không?",
+      "points": [
+        {
+          "t": "HTTP là giao thức application-level stateless với request và response.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9110.html"
+        },
+        {
+          "t": "HTTP/1.1, HTTP/2 và HTTP/3 cùng dựa trên semantics chung.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9110.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Semantics, message syntax, framing và transport là các ranh giới khác nhau.",
+      "analogy": "Nội dung lá thư, cách đóng gói và phương tiện vận chuyển không phải một thứ.",
+      "scenario": "Team gắn mọi khác biệt HTTP vào một tầng duy nhất.",
+      "question": "Hãy phân loại semantics, frames, streams, TCP và QUIC.",
+      "fallback": "Điều gì mô tả ý nghĩa request, điều gì mô tả cách byte đi qua connection?",
+      "points": [
+        {
+          "t": "RFC 9110 định nghĩa semantics dùng chung cho các phiên bản.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9110.html"
+        },
+        {
+          "t": "HTTP/2 là application-layer protocol chạy trên TCP và có frame là đơn vị giao tiếp cơ bản.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9113.html"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "HTTP/2 thêm frames, streams và multiplexing; HTTP/3 đặt semantics lên QUIC.",
+      "analogy": "Một xe tải chia thành nhiều ngăn, rồi một hệ thống vận chuyển có nhiều tuyến độc lập.",
+      "scenario": "Một sơ đồ chỉ có request và response, không chỉ ra frame hay stream.",
+      "question": "Các thành phần mới giúp phiên bản sau xử lý đồng thời ra sao?",
+      "fallback": "Nếu nhiều message dùng chung connection, đơn vị nào tách chúng ra?",
+      "points": [
+        {
+          "t": "HTTP/2 message gồm HEADERS và DATA frames trên một stream.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9113.html"
+        },
+        {
+          "t": "QUIC cung cấp flow-controlled streams và connection management cho HTTP/3.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9000.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Client gửi request, protocol version ánh xạ message vào framing và transport, server gửi response.",
+      "analogy": "Một đơn hàng đi qua quầy tiếp nhận, băng chuyền và xe giao rồi phản hồi về.",
+      "scenario": "Người học mô tả HTTP/2 như ba connection TCP cho ba request.",
+      "question": "Mô tả flow của ba request trên HTTP/2 và HTTP/3.",
+      "fallback": "Stream nào mang message và transport nào mang các stream đó?",
+      "points": [
+        {
+          "t": "HTTP/2 cho phép interleave messages trên cùng connection.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9113.html"
+        },
+        {
+          "t": "HTTP/3 là mapping của HTTP semantics trên QUIC.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9114.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Loss, congestion và head-of-line blocking ảnh hưởng cách các request hoàn tất.",
+      "analogy": "Một xe bị kẹt có thể chặn cả làn chung, còn các làn độc lập vẫn tiếp tục.",
+      "scenario": "Một người khẳng định multiplex luôn loại bỏ mọi blocking.",
+      "question": "TCP và QUIC tạo ra feedback hoặc blocking khác nhau thế nào?",
+      "fallback": "Nếu một packet TCP mất, các byte sau có thể được ứng dụng dùng ngay không?",
+      "points": [
+        {
+          "t": "HTTP/2 vẫn có TCP head-of-line blocking dù cho phép nhiều stream.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9113.html"
+        },
+        {
+          "t": "QUIC có flow control, loss detection và congestion control để vận chuyển streams.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9000.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Đổi framing và transport có thể giảm latency nhưng không thay thế việc hiểu semantics và giới hạn mạng.",
+      "analogy": "Đổi hệ thống đường có thể giảm kẹt, nhưng đơn hàng và điểm giao vẫn cần đúng.",
+      "scenario": "Team muốn nâng HTTP version để sửa mọi lỗi ứng dụng.",
+      "question": "Điểm đòn bẩy nào thuộc protocol và điểm nào vẫn thuộc application?",
+      "fallback": "HTTP/3 có tự sửa API sai hoặc query chậm không?",
+      "points": [
+        {
+          "t": "HTTP/2 giảm latency bằng concurrency và field compression nhưng không loại bỏ TCP blocking.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9113.html"
+        },
+        {
+          "t": "HTTP versions có benefits và limitations khác nhau tùy context.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9110.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Phần nào được HTTP/1.1, HTTP/2 và HTTP/3 dùng chung?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "opts": [
+        [
+          "Semantics của request và response.",
+          ""
+        ],
+        [
+          "Cùng một transport duy nhất.",
+          "HTTP/3 dùng QUIC, HTTP/2 dùng TCP."
+        ],
+        [
+          "Mọi byte framing đều giống nhau.",
+          "Framing thay đổi giữa các phiên bản."
+        ],
+        [
+          "Cùng một kiểu stream nội bộ.",
+          "Stream framing không giống giữa các phiên bản."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "HTTP/2 multiplexing có nghĩa gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9113.html",
+      "opts": [
+        [
+          "Mỗi request cần một IP riêng.",
+          "Multiplexing chia sẻ connection."
+        ],
+        [
+          "Nhiều stream cùng tiến hành trên một connection.",
+          ""
+        ],
+        [
+          "HTTP bỏ request và chỉ gửi frame.",
+          "Frames vẫn biểu diễn messages."
+        ],
+        [
+          "TCP bị loại bỏ.",
+          "HTTP/2 vẫn chạy trên TCP."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "HTTP/3 dùng thành phần nào làm transport?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9114.html",
+      "opts": [
+        [
+          "DNS.",
+          "DNS không phải transport HTTP."
+        ],
+        [
+          "QUIC trên UDP.",
+          ""
+        ],
+        [
+          "TCP thuần không framing.",
+          "Đó là mô hình gần HTTP/1.1."
+        ],
+        [
+          "WebSocket.",
+          "WebSocket là protocol khác."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Vì sao HTTP/2 chưa loại bỏ hoàn toàn head-of-line blocking?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9113.html",
+      "opts": [
+        [
+          "HTTP/2 không dùng frame.",
+          "HTTP/2 dùng binary frames."
+        ],
+        [
+          "DNS giữ mọi response.",
+          "DNS không điều phối HTTP bytes."
+        ],
+        [
+          "HTTP/2 không có stream.",
+          "HTTP/2 có streams."
+        ],
+        [
+          "TCP vẫn giữ thứ tự byte của connection.",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "QUIC cung cấp điều gì cho HTTP/3?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9000.html",
+      "opts": [
+        [
+          "Một API browser bắt buộc.",
+          "QUIC là transport protocol."
+        ],
+        [
+          "Một semantics HTTP mới.",
+          "Semantics nằm trong RFC 9110."
+        ],
+        [
+          "Streams có flow control và connection setup độ trễ thấp.",
+          ""
+        ],
+        [
+          "Một DNS zone.",
+          "QUIC không quản lý DNS zone."
+        ]
+      ],
+      "right": 2
+    }
+  ],
+  "plan": {
+    "context": "RFC 9110, 9112, 9113, 9114 và 9000; học bằng bảng so sánh version.",
+    "goal": "Sau 7 ngày, giải thích được semantics chung và khác biệt framing/transport của HTTP/1.1, HTTP/2 và HTTP/3.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn đã biết HTTP request/response ở mức nhập môn.",
+    "sample": [
+      {
+        "task": "Đọc RFC 9110 phần semantics.",
+        "criterion": "Nêu được request, response và resource.",
+        "avoid": "Đừng bắt đầu bằng frame binary."
+      },
+      {
+        "task": "Đọc RFC 9112 message syntax.",
+        "criterion": "Mô tả được HTTP/1.1 trên TCP.",
+        "avoid": "Đừng coi text syntax là toàn bộ semantics."
+      },
+      {
+        "task": "Vẽ một HTTP/2 connection.",
+        "criterion": "Có stream, HEADERS và DATA frame.",
+        "avoid": "Đừng vẽ mỗi request thành một connection."
+      },
+      {
+        "task": "Đọc RFC 9113 phần multiplexing.",
+        "criterion": "Giải thích được lợi ích và giới hạn TCP.",
+        "avoid": "Đừng nói multiplex loại bỏ mọi blocking."
+      },
+      {
+        "task": "Đọc RFC 9000 về streams.",
+        "criterion": "Nêu được flow control và connection ID.",
+        "avoid": "Đừng nhầm QUIC với HTTP semantics."
+      },
+      {
+        "task": "So sánh HTTP/2 và HTTP/3.",
+        "criterion": "Chỉ ra transport và loại blocking.",
+        "avoid": "Đừng dùng benchmark thay cho mô hình."
+      },
+      {
+        "task": "Tự trình bày lựa chọn version cho một web app.",
+        "criterion": "Nêu trade-off và giới hạn.",
+        "avoid": "Đừng chọn version như thuốc chữa mọi lỗi."
+      }
+    ]
+  }
+}

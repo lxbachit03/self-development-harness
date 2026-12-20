@@ -1,0 +1,297 @@
+{
+  "title": "End-to-End Debugging: từ triệu chứng đến nguyên nhân",
+  "heading": "Dựng giả thuyết theo đường đi của request",
+  "lead": "Bạn sẽ chia một lỗi web thành DNS, route, transport, TLS, HTTP và backend rồi chọn phép đo để bác bỏ từng giả thuyết.",
+  "subject": "end-to-end network debugging for a beginner",
+  "slug": "end-to-end-debugging",
+  "source": {
+    "label": "CNP3 networking principles, Microsoft Test-NetConnection and Chrome DevTools",
+    "revision": "Official documentation accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://beta.computer-networking.info/syllabus/default/principles/network.html"
+  },
+  "station1": {
+    "learn_first": [
+      "Ghi triệu chứng nguyên văn và mốc bắt đầu trước khi đổi cấu hình.",
+      "Tách name resolution, reachability, route, TCP port, TLS và HTTP status thành những giả thuyết riêng.",
+      "Chọn phép kiểm tra nhỏ nhất có khả năng phân biệt hai giả thuyết.",
+      "Ghi output, thời điểm và boundary; một phép kiểm tra thành công không chứng minh cả end-to-end path."
+    ],
+    "skip": [
+      "Bỏ qua việc thay nhiều cấu hình cùng lúc.",
+      "Bỏ qua quét hệ thống hoặc truy cập endpoint bạn không được phép kiểm tra.",
+      "Bỏ qua benchmark và tối ưu trước khi tái tạo được lỗi."
+    ],
+    "exercise": "Dùng một service local tạo ba lỗi có chủ ý: hostname sai, port không listen và endpoint trả lỗi HTTP. Viết decision tree, chạy phép đo phù hợp, rồi chỉ ra bằng chứng đã loại trừ và phần còn chưa biết."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "End-to-end debugging biến một triệu chứng ở người dùng thành chuỗi câu hỏi theo đường đi của request.",
+      "analogy": "Giống lần theo một kiện hàng qua địa chỉ, tuyến, cửa nhận và biên bản giao.",
+      "scenario": "Người dùng nói “site down”, còn kỹ sư đổi firewall ngay.",
+      "question": "Bạn sẽ chia câu nói đó thành những câu hỏi nhỏ nào trước khi đổi cấu hình?",
+      "fallback": "Tên có phân giải không, packet có đi được không, port có listener không và ứng dụng trả gì?",
+      "points": [
+        {
+          "t": "Network layer chuyển packet giữa các host ở mạng khác nhau qua router.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"
+        },
+        {
+          "t": "Một request web đi qua nhiều thành phần; cần phân biệt từng layer thay vì gán mọi lỗi cho firewall.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/transport.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Client, resolver, network path, server listener và application owner có boundary khác nhau.",
+      "analogy": "Mỗi trạm giao hàng chịu trách nhiệm một đoạn, không phải toàn tuyến.",
+      "scenario": "DNS trả IP nhưng API timeout, nên bạn nói DNS chắc chắn là nguyên nhân.",
+      "question": "Kết quả DNS loại trừ được phần nào và phần nào vẫn cần đo?",
+      "fallback": "Tên đổi thành IP có nghĩa là TCP tới port đã thành công không?",
+      "points": [
+        {
+          "t": "Naming tạo lớp trung gian giữa tên dễ nhớ và địa chỉ kỹ thuật.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/naming.html"
+        },
+        {
+          "t": "Transport cung cấp dịch vụ giữa ứng dụng và network service, nên DNS success chưa chứng minh transport success.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/transport.html"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Các phần cần xem gồm name resolver, route, transport endpoint, TLS termination, HTTP gateway và application.",
+      "analogy": "Một dây chuyền có quầy tiếp nhận, đường vận chuyển, cửa và bộ phận xử lý.",
+      "scenario": "Bạn xem duy nhất status code 504 và bỏ qua proxy, upstream và socket.",
+      "question": "Hãy liệt kê các phần cần kiểm tra để phân biệt timeout upstream với HTTP application error.",
+      "fallback": "Ai tạo timeout: client, gateway, socket hay upstream?",
+      "points": [
+        {
+          "t": "Client-server application trao đổi request và response qua transport.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/transport.html"
+        },
+        {
+          "t": "Test-NetConnection có thể cung cấp DNS, interface, route và connection establishment diagnostics.",
+          "src": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/test-netconnection?view=windowsserver2025-ps"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Điều tra đi theo thứ tự tên → địa chỉ → route → transport → TLS/HTTP → backend và response.",
+      "analogy": "Không thể kiểm tra cửa phòng khi chưa biết tòa nhà và đường đến đó.",
+      "scenario": "Bạn mở log ứng dụng trước khi biết request có tới server hay không.",
+      "question": "Hãy vẽ một flow kiểm tra cho lỗi `connection timed out` và một flow cho `connection refused`.",
+      "fallback": "Timeout và refused khác nhau ở bằng chứng về phản hồi TCP nào?",
+      "points": [
+        {
+          "t": "traceroute theo dõi route IP bằng TTL và ICMP Time Exceeded.",
+          "src": "https://man7.org/linux/man-pages/man8/traceroute.8.html"
+        },
+        {
+          "t": "Test-NetConnection hỗ trợ ping, TCP test, route tracing và route selection diagnostics.",
+          "src": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/test-netconnection?view=windowsserver2025-ps"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Mỗi phép đo cập nhật giả thuyết và quyết định bước kế tiếp; trace giữ lại lý do của từng bước.",
+      "analogy": "Một cuộc điều tra tốt ghi lại vì sao câu hỏi sau xuất hiện từ câu trả lời trước.",
+      "scenario": "Bạn chạy ping, curl, restart và đổi DNS cùng lúc rồi lỗi biến mất.",
+      "question": "Vì sao trace đó yếu? Hãy thiết kế lại một vòng kiểm tra có feedback rõ.",
+      "fallback": "Nếu nhiều biến đổi cùng lúc, bạn còn biết biến nào tạo ra kết quả không?",
+      "points": [
+        {
+          "t": "Một phép đo route hoặc connection chỉ cung cấp một phần quan sát, cần giữ giả thuyết và boundary.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"
+        },
+        {
+          "t": "DevTools có thể ghi status, initiator và timing để làm feedback cho request browser.",
+          "src": "https://developer.chrome.com/docs/devtools/network/overview"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Decision tree nhỏ và output có cấu trúc giảm thời gian chẩn đoán hơn việc thử mọi lệnh.",
+      "analogy": "Một sơ đồ rẽ đúng giúp bỏ qua cả khu phố không liên quan.",
+      "scenario": "Mọi lỗi đều được thử lại bằng cách restart server.",
+      "question": "Chọn một phép kiểm tra có leverage cao cho lỗi DNS, timeout và 502, rồi giải thích khả năng phân biệt của nó.",
+      "fallback": "Bạn đang cần quan sát tên, đường đi, port hay upstream response?",
+      "points": [
+        {
+          "t": "dig tập trung vào câu trả lời DNS; traceroute tập trung vào gateway trên route; ss tập trung vào socket.",
+          "src": "https://bind9.readthedocs.io/en/latest/manpages.html"
+        },
+        {
+          "t": "Chrome Network panel cho phép xem status, initiator và timing của request để khoanh vùng browser-side failure.",
+          "src": "https://developer.chrome.com/docs/devtools/network/overview"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "DNS resolve thành công chứng minh điều gì?",
+      "src": "https://beta.computer-networking.info/syllabus/default/principles/naming.html",
+      "opts": [
+        [
+          "HTTP response là 200",
+          "Bạn đang nhầm address resolution với application result."
+        ],
+        [
+          "Route không có packet loss",
+          "Bạn đang nhầm resolver với path."
+        ],
+        [
+          "Tên đã được ánh xạ tới một địa chỉ trong câu trả lời",
+          ""
+        ],
+        [
+          "Port ứng dụng đang listen",
+          "Bạn đang nhầm naming với transport endpoint."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "`connection refused` thường khác `timeout` ở điểm nào?",
+      "src": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/test-netconnection?view=windowsserver2025-ps",
+      "opts": [
+        [
+          "Refused cho thấy có phản hồi từ phía endpoint nhưng không chấp nhận kết nối, còn timeout thiếu phản hồi đúng hạn",
+          ""
+        ],
+        [
+          "Refused luôn là DNS error",
+          "Bạn đang nhầm TCP result với name resolution."
+        ],
+        [
+          "Timeout chứng minh server trả HTTP 500",
+          "Bạn đang nhầm transport symptom với application status."
+        ],
+        [
+          "Hai lỗi luôn cùng một nguyên nhân",
+          "Bạn đang bỏ qua bằng chứng khác nhau."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Công cụ nào phù hợp để kiểm tra một TCP port trên Windows?",
+      "src": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/test-netconnection?view=windowsserver2025-ps",
+      "opts": [
+        [
+          "traceroute",
+          "Bạn đang nhầm route probe với listener."
+        ],
+        [
+          "Test-NetConnection -Port",
+          ""
+        ],
+        [
+          "dig",
+          "Bạn đang nhầm DNS lookup với connection test."
+        ],
+        [
+          "ping",
+          "Bạn đang nhầm ICMP với TCP port."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Request browser nào nên được xem trước khi kết luận backend chậm?",
+      "src": "https://developer.chrome.com/docs/devtools/network/overview",
+      "opts": [
+        [
+          "Request có timing và status bất thường, cùng initiator của nó",
+          ""
+        ],
+        [
+          "Bất kỳ request nào có kích thước nhỏ",
+          "Bạn đang nhầm size với latency."
+        ],
+        [
+          "Không cần request log",
+          "Bạn đang bỏ qua bằng chứng client."
+        ],
+        [
+          "Chỉ favicon",
+          "Bạn đang bỏ qua request gây trải nghiệm lỗi."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Một trace điều tra tốt cần giữ gì?",
+      "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html",
+      "opts": [
+        [
+          "Tên công cụ mà không có kết quả",
+          "Bạn chưa có bằng chứng để cập nhật giả thuyết."
+        ],
+        [
+          "Chỉ lệnh cuối cùng thành công",
+          "Bạn đang mất context và không thể tái tạo suy luận."
+        ],
+        [
+          "Mọi log không lọc",
+          "Bạn đang thu quá nhiều dữ liệu mà không có câu hỏi."
+        ],
+        [
+          "Triệu chứng, lệnh, output, giả thuyết và bước kế tiếp",
+          ""
+        ]
+      ],
+      "right": 3
+    }
+  ],
+  "plan": {
+    "context": "CNP3 naming/network/transport, Test-NetConnection diagnostics và Chrome Network panel.",
+    "goal": "Sau 7 ngày, bạn dựng được decision tree và trace cho lỗi DNS, timeout, refused, TLS hoặc HTTP gateway trong một lab local.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn đã học DNS, TCP, HTTP, HTTPS và một số CLI tool.",
+    "sample": [
+      {
+        "task": "Viết symptom statement cho một service local.",
+        "criterion": "Có host, port, thời điểm và lỗi nguyên văn.",
+        "avoid": "Đừng bắt đầu bằng giải pháp."
+      },
+      {
+        "task": "Tạo hostname sai và kiểm tra DNS.",
+        "criterion": "Tách được resolution failure khỏi connection failure.",
+        "avoid": "Đừng đổi DNS hệ thống thật."
+      },
+      {
+        "task": "Dừng listener và so sánh refused với timeout giả lập.",
+        "criterion": "Ghi phản hồi và giới hạn của từng phép đo.",
+        "avoid": "Đừng probe endpoint ngoài quyền."
+      },
+      {
+        "task": "Theo route và kiểm tra TCP port trong lab.",
+        "criterion": "Vẽ được đoạn route và endpoint.",
+        "avoid": "Đừng suy ra route từ ping duy nhất."
+      },
+      {
+        "task": "Dùng DevTools để đọc status, initiator, timing.",
+        "criterion": "Chỉ ra request gây triệu chứng và câu hỏi server tiếp theo.",
+        "avoid": "Đừng chia sẻ HAR chưa sanitized."
+      },
+      {
+        "task": "Viết decision tree cho 502/504.",
+        "criterion": "Mỗi nhánh nêu được gateway, upstream hoặc application boundary.",
+        "avoid": "Đừng restart tất cả thành phần cùng lúc."
+      },
+      {
+        "task": "Lặp lại điều tra với một biến đổi duy nhất.",
+        "criterion": "Trace có bằng chứng trước/sau và kết luận giới hạn.",
+        "avoid": "Đừng gọi một lab thành bằng chứng production."
+      }
+    ]
+  }
+}

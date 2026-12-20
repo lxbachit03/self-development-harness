@@ -1,0 +1,295 @@
+{
+  "title": "Subnetting và CIDR",
+  "heading": "Prefix chia địa chỉ thành các mạng có thể định tuyến",
+  "lead": "Bạn sẽ đọc CIDR notation, phân biệt network prefix với host bits và giải thích route aggregation cùng longest-prefix match.",
+  "subject": "computer networking subnetting and CIDR",
+  "slug": "02-subnetting-and-cidr",
+  "source": {
+    "label": "IETF RFC 4632 — Classless Inter-domain Routing",
+    "revision": "RFC 4632 (2006); accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://www.rfc-editor.org/rfc/rfc4632.html"
+  },
+  "station1": {
+    "learn_first": [
+      "CIDR biểu diễn một block bằng địa chỉ và prefix length, thay cho class A, B hoặc C.",
+      "Prefix xác định phần mạng. Phần còn lại là không gian host trong block.",
+      "Aggregation gom các prefix phù hợp để giảm thông tin định tuyến; lookup chọn prefix cụ thể nhất."
+    ],
+    "skip": [
+      "Bỏ qua phép chia subnet phức tạp và VLSM nhiều tầng trong lượt đầu.",
+      "Bỏ qua BGP policy; chỉ cần hiểu CIDR tạo và quảng bá block."
+    ],
+    "exercise": "Cho block 192.0.2.0/24, chia thành bốn /26 rồi vẽ prefix, host space và một route summary. Giải thích route nào được chọn khi có /24 và một /26 cụ thể."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "CIDR cho phép phân bổ và quảng bá block địa chỉ theo prefix length linh hoạt.",
+      "analogy": "Giống chia khu đất theo ranh giới thật thay vì chỉ dùng ba kích thước lô cố định.",
+      "scenario": "Một người nói mọi mạng IPv4 phải là /8, /16 hoặc /24 vì class truyền thống.",
+      "question": "CIDR giải quyết giới hạn nào của classful addressing và prefix giúp ích ra sao?",
+      "fallback": "Hãy so sánh prefix length linh hoạt với các class cố định.",
+      "points": [
+        {
+          "t": "CIDR thay thế classful network numbers bằng prefix có độ dài tùy ý.",
+          "src": "https://www.rfc-editor.org/rfc/rfc4632.html"
+        },
+        {
+          "t": "CIDR hỗ trợ allocation và aggregation để giảm lãng phí địa chỉ cùng tải route.",
+          "src": "https://www.rfc-editor.org/rfc/rfc4632.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Network prefix là phần nhận diện block; host bits nằm trong block và không nên bị trộn với route boundary.",
+      "analogy": "Giống mã bưu chính xác định khu vực còn số nhà xác định căn nhà.",
+      "scenario": "Developer dùng mọi bit của địa chỉ làm network number và không biết /26 khác /24 ở đâu.",
+      "question": "Hãy phân biệt prefix, host bits và các địa chỉ thuộc cùng một block.",
+      "fallback": "Dấu /n cho biết bao nhiêu bit đầu là prefix.",
+      "points": [
+        {
+          "t": "CIDR notation kết hợp network number với prefix length để mô tả block.",
+          "src": "https://www.rfc-editor.org/rfc/rfc4632.html"
+        },
+        {
+          "t": "Các địa chỉ có cùng prefix theo độ dài đã chỉ định thuộc cùng một aggregation block.",
+          "src": "https://www.rfc-editor.org/rfc/rfc4632.html"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "CIDR block, prefix length, route advertisement và lookup rule nối nhau trong hệ thống định tuyến.",
+      "analogy": "Một tuyến xe có vùng phục vụ, bảng tuyến và quy tắc chọn tuyến cụ thể nhất.",
+      "scenario": "Router thấy 10.0.0.0/8 và 10.1.0.0/16 rồi chọn route ngắn hơn vì số nhỏ hơn.",
+      "question": "Nêu các phần của quyết định route theo CIDR và route nào nên thắng.",
+      "fallback": "Hãy tìm prefix khớp địa chỉ đích nhiều bit nhất.",
+      "points": [
+        {
+          "t": "CIDR dùng prefix length để phân biệt block và hỗ trợ route aggregation.",
+          "src": "https://www.rfc-editor.org/rfc/rfc4632.html"
+        },
+        {
+          "t": "Routing lookup ưu tiên route có prefix dài hơn khi nhiều route cùng khớp đích.",
+          "src": "https://www.rfc-editor.org/rfc/rfc4632.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Địa chỉ được phân block, block được quảng bá, router so khớp destination với prefix và chuyển theo route phù hợp.",
+      "analogy": "Giống hàng hóa đi qua kho tổng rồi vào kho vùng cụ thể.",
+      "scenario": "Một mạng quảng bá từng host route dù có thể gộp thành một prefix.",
+      "question": "Mô tả flow từ allocation đến forwarding và nêu lợi ích của aggregation.",
+      "fallback": "Điều gì xảy ra với route table khi nhiều block liên tiếp có thể biểu diễn bằng một summary?",
+      "points": [
+        {
+          "t": "CIDR cho phép provider quảng bá route tổng hợp thay cho nhiều network numbers liên tiếp.",
+          "src": "https://www.rfc-editor.org/rfc/rfc4632.html"
+        },
+        {
+          "t": "Router dùng prefix của route để so khớp với địa chỉ đích trong forwarding decision.",
+          "src": "https://www.rfc-editor.org/rfc/rfc4632.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Aggregation giảm số route cần quảng bá; allocation sai boundary có thể làm route không gộp được hoặc tạo overlap.",
+      "analogy": "Giống gom kiện hàng cùng khu vào một vận đơn, nhưng nhãn sai khiến kho không biết kiện thuộc chuyến nào.",
+      "scenario": "Một team chia block tùy tiện rồi ngạc nhiên khi provider không summary được route.",
+      "question": "Phản hồi nào cho thấy kế hoạch prefix chưa tốt và aggregation tạo đòn bẩy gì?",
+      "fallback": "Hãy nhìn vào số route, overlap và khả năng biểu diễn block bằng một prefix.",
+      "points": [
+        {
+          "t": "CIDR được thiết kế để giảm growth của routing table bằng route aggregation.",
+          "src": "https://www.rfc-editor.org/rfc/rfc4632.html"
+        },
+        {
+          "t": "Aggregation yêu cầu block có cấu trúc địa chỉ và ranh giới phù hợp.",
+          "src": "https://www.rfc-editor.org/rfc/rfc4632.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Thiết kế prefix và summary ở ranh giới đúng là điểm đòn bẩy: ít route hơn và dễ vận hành hơn.",
+      "analogy": "Một biển chỉ dẫn ở ngã ba đúng chỗ giúp hàng trăm chuyến xe chọn đúng hướng.",
+      "scenario": "Một nhóm cố tối ưu từng host route nhưng không thay đổi prefix plan.",
+      "question": "Vì sao sửa prefix plan thường có tác động lớn hơn sửa từng route riêng lẻ?",
+      "fallback": "Quyết định nào được áp dụng cho nhiều địa chỉ và nhiều router cùng lúc?",
+      "points": [
+        {
+          "t": "CIDR prefix và aggregation có thể đại diện cho nhiều network numbers trong một route.",
+          "src": "https://www.rfc-editor.org/rfc/rfc4632.html"
+        },
+        {
+          "t": "Route table nhỏ hơn giúp giảm chi phí quảng bá và xử lý thông tin định tuyến.",
+          "src": "https://www.rfc-editor.org/rfc/rfc4632.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "CIDR notation 198.51.100.0/24 biểu diễn điều gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc4632.html",
+      "opts": [
+        [
+          "Một route chỉ dùng cho IPv6.",
+          "Bạn nhầm IPv4 CIDR với IPv6 notation."
+        ],
+        [
+          "Một block có network prefix dài 24 bit và phần còn lại dành cho host space.",
+          ""
+        ],
+        [
+          "Một địa chỉ duy nhất có 24 port.",
+          "Bạn nhầm prefix length với transport port."
+        ],
+        [
+          "Một class C bắt buộc theo classful rule.",
+          "Bạn bỏ qua CIDR thay thế classful addressing."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Khi /8 và /16 cùng khớp destination, route nào thường được chọn?",
+      "src": "https://www.rfc-editor.org/rfc/rfc4632.html",
+      "opts": [
+        [
+          "Route có nhiều host bits hơn.",
+          "Bạn nhầm host space với prefix length."
+        ],
+        [
+          "Cả hai luôn bị loại.",
+          "Bạn chưa nhận ra nhiều route có thể cùng khớp."
+        ],
+        [
+          "Route /8 vì số 8 nhỏ hơn luôn ưu tiên.",
+          "Bạn đảo quy tắc longest-prefix match."
+        ],
+        [
+          "Route /16 vì có prefix dài hơn và cụ thể hơn.",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Lợi ích chính của route aggregation là gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc4632.html",
+      "opts": [
+        [
+          "Biểu diễn nhiều block phù hợp bằng ít route hơn và giảm tải routing table.",
+          ""
+        ],
+        [
+          "Tăng bandwidth vật lý của link.",
+          "Bạn nhầm routing information với link capacity."
+        ],
+        [
+          "Loại bỏ địa chỉ host.",
+          "Bạn nhầm summary với xóa host address."
+        ],
+        [
+          "Mã hóa toàn bộ packet.",
+          "Bạn nhầm routing với security."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Vì sao prefix boundary cần được lập kế hoạch?",
+      "src": "https://www.rfc-editor.org/rfc/rfc4632.html",
+      "opts": [
+        [
+          "Vì mọi network bắt buộc dùng /24.",
+          "Bạn quay lại classful rule."
+        ],
+        [
+          "Boundary phù hợp giúp allocation và aggregation không overlap hoặc vỡ summary.",
+          ""
+        ],
+        [
+          "Để biến IPv4 thành IPv6.",
+          "Bạn nhầm addressing family với subnet boundary."
+        ],
+        [
+          "Để router không cần destination address.",
+          "Bạn nhầm prefix với bỏ thông tin địa chỉ."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Phát biểu nào đúng về CIDR?",
+      "src": "https://www.rfc-editor.org/rfc/rfc4632.html",
+      "opts": [
+        [
+          "CIDR là cách viết khác của MAC address.",
+          "Bạn nhầm layer-2 address với network prefix."
+        ],
+        [
+          "CIDR chỉ dùng nội bộ và không liên quan provider.",
+          "Bạn bỏ qua mục tiêu inter-domain aggregation."
+        ],
+        [
+          "CIDR dùng prefix length linh hoạt để phân bổ địa chỉ và quảng bá route.",
+          ""
+        ],
+        [
+          "CIDR bảo đảm packet không bị mất.",
+          "Bạn nhầm addressing với reliability."
+        ]
+      ],
+      "right": 2
+    }
+  ],
+  "plan": {
+    "context": "RFC 4632: classless addressing, prefix length, allocation, aggregation và longest-prefix route selection.",
+    "goal": "Sau 7 ngày, bạn có thể đọc CIDR notation, chia một block cơ bản và giải thích vì sao summary route làm routing table nhỏ hơn.",
+    "time": "45 phút mỗi ngày trong 7 ngày; bạn có thể sửa thời lượng trước khi tạo lộ trình riêng.",
+    "known": "Bạn biết IPv4 address và router ở mức nhập môn.",
+    "sample": [
+      {
+        "task": "Đọc Introduction RFC 4632 và viết khác nhau giữa classful và classless.",
+        "criterion": "Bạn giải thích được vì sao prefix length linh hoạt có ích.",
+        "avoid": "Đừng học VLSM nhiều tầng."
+      },
+      {
+        "task": "Đánh dấu 24 prefix bits và 8 host bits trong /24.",
+        "criterion": "Bạn tách đúng network part và host space.",
+        "avoid": "Đừng gọi prefix là port."
+      },
+      {
+        "task": "Chia /24 thành bốn /26 trên giấy.",
+        "criterion": "Bạn ghi được bốn block không overlap.",
+        "avoid": "Đừng tối ưu route trước khi kiểm tra boundary."
+      },
+      {
+        "task": "So sánh route /8 và /16 cùng khớp một đích.",
+        "criterion": "Bạn chọn được prefix cụ thể hơn.",
+        "avoid": "Đừng chọn route chỉ theo số prefix nhỏ hơn."
+      },
+      {
+        "task": "Gom các block liên tiếp thành summary route.",
+        "criterion": "Bạn nói được điều kiện aggregation.",
+        "avoid": "Đừng gom block không cùng boundary."
+      },
+      {
+        "task": "Vẽ allocation, advertisement và lookup.",
+        "criterion": "Bạn nối được prefix với forwarding decision.",
+        "avoid": "Đừng coi CIDR là cơ chế mã hóa."
+      },
+      {
+        "task": "Trả lời sáu lăng kính và năm câu Level 2.",
+        "criterion": "Bạn giải thích được đòn bẩy của prefix plan.",
+        "avoid": "Đừng học BGP policy chi tiết."
+      }
+    ]
+  }
+}

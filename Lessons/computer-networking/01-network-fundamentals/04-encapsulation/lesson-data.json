@@ -1,0 +1,295 @@
+{
+  "title": "Encapsulation và Decapsulation",
+  "heading": "Theo dấu dữ liệu qua từng lớp mạng",
+  "lead": "Bạn sẽ tự bọc một HTTP request thành segment, packet, frame và bits, rồi mở nó ở máy nhận.",
+  "subject": "computer networking encapsulation and decapsulation for a complete beginner",
+  "slug": "04-encapsulation",
+  "source": {
+    "label": "CNP3 The reference models and Connecting two hosts; RFC 1122",
+    "revision": "Official online sources; accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"
+  },
+  "station1": {
+    "learn_first": [
+      "Encapsulation adds layer-specific control information while data moves down the stack.",
+      "The usual units are application data, segment, packet, frame and bits.",
+      "A frame belongs to one link, while a packet can cross several routers."
+    ],
+    "skip": [
+      "Bỏ qua bit stuffing, điều chế tín hiệu và chi tiết header của từng Ethernet implementation.",
+      "Bỏ qua cách viết driver hoặc tự triển khai protocol."
+    ],
+    "exercise": "Vẽ một HTTP request đi từ host A qua một router đến host B. Ghi payload và đơn vị dữ liệu sau mỗi lần bọc. Ở router, chỉ ra phần nào giữ ở packet và phần nào của frame được tạo lại."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Encapsulation cho phép mỗi lớp xử lý phần việc của mình mà không cần ứng dụng biết chi tiết của lớp dưới.",
+      "analogy": "Mỗi bộ phận thêm nhãn cần cho chặng của mình vào một kiện hàng.",
+      "scenario": "Một bạn nói ứng dụng phải biết tín hiệu điện nào sẽ mang HTTP request.",
+      "question": "Encapsulation giúp tách trách nhiệm nào? Vì sao ứng dụng không cần biết tín hiệu vật lý cụ thể để gửi dữ liệu?",
+      "fallback": "Lớp nào chuyển dữ liệu ứng dụng thành đơn vị có thể đưa cho lớp kế tiếp?",
+      "points": [
+        {
+          "t": "Mô hình lớp cung cấp dịch vụ cho lớp trên và dùng dịch vụ của lớp dưới, nên chi tiết vật lý không phải trách nhiệm của ứng dụng.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"
+        },
+        {
+          "t": "Physical layer truyền bits, trong khi các lớp trên xử lý frame, packet, segment hoặc dữ liệu ứng dụng.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Mỗi lớp sở hữu đơn vị dữ liệu và thông tin điều khiển của mình; frame có phạm vi một link còn packet có phạm vi liên mạng.",
+      "analogy": "Nhãn của xe tải chỉ dùng cho chặng đường hiện tại, còn mã vận đơn theo kiện hàng suốt hành trình.",
+      "scenario": "Một người cho rằng frame được giữ nguyên từ laptop đến server qua mọi router.",
+      "question": "Ranh giới của frame và packet khác nhau thế nào khi dữ liệu qua router?",
+      "fallback": "Đơn vị nào gắn với link trực tiếp và đơn vị nào được router dùng để chuyển giữa các mạng?",
+      "points": [
+        {
+          "t": "Datalink layer trao đổi frame giữa các thiết bị trực tiếp kết nối.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"
+        },
+        {
+          "t": "Network layer trao đổi packet và packet thường đi qua nhiều router đến đích.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Application data, segment, packet, frame và bits là các lớp biểu diễn liên tiếp của cùng luồng dữ liệu.",
+      "analogy": "Một nội dung được đặt trong hộp nhỏ, hộp vận chuyển, nhãn chặng và tín hiệu.",
+      "scenario": "Một bạn gọi packet là tín hiệu và gọi segment là frame.",
+      "question": "Hãy sắp xếp application data, segment, packet, frame và bits theo chiều đi xuống. Mỗi đơn vị thuộc lớp nào?",
+      "fallback": "Transport thêm gì trước network, và datalink thêm gì trước physical?",
+      "points": [
+        {
+          "t": "Transport entities exchange segments, network entities exchange packets, datalink entities exchange frames.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"
+        },
+        {
+          "t": "Physical layer transfers bits as signals across a physical medium.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Chiều gửi bọc dữ liệu đi xuống; chiều nhận xử lý từng lớp và mở dữ liệu đi lên.",
+      "analogy": "Đóng nhiều lớp bao bì khi gửi và tháo từng lớp khi nhận.",
+      "scenario": "Một người nói router phải mở HTTP request để biết packet sẽ đi đâu.",
+      "question": "Mô tả flow từ application data đến link rồi đến host nhận. Router cần nhìn phần nào để chuyển packet?",
+      "fallback": "Packet có thể đi qua router mà không cần application layer của router xử lý nội dung không?",
+      "points": [
+        {
+          "t": "Outgoing IP processing selects the first hop and passes packets to the link-layer driver; incoming processing passes the encapsulated message to the appropriate transport module.",
+          "src": "https://www.rfc-editor.org/rfc/rfc1122.html"
+        },
+        {
+          "t": "A packet is transported by the datalink layer inside one or more frames.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Mỗi lớp có thể kiểm tra dữ liệu của mình và giao lỗi hoặc phản hồi cho lớp liên quan; độ tin cậy không tự xuất hiện ở mọi lớp.",
+      "analogy": "Mỗi trạm kiểm tra kiện hàng theo tiêu chí của trạm đó và báo lại nếu có vấn đề.",
+      "scenario": "Một bạn nghĩ frame bị lỗi thì mọi lớp trên đều tự biết và truyền lại toàn bộ request.",
+      "question": "Vì sao cần phân biệt kiểm tra của từng lớp với cơ chế retransmission? Lớp nào chịu trách nhiệm tin cậy end-to-end khi dịch vụ đó được yêu cầu?",
+      "fallback": "Một lớp có thể phát hiện lỗi mà không phải là lớp chịu trách nhiệm truyền lại toàn bộ dữ liệu không?",
+      "points": [
+        {
+          "t": "Các datalink layer có thể cung cấp reliable delivery hoặc không, tùy công nghệ; không thể giả định mọi frame đều được truyền lại.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"
+        },
+        {
+          "t": "IP không bảo đảm end-to-end delivery; các lớp phía trên IP chịu trách nhiệm cung cấp reliability khi cần.",
+          "src": "https://www.rfc-editor.org/rfc/rfc1122.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Một ranh giới lớp rõ ràng giúp thay đổi link hoặc router mà không phải viết lại ứng dụng, đồng thời thu hẹp nơi cần chẩn đoán.",
+      "analogy": "Đổi tuyến xe ở giữa mà người gửi vẫn dùng cùng địa chỉ kiện hàng.",
+      "scenario": "Một nhóm muốn sửa ứng dụng mỗi khi đổi từ Wi-Fi sang Ethernet.",
+      "question": "Điểm đòn bẩy nào của layering giúp nhóm tránh sửa ứng dụng? Khi lỗi xảy ra, bạn sẽ kiểm tra đơn vị dữ liệu nào trước?",
+      "fallback": "Nếu application data không đổi nhưng frame lỗi, phần nào nên được điều tra trước?",
+      "points": [
+        {
+          "t": "Layered reference models make services and units explicit, which lets each layer be reasoned about separately.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"
+        },
+        {
+          "t": "A host can use different directly connected networks while the Internet architecture keeps higher-layer communication concepts stable.",
+          "src": "https://www.rfc-editor.org/rfc/rfc1122.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Đơn vị nào là payload của packet trong flow thông thường?",
+      "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html",
+      "opts": [
+        [
+          "Bits.",
+          "Bạn đang chọn đơn vị của physical layer."
+        ],
+        [
+          "Frame.",
+          "Bạn đang chọn đơn vị của datalink thay vì network."
+        ],
+        [
+          "Segment.",
+          ""
+        ],
+        [
+          "Chỉ HTTP response.",
+          "Payload của packet đến từ transport, không chỉ response."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Điều gì thường thay đổi khi packet đi qua router sang link kế tiếp?",
+      "src": "https://www.rfc-editor.org/rfc/rfc1122.html",
+      "opts": [
+        [
+          "Frame của link hiện tại được thay bằng frame phù hợp link kế tiếp.",
+          ""
+        ],
+        [
+          "Application data bị router biến thành HTTP mới.",
+          "Router không cần trở thành application server để forward packet."
+        ],
+        [
+          "Mọi packet phải đổi thành segment mới.",
+          "Transport segment không được tạo lại ở mỗi router."
+        ],
+        [
+          "Tên miền bị xóa khỏi DNS.",
+          "DNS name không phải đơn vị frame của chặng."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Phát biểu nào mô tả decapsulation đúng?",
+      "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html",
+      "opts": [
+        [
+          "Datalink xử lý toàn bộ Authorization của HTTP.",
+          "Bạn đang gộp trách nhiệm application với datalink."
+        ],
+        [
+          "Mỗi lớp nhận đơn vị của mình, xử lý phần điều khiển và giao payload lên lớp trên.",
+          ""
+        ],
+        [
+          "Máy nhận chỉ đọc bits và giao thẳng cho ứng dụng.",
+          "Bạn đang bỏ qua các lớp trung gian."
+        ],
+        [
+          "Router luôn mở application data trước host đích.",
+          "Router có thể forward ở network/link mà không xử lý ứng dụng."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Vì sao không nên nói packet luôn được bảo đảm đến đích?",
+      "src": "https://www.rfc-editor.org/rfc/rfc1122.html",
+      "opts": [
+        [
+          "Frame luôn chứa sai địa chỉ.",
+          "Frame có thể được gửi đúng trên link nhưng không tạo bảo đảm end-to-end."
+        ],
+        [
+          "Transport không bao giờ có reliability.",
+          "Một transport như TCP có thể cung cấp reliability."
+        ],
+        [
+          "Physical layer không truyền bits.",
+          "Physical layer vẫn truyền bits dưới dạng tín hiệu."
+        ],
+        [
+          "IP là dịch vụ datagram không bảo đảm end-to-end delivery.",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Bạn nên xác định lỗi ở đâu bằng cách nào khi ứng dụng không nhận response?",
+      "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html",
+      "opts": [
+        [
+          "Chỉ đọc HTTP status code mà không xem network.",
+          "Không có response thì status code có thể chưa tồn tại."
+        ],
+        [
+          "Đổ lỗi ngay cho router cuối cùng.",
+          "Cần phân biệt link, network, transport và application."
+        ],
+        [
+          "Chỉ kiểm tra tốc độ CPU của client.",
+          "CPU không đại diện cho mọi lớp của flow."
+        ],
+        [
+          "Lần theo từng đơn vị từ application data xuống segment, packet, frame và bits, rồi kiểm tra chiều ngược lại.",
+          ""
+        ]
+      ],
+      "right": 3
+    }
+  ],
+  "plan": {
+    "context": "CNP3 reference models và Connecting two hosts, cùng RFC 1122 về IP processing và protocol layers.",
+    "goal": "Sau 7 ngày, bạn có thể vẽ và giải thích encapsulation/decapsulation của một HTTP request qua ít nhất một router, đồng thời phân biệt packet với frame.",
+    "time": "45 phút mỗi ngày trong 7 ngày; điều chỉnh theo mục tiêu thực tế của bạn.",
+    "known": "Bạn đã biết năm lớp và một web request cơ bản, nhưng chưa theo dấu rõ từng đơn vị dữ liệu.",
+    "sample": [
+      {
+        "task": "Vẽ stack năm lớp và ghi đơn vị dữ liệu của mỗi lớp.",
+        "criterion": "Bạn đặt đúng application data, segment, packet, frame và bits.",
+        "avoid": "Đừng bắt đầu bằng học thuộc header."
+      },
+      {
+        "task": "Bọc một chuỗi GET / từ application data xuống bits.",
+        "criterion": "Mỗi lần bọc có tên lớp và lý do thêm control information.",
+        "avoid": "Đừng gọi Base64 hoặc mã hóa là encapsulation."
+      },
+      {
+        "task": "Thêm một router và hai link vào sơ đồ.",
+        "criterion": "Bạn chỉ ra packet đi xuyên chặng còn frame được tạo theo từng link.",
+        "avoid": "Đừng giữ nguyên frame suốt đường đi."
+      },
+      {
+        "task": "Vẽ chiều decapsulation ở host nhận.",
+        "criterion": "Bạn mở đúng thứ tự từ bits đến application data.",
+        "avoid": "Đừng cho application đọc bits trực tiếp."
+      },
+      {
+        "task": "Phân biệt kiểm tra lỗi ở link với reliability end-to-end.",
+        "criterion": "Bạn giải thích được IP không tự bảo đảm delivery và lớp trên có thể cung cấp reliability.",
+        "avoid": "Đừng gán mọi retransmission cho physical layer."
+      },
+      {
+        "task": "Dùng sơ đồ để chẩn đoán một request timeout.",
+        "criterion": "Bạn kiểm tra từng lớp và ghi bằng chứng cần quan sát.",
+        "avoid": "Đừng kết luận do router mà không xác định chặng."
+      },
+      {
+        "task": "Tự trả lời sáu câu hỏi lăng kính và năm câu Level 2.",
+        "criterion": "Bạn giải thích được purpose, boundary, parts, flow, feedback và leverage bằng một flow hoàn chỉnh.",
+        "avoid": "Đừng mở rộng sang chi tiết implementation ngoài phạm vi nguồn."
+      }
+    ]
+  }
+}

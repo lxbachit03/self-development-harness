@@ -1,0 +1,296 @@
+{
+  "slug": "02-packet-loss-and-jitter",
+  "title": "Packet loss và jitter",
+  "heading": "Nhận diện packet bị mất và độ biến thiên thời gian đến",
+  "lead": "Bạn sẽ phân biệt packet loss với delay variation, rồi liên hệ chúng với retransmission và ứng dụng thời gian thực.",
+  "subject": "packet loss and jitter for a complete beginner",
+  "source": {
+    "label": "RFC 2680 — A One-way Packet Loss Metric for IPPM; RFC 3393 — IP Packet Delay Variation Metric",
+    "revision": "RFC 2680 (1999) and RFC 3393 (2002); accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://www.rfc-editor.org/rfc/rfc2680.html"
+  },
+  "station1": {
+    "learn_first": [
+      "Packet loss là packet được gửi nhưng không được nhận theo metric đã định nghĩa.",
+      "Jitter là tên thường dùng cho variation in packet delay; RFC 3393 lưu ý thuật ngữ này có nhiều nghĩa.",
+      "Loss và delay variation là hai hiện tượng khác nhau, có thể cùng xuất hiện trên một path.",
+      "Muốn chẩn đoán, cần ghi endpoint, thời điểm, stream và cách lấy mẫu."
+    ],
+    "skip": [
+      "Bỏ qua các kiểu Poisson sampling và đồng bộ clock trong lần học đầu.",
+      "Bỏ qua codec hoặc thuật toán sửa lỗi của ứng dụng thời gian thực."
+    ],
+    "exercise": "Vẽ ba packet trên một path. Cho một packet mất, hai packet đến với khoảng thời gian khác nhau. Gắn nhãn loss và delay variation, rồi mô tả ứng dụng sẽ quan sát gì."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Loss cho biết dữ liệu không đến, còn jitter cho biết thời gian đến thay đổi; cả hai ảnh hưởng cách ứng dụng phản ứng.",
+      "analogy": "Giống giao hàng: một kiện thất lạc khác với các kiện đến lúc sớm lúc muộn.",
+      "scenario": "Một người nói: “Jitter cao chỉ là packet loss được gọi bằng tên khác.”",
+      "question": "Hãy phân biệt hai hiện tượng bằng một ví dụ có ba packet.",
+      "fallback": "Packet có thể đến đủ nhưng lệch nhịp không, và packet có thể mất mà không tạo ra variation cho packet còn lại không?",
+      "points": [
+        {
+          "t": "RFC 2680 định nghĩa metric packet loss bằng trạng thái loss của từng packet được lấy mẫu.",
+          "src": "https://www.rfc-editor.org/rfc/rfc2680.html"
+        },
+        {
+          "t": "RFC 3393 định nghĩa IP packet delay variation dựa trên chênh lệch delay giữa các packet.",
+          "src": "https://www.rfc-editor.org/rfc/rfc3393.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Metric loss hoặc delay variation chỉ có ý nghĩa khi xác định source, destination và cách lấy mẫu.",
+      "analogy": "Giống thống kê bưu kiện: phải biết gửi từ đâu tới đâu và kiểm tra những kiện nào.",
+      "scenario": "Bảng dashboard ghi 2% loss nhưng không cho biết khoảng thời gian hay endpoints.",
+      "question": "Bạn sẽ hỏi những trường nào trước khi so sánh hai dashboard?",
+      "fallback": "Metric này đo trên path nào, trong khoảng nào, với sampling nào?",
+      "points": [
+        {
+          "t": "RFC 2680 liệt kê source, destination, thời gian bắt đầu/kết thúc và rate lấy mẫu làm tham số metric.",
+          "src": "https://www.rfc-editor.org/rfc/rfc2680.html"
+        },
+        {
+          "t": "RFC 3393 mô tả delay variation giữa các packet được chọn trên một path.",
+          "src": "https://www.rfc-editor.org/rfc/rfc3393.html"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Packet sequence, send time, receive time và trạng thái loss là các phần giúp mô tả chất lượng stream.",
+      "analogy": "Giống bảng điểm giao hàng có số thứ tự, giờ gửi, giờ nhận và ô đánh dấu thất lạc.",
+      "scenario": "Một bạn chỉ nhìn trung bình delay rồi bỏ qua packet nào mất hoặc đến trễ bất thường.",
+      "question": "Hãy nêu những quan sát cần giữ lại để phân biệt loss với delay variation.",
+      "fallback": "Bạn cần biết packet nào không đến và các packet đến lệch thời gian ra sao.",
+      "points": [
+        {
+          "t": "RFC 2680 biểu diễn mẫu loss bằng các cặp thời gian và giá trị loss.",
+          "src": "https://www.rfc-editor.org/rfc/rfc2680.html"
+        },
+        {
+          "t": "RFC 3393 dựa trên chênh lệch one-way delay của các packet được chọn.",
+          "src": "https://www.rfc-editor.org/rfc/rfc3393.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Packet đi qua path, có thể mất hoặc đến với delay khác packet kế trước; transport/app sau đó quyết định chờ, truyền lại hay bỏ qua.",
+      "analogy": "Giống dây chuyền phát tin: kiện có thể không tới hoặc tới lệch nhịp, và bộ nhận phải xử lý trạng thái đó.",
+      "scenario": "Ứng dụng video nhận packet muộn và cố truyền lại mọi packet như một file tải xuống.",
+      "question": "Hãy giải thích vì sao cùng một loss pattern có thể cần phản ứng khác nhau tùy ứng dụng.",
+      "fallback": "Ứng dụng phải cân bằng độ đầy đủ dữ liệu với thời hạn sử dụng của packet.",
+      "points": [
+        {
+          "t": "RFC 2680 và RFC 3393 mô tả hai metric riêng cho loss và delay variation.",
+          "src": "https://www.rfc-editor.org/rfc/rfc3393.html"
+        },
+        {
+          "t": "RFC 3393 ghi nhận jitter được dùng với nhiều nghĩa và cần nói rõ metric.",
+          "src": "https://www.rfc-editor.org/rfc/rfc3393.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Quan sát loss và delay variation theo thời gian giúp phân biệt lỗi ngẫu nhiên, tải tăng và path thay đổi.",
+      "analogy": "Giống theo dõi chuyến xe theo nhiều giờ để biết tắc đường xảy ra lúc nào.",
+      "scenario": "Một người thấy loss ở một phút rồi kết luận cáp luôn hỏng.",
+      "question": "Bạn sẽ dùng chuỗi mẫu nào để kiểm tra giả thuyết đó?",
+      "fallback": "Sự kiện có lặp theo thời gian, theo tải hay chỉ xuất hiện trong một mẫu ngắn?",
+      "points": [
+        {
+          "t": "RFC 2680 định nghĩa mẫu loss trong một khoảng thời gian và một quá trình lấy mẫu.",
+          "src": "https://www.rfc-editor.org/rfc/rfc2680.html"
+        },
+        {
+          "t": "RFC 3393 cho phép tính thống kê từ chuỗi đo delay variation.",
+          "src": "https://www.rfc-editor.org/rfc/rfc3393.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Trước khi tăng retry, cần xác định loss hay delay variation đang làm hỏng mục tiêu; retry sai có thể tăng tải.",
+      "analogy": "Giống gọi lại nhiều lần khi vấn đề là người nghe đang nghe chậm: gọi thêm không làm cuộc nói rõ hơn.",
+      "scenario": "Nhóm thêm retransmission cho luồng âm thanh nhưng độ trễ lại tăng.",
+      "question": "Điểm đòn bẩy nào nên kiểm tra trước khi thêm retry?",
+      "fallback": "Mục tiêu là đủ dữ liệu hay đúng thời điểm, và metric nào chứng minh vấn đề?",
+      "points": [
+        {
+          "t": "RFC 3393 nhấn mạnh jitter là thuật ngữ dễ gây nhầm nên metric cần được định nghĩa rõ.",
+          "src": "https://www.rfc-editor.org/rfc/rfc3393.html"
+        },
+        {
+          "t": "RFC 2680 cung cấp metric riêng cho packet loss thay vì gộp loss vào delay.",
+          "src": "https://www.rfc-editor.org/rfc/rfc2680.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Packet loss metric mô tả điều gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc2680.html",
+      "opts": [
+        [
+          "Packet được lấy mẫu có đến đích hay không.",
+          ""
+        ],
+        [
+          "Số stream HTTP đang mở.",
+          "Bạn đang nhầm metric path với cấu trúc ứng dụng."
+        ],
+        [
+          "Dung lượng danh nghĩa của link.",
+          "Bạn đang nhầm loss với bandwidth."
+        ],
+        [
+          "Packet đến sớm hay muộn so với clock.",
+          "Bạn đang mô tả delay variation."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "RFC 3393 dùng thuật ngữ nào cho variation in packet delay?",
+      "src": "https://www.rfc-editor.org/rfc/rfc3393.html",
+      "opts": [
+        [
+          "Packet loss.",
+          "Bạn đang nhầm variation với packet không đến."
+        ],
+        [
+          "IP Packet Delay Variation, thường được gọi là jitter.",
+          ""
+        ],
+        [
+          "Bandwidth.",
+          "Bạn đang nhầm capacity với delay."
+        ],
+        [
+          "Throughput.",
+          "Bạn đang nhầm thời gian đến với tốc độ dữ liệu."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Vì sao phải ghi source và destination khi đo loss?",
+      "src": "https://www.rfc-editor.org/rfc/rfc2680.html",
+      "opts": [
+        [
+          "Để thay đổi bandwidth của link.",
+          "Bạn đang nhầm metadata với can thiệp."
+        ],
+        [
+          "Vì tên host tự chứa phần trăm loss.",
+          "Bạn đang nhầm định danh với kết quả đo."
+        ],
+        [
+          "Metric phụ thuộc path giữa hai endpoint.",
+          ""
+        ],
+        [
+          "Vì packet loss chỉ xảy ra ở browser.",
+          "Bạn đang giới hạn sai phạm vi path."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Một stream có đủ packet nhưng thời gian đến dao động mạnh. Hiện tượng chính là gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc3393.html",
+      "opts": [
+        [
+          "Bandwidth.",
+          "Bạn đang nhầm năng lực với timing."
+        ],
+        [
+          "Packet loss.",
+          "Bạn đang nhầm đến muộn với không đến."
+        ],
+        [
+          "DNS failure.",
+          "Bạn đang nhầm phân giải tên với truyền packet."
+        ],
+        [
+          "Delay variation.",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Retry luôn là cách tốt nhất khi có loss hoặc jitter?",
+      "src": "https://www.rfc-editor.org/rfc/rfc3393.html",
+      "opts": [
+        [
+          "Không; mọi packet đều phải bỏ qua.",
+          "Bạn đang bỏ qua workload cần dữ liệu đầy đủ."
+        ],
+        [
+          "Có; retry làm bandwidth tăng.",
+          "Bạn đang nhầm cơ chế điều khiển với capacity."
+        ],
+        [
+          "Có; retry loại bỏ mọi delay variation.",
+          "Bạn đang coi retry là cách sửa mọi loại lỗi."
+        ],
+        [
+          "Không; cần biết mục tiêu ứng dụng và metric trước khi chọn phản ứng.",
+          ""
+        ]
+      ],
+      "right": 3
+    }
+  ],
+  "plan": {
+    "context": "RFC 2680 về one-way packet loss và RFC 3393 về IP packet delay variation.",
+    "goal": "Sau 7 ngày, bạn phân biệt loss với jitter, thiết kế một phép đo có endpoint rõ ràng và chọn phản ứng phù hợp với workload.",
+    "time": "45 phút mỗi ngày trong 7 ngày; có thể sửa mục tiêu và thời lượng trước khi tạo lộ trình riêng.",
+    "known": "Bạn đã biết mô hình lớp, packet, TCP và HTTP ở mức nhập môn.",
+    "sample": [
+      {
+        "task": "Vẽ ba packet và đánh dấu một packet mất, hai packet lệch delay.",
+        "criterion": "Bạn không gọi loss là jitter.",
+        "avoid": "Đừng dùng một từ 'mạng chậm' cho cả hai."
+      },
+      {
+        "task": "Đọc phần tham số RFC 2680 và lập bảng source, destination, T0, Tf, rate.",
+        "criterion": "Bạn mô tả được phạm vi phép đo.",
+        "avoid": "Đừng báo phần trăm loss thiếu khoảng thời gian."
+      },
+      {
+        "task": "Đọc thuật ngữ RFC 3393 và viết định nghĩa jitter có điều kiện.",
+        "criterion": "Bạn nói rõ jitter đang chỉ variation nào.",
+        "avoid": "Đừng dùng jitter như một từ mơ hồ."
+      },
+      {
+        "task": "So sánh workload tải file và voice/video.",
+        "criterion": "Bạn giải thích vì sao cùng loss cần phản ứng khác.",
+        "avoid": "Đừng retry vô hạn cho luồng có deadline."
+      },
+      {
+        "task": "Thiết kế chuỗi mẫu 5 phút với loss và delay variation.",
+        "criterion": "Người khác biết cách tái tạo phép đo.",
+        "avoid": "Đừng chỉ giữ trung bình."
+      },
+      {
+        "task": "Viết ba giả thuyết cho loss theo giờ cao điểm.",
+        "criterion": "Mỗi giả thuyết gắn với một quan sát phân biệt.",
+        "avoid": "Đừng kết luận cáp hỏng từ một mẫu."
+      },
+      {
+        "task": "Tự trả lời sáu câu Level 1 và làm Level 2.",
+        "criterion": "Bạn giải thích được metric và boundary.",
+        "avoid": "Đừng học đáp án mà bỏ qua endpoint."
+      }
+    ]
+  }
+}

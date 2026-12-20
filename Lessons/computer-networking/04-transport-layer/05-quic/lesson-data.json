@@ -1,0 +1,296 @@
+{
+  "title": "QUIC",
+  "heading": "Một transport hiện đại xây trên UDP",
+  "lead": "Bạn sẽ nhìn QUIC như một connection có streams, TLS và identity riêng thay vì gọi nó đơn giản là UDP nhanh hơn.",
+  "subject": "QUIC transport for a complete beginner",
+  "slug": "quic",
+  "source": {
+    "label": "RFC 9000 and RFC 9001 — QUIC",
+    "revision": "RFC 9000/RFC 9001; accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://www.rfc-editor.org/rfc/rfc9000.html"
+  },
+  "station1": {
+    "learn_first": [
+      "QUIC dùng UDP làm nền nhưng cung cấp transport semantics riêng.",
+      "Một connection có nhiều stream độc lập.",
+      "TLS handshake tạo secret và bảo vệ packet.",
+      "Connection ID giúp nhận diện connection khi đường mạng đổi."
+    ],
+    "skip": [
+      "Bỏ qua toàn bộ HTTP/3 frame semantics trong bài đầu.",
+      "Bỏ qua chi tiết mã hóa packet và version negotiation."
+    ],
+    "exercise": "Vẽ QUIC connection có ba stream qua Wi-Fi rồi 4G. Đánh dấu handshake, connection ID, stream data và flow control."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "QUIC kết hợp transport trên UDP với stream multiplexing, bảo mật TLS và khả năng đổi path.",
+      "analogy": "Một chuyến tàu có mã chuyến không đổi, nhiều toa độc lập và có thể đổi tuyến đường.",
+      "scenario": "Một bạn nói QUIC chỉ là UDP nên không có handshake hay reliability.",
+      "question": "QUIC thêm những trách nhiệm nào trên UDP?",
+      "fallback": "Hãy tìm stream, flow control và handshake trong mô hình QUIC.",
+      "points": [
+        {
+          "t": "QUIC cung cấp streams, reliability, congestion control và flow control trên UDP.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9000.html"
+        },
+        {
+          "t": "QUIC dùng TLS handshake để tạo shared secret và negotiate application protocol.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9000.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "UDP là substrate packet; QUIC quản lý connection/stream; TLS cung cấp cryptographic handshake và packet protection.",
+      "analogy": "Đường cao tốc là UDP, hệ thống điều phối đoàn xe là QUIC, khóa niêm phong là TLS.",
+      "scenario": "Một đồng nghiệp nói TLS chạy bên ngoài QUIC như TLS record trên TCP.",
+      "question": "Mỗi phần UDP, QUIC và TLS chịu trách nhiệm gì?",
+      "fallback": "Trong RFC 9001, TLS handshake messages đi qua lớp nào?",
+      "points": [
+        {
+          "t": "QUIC transport chịu trách nhiệm streams, reliability và congestion.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9001.html"
+        },
+        {
+          "t": "TLS handshake và alerts được mang trực tiếp bởi QUIC thay vì TLS record layer trên TCP.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9001.html"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Connection, stream, connection ID và TLS handshake là các phần khác nhau của QUIC.",
+      "analogy": "Chuyến đi là connection, từng toa là stream, mã chuyến là connection ID, còn kiểm tra vé là handshake.",
+      "scenario": "Bạn dùng stream ID để định tuyến connection sau khi điện thoại đổi IP.",
+      "question": "Phân biệt connection ID với stream ID và nói mỗi ID định danh cái gì.",
+      "fallback": "Một ID thuộc toàn connection, một ID chỉ thuộc stream trong connection.",
+      "points": [
+        {
+          "t": "Connection ID định danh connection và hỗ trợ routing khi địa chỉ tầng dưới đổi.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9000.html"
+        },
+        {
+          "t": "Stream ID là số duy nhất cho stream trong một connection.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9000.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "QUIC handshake thiết lập secret/parameters rồi streams mang dữ liệu ứng dụng đồng thời.",
+      "analogy": "Đầu tiên hai bên thống nhất khóa và luật, sau đó nhiều cuộc hội thoại chạy trên cùng đường.",
+      "scenario": "Một stream bị mất packet và client chặn mọi stream còn lại cho tới khi stream đó xong.",
+      "question": "Lần theo flow handshake → stream data và giải thích stream multiplexing.",
+      "fallback": "Mất dữ liệu ở một stream có bắt buộc giữ stream khác không?",
+      "points": [
+        {
+          "t": "Mỗi connection bắt đầu bằng handshake để establish shared secret và negotiate protocol.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9000.html"
+        },
+        {
+          "t": "Các stream có thể truyền xen kẽ và QUIC không bảo đảm ordering giữa các stream khác nhau.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9000.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Flow control và stream cancellation phản hồi trạng thái sử dụng tài nguyên; path validation phản hồi thay đổi đường đi.",
+      "analogy": "Mỗi toa có giới hạn hàng, và đoàn tàu kiểm tra tuyến mới trước khi chuyển hướng.",
+      "scenario": "Ứng dụng mở vô hạn stream mà không xét stream limit hoặc flow-control limit.",
+      "question": "Những giới hạn nào ngăn stream làm cạn tài nguyên peer?",
+      "fallback": "Hãy tìm flow control limits và stream limits trong mô tả QUIC.",
+      "points": [
+        {
+          "t": "Endpoint không được gửi data vượt flow-control limits của peer.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9000.html"
+        },
+        {
+          "t": "QUIC giới hạn số stream và lượng data mà endpoint được phép mở/gửi.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9000.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Connection ID và multiplexing tạo đòn bẩy lớn cho mobile path change và nhiều request đồng thời.",
+      "analogy": "Giữ mã đặt chỗ và chia toa giúp chuyến đi không phải đặt lại toàn bộ khi đổi ga.",
+      "scenario": "Ứng dụng buộc tạo connection mới mỗi khi IP đổi từ Wi-Fi sang 4G.",
+      "question": "Connection ID thay đổi kiến trúc xử lý path migration ra sao?",
+      "fallback": "Identity của connection có phụ thuộc hoàn toàn vào IP/port không?",
+      "points": [
+        {
+          "t": "Connection ID giúp packet vẫn được phân phối đúng connection khi UDP/IP address thay đổi.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9000.html"
+        },
+        {
+          "t": "QUIC connection có thể migrate sang path mới theo cơ chế được mô tả trong RFC.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9000.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "QUIC stream khác QUIC connection ở điểm nào?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9000.html",
+      "opts": [
+        [
+          "Hai từ là một",
+          "Chưa phân biệt container với luồng dữ liệu."
+        ],
+        [
+          "Một connection chứa nhiều stream; stream là byte-stream riêng trong connection",
+          ""
+        ],
+        [
+          "Stream là IP address",
+          "Chưa xác định đúng tầng."
+        ],
+        [
+          "Connection chỉ là một packet",
+          "Chưa hiểu state kéo dài của connection."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Vai trò của QUIC-TLS handshake là gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9001.html",
+      "opts": [
+        [
+          "Tạo khóa bảo vệ packet và negotiate protocol",
+          ""
+        ],
+        [
+          "Thay thế mọi stream",
+          "Chưa hiểu handshake chỉ thiết lập connection."
+        ],
+        [
+          "Chọn router mặc định",
+          "Chưa phân biệt cryptographic handshake với routing."
+        ],
+        [
+          "Tạo DNS record",
+          "Chưa xác định đúng tầng."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Vì sao QUIC dùng connection ID?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9000.html",
+      "opts": [
+        [
+          "Đánh số HTTP header",
+          "Chưa phân biệt connection ID với application data."
+        ],
+        [
+          "Mã hóa password",
+          "Chưa phân biệt identity với key."
+        ],
+        [
+          "Nhận diện connection khi địa chỉ UDP/IP thay đổi",
+          ""
+        ],
+        [
+          "Chọn stream server",
+          "Chưa phân biệt connection với stream."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Một stream mất packet có nhất thiết chặn stream khác không?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9000.html",
+      "opts": [
+        [
+          "Không nhất thiết, stream được multiplex độc lập trong connection",
+          ""
+        ],
+        [
+          "Có, vì UDP không có state",
+          "Chưa hiểu QUIC tạo state trên UDP."
+        ],
+        [
+          "Chỉ khi DNS lỗi",
+          "Chưa xác định nguyên nhân transport."
+        ],
+        [
+          "Luôn có, vì mọi stream cùng một byte stream",
+          "Chưa hiểu stream multiplexing."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "QUIC không cho endpoint gửi data vượt điều gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9000.html",
+      "opts": [
+        [
+          "Port 443",
+          "Chưa hiểu QUIC không bị định nghĩa bởi một port duy nhất ở mô hình này."
+        ],
+        [
+          "DNS TTL",
+          "Chưa phân biệt resource control với naming."
+        ],
+        [
+          "Số connection ID bằng stream ID",
+          "Chưa phân biệt hai loại giới hạn."
+        ],
+        [
+          "Flow-control limits của peer",
+          ""
+        ]
+      ],
+      "right": 3
+    }
+  ],
+  "plan": {
+    "context": "Bạn đã biết UDP, TCP và TLS cơ bản.",
+    "goal": "Giải thích được QUIC connection, stream và path migration.",
+    "time": "45 phút mỗi ngày",
+    "known": "Bạn đã học transport reliability và HTTPS.",
+    "sample": [
+      {
+        "task": "Đọc phần QUIC overview.",
+        "criterion": "Nêu bốn trách nhiệm QUIC thêm trên UDP.",
+        "avoid": "Không gọi QUIC là UDP thuần."
+      },
+      {
+        "task": "Đọc streams.",
+        "criterion": "Vẽ hai stream cùng connection.",
+        "avoid": "Không gộp stream ID với connection ID."
+      },
+      {
+        "task": "Đọc QUIC-TLS.",
+        "criterion": "Mô tả handshake tạo secret.",
+        "avoid": "Không mô tả TLS record trên TCP."
+      },
+      {
+        "task": "Đọc connection ID.",
+        "criterion": "Giải thích path migration.",
+        "avoid": "Không giả định IP là identity duy nhất."
+      },
+      {
+        "task": "Vẽ packet loss một stream.",
+        "criterion": "Nêu tác động tới stream khác.",
+        "avoid": "Không kết luận mọi stream bị block."
+      },
+      {
+        "task": "So sánh TCP/TLS và QUIC/TLS.",
+        "criterion": "Chỉ ra boundary từng lớp.",
+        "avoid": "Không tuyên bố QUIC luôn nhanh hơn."
+      },
+      {
+        "task": "Tự trình bày flow hoàn chỉnh.",
+        "criterion": "Giải thích connection, stream, TLS và ID.",
+        "avoid": "Không đi sâu HTTP/3 hôm nay."
+      }
+    ]
+  }
+}

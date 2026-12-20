@@ -1,0 +1,295 @@
+{
+  "title": "WebSocket và Server-Sent Events",
+  "heading": "Chọn giao tiếp thời gian thực đúng hướng",
+  "lead": "Bạn sẽ so sánh một kênh hai chiều với một stream server-to-client và thiết kế flow kết nối, reconnect và close.",
+  "subject": "WebSocket and Server-Sent Events for a complete beginner",
+  "slug": "websocket-and-sse",
+  "source": {
+    "label": "RFC 6455 và WHATWG HTML Server-sent events",
+    "revision": "RFC và HTML Living Standard; đọc ngày 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://www.rfc-editor.org/rfc/rfc6455.html"
+  },
+  "station1": {
+    "learn_first": [
+      "WebSocket bắt đầu bằng HTTP Upgrade rồi mở kênh hai chiều trên TCP.",
+      "SSE dùng EventSource và text/event-stream để server đẩy event một chiều.",
+      "Chọn protocol dựa vào hướng dữ liệu, reconnect và yêu cầu vận hành."
+    ],
+    "skip": [
+      "Bỏ qua subprotocol extensions và binary codec ở bài đầu.",
+      "Bỏ qua benchmark framework; tập trung vào flow protocol."
+    ],
+    "exercise": "Vẽ một WebSocket handshake và một SSE stream. Ghi hướng dữ liệu, điểm reconnect và trạng thái đóng."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "WebSocket và SSE giúp web nhận dữ liệu liên tục mà không phải tạo request mới cho từng event.",
+      "analogy": "Một cuộc gọi hai chiều so với một kênh radio chỉ phát từ đài.",
+      "scenario": "Một team dùng polling cho mọi notification real-time.",
+      "question": "Hai protocol này giải quyết vấn đề nào của polling?",
+      "fallback": "Nếu server có event mới giữa hai lần polling, điều gì xảy ra?",
+      "points": [
+        {
+          "t": "WebSocket hỗ trợ browser application cần communication hai chiều với server.",
+          "src": "https://www.rfc-editor.org/rfc/rfc6455.html"
+        },
+        {
+          "t": "SSE cho phép server push dữ liệu tới web page qua EventSource.",
+          "src": "https://html.spec.whatwg.org/multipage/server-sent-events.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "WebSocket có client và server cùng gửi, còn SSE giữ hướng event từ server tới client.",
+      "analogy": "Bộ đàm hai chiều và loa phát thanh một chiều.",
+      "scenario": "Một người nói SSE phù hợp cho chat hai chiều vì đều là real-time.",
+      "question": "Ranh giới hướng dữ liệu quyết định lựa chọn thế nào?",
+      "fallback": "Client có gửi message qua SSE stream như WebSocket không?",
+      "points": [
+        {
+          "t": "WebSocket là protocol hai chiều trên TCP.",
+          "src": "https://www.rfc-editor.org/rfc/rfc6455.html"
+        },
+        {
+          "t": "SSE là một chiều; client nhận event từ server qua EventSource.",
+          "src": "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events."
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "WebSocket có Upgrade handshake, frames, masking và close handshake; SSE có EventSource và event stream.",
+      "analogy": "Mở cuộc gọi cần bắt tay, rồi trao đổi gói; đăng ký kênh phát cần một receiver và format chương trình.",
+      "scenario": "Sơ đồ WebSocket bỏ qua bước HTTP GET Upgrade.",
+      "question": "Các thành phần nào làm kênh được thiết lập và duy trì?",
+      "fallback": "Trước khi gửi frame WebSocket, client phải hoàn thành bước nào?",
+      "points": [
+        {
+          "t": "WebSocket opening handshake là HTTP Upgrade request.",
+          "src": "https://www.rfc-editor.org/rfc/rfc6455.html"
+        },
+        {
+          "t": "SSE dùng EventSource và MIME type text/event-stream.",
+          "src": "https://html.spec.whatwg.org/multipage/server-sent-events.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "WebSocket đổi protocol sau handshake, còn SSE giữ HTTP response stream và parse event.",
+      "analogy": "Sau khi xin vào cửa, một kênh chuyển sang nói chuyện tự do; kênh khác tiếp tục nhận bản tin theo format.",
+      "scenario": "Một người vẽ SSE như nhiều response ngắn.",
+      "question": "Hãy mô tả flow của một message WebSocket và một event SSE.",
+      "fallback": "WebSocket dùng frame gì, SSE phân tách event bằng stream nào?",
+      "points": [
+        {
+          "t": "WebSocket sau opening handshake truyền data bằng sequence of frames.",
+          "src": "https://www.rfc-editor.org/rfc/rfc6455.html"
+        },
+        {
+          "t": "SSE event stream có data fields và event type, mặc định là message.",
+          "src": "https://html.spec.whatwg.org/multipage/server-sent-events.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Close, error và reconnect là feedback quan trọng của kết nối dài.",
+      "analogy": "Cuộc gọi mất sóng cần biết có gọi lại không; đài phát ngừng cần receiver quyết định tiếp tục.",
+      "scenario": "Ứng dụng tự reconnect vô hạn mà không có backoff hoặc trạng thái event.",
+      "question": "Protocol và ứng dụng cần phản hồi gì khi stream đóng?",
+      "fallback": "EventSource có hành vi reconnect mặc định nào?",
+      "points": [
+        {
+          "t": "WebSocket có closing handshake và status code để báo lý do ngắt.",
+          "src": "https://www.rfc-editor.org/rfc/rfc6455.html"
+        },
+        {
+          "t": "EventSource reconnect khi kết nối đóng; HTTP 204 có thể chỉ thị dừng reconnect.",
+          "src": "https://html.spec.whatwg.org/multipage/server-sent-events.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Chọn đúng hướng dữ liệu có thể giảm độ phức tạp vận hành hơn việc dùng protocol mạnh hơn.",
+      "analogy": "Không thuê bộ đàm hai chiều nếu chỉ cần nghe thông báo.",
+      "scenario": "Team chọn WebSocket cho mọi server notification.",
+      "question": "Khi nào SSE là điểm đòn bẩy đơn giản hơn?",
+      "fallback": "Nếu client không cần gửi message trong cùng kênh, tính năng nào của WebSocket đang dư?",
+      "points": [
+        {
+          "t": "SSE dùng một HTTP stream và EventSource cho server push một chiều.",
+          "src": "https://html.spec.whatwg.org/multipage/server-sent-events.html"
+        },
+        {
+          "t": "WebSocket phù hợp khi browser app cần communication hai chiều.",
+          "src": "https://www.rfc-editor.org/rfc/rfc6455.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Protocol nào phù hợp với chat cần client gửi và nhận message liên tục?",
+      "src": "https://www.rfc-editor.org/rfc/rfc6455.html",
+      "opts": [
+        [
+          "WebSocket.",
+          ""
+        ],
+        [
+          "HTTP redirect.",
+          "Redirect không duy trì kênh hai chiều."
+        ],
+        [
+          "DNS.",
+          "DNS không phải kênh chat."
+        ],
+        [
+          "SSE đơn thuần.",
+          "SSE chỉ server push một chiều."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "SSE gửi dữ liệu tới browser bằng cơ chế nào?",
+      "src": "https://html.spec.whatwg.org/multipage/server-sent-events.html",
+      "opts": [
+        [
+          "DNS TXT record.",
+          "DNS record không phải event stream."
+        ],
+        [
+          "EventSource đọc HTTP text/event-stream.",
+          ""
+        ],
+        [
+          "TCP SYN mỗi event.",
+          "TCP connection không mở lại cho từng event."
+        ],
+        [
+          "Client mask mọi frame.",
+          "Masking là khái niệm WebSocket."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "WebSocket handshake bắt đầu bằng gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc6455.html",
+      "opts": [
+        [
+          "UDP broadcast.",
+          "WebSocket được layered over TCP."
+        ],
+        [
+          "SSE EventSource.",
+          "Đó là API của SSE."
+        ],
+        [
+          "DNS delegation.",
+          "DNS không nâng cấp HTTP connection."
+        ],
+        [
+          "HTTP GET với Upgrade: websocket.",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Khi SSE connection đóng, hành vi mặc định nào có thể xảy ra?",
+      "src": "https://html.spec.whatwg.org/multipage/server-sent-events.html",
+      "opts": [
+        [
+          "DNS đổi zone.",
+          "Reconnect không thay đổi DNS zone."
+        ],
+        [
+          "Client luôn mở WebSocket.",
+          "SSE không tự đổi protocol."
+        ],
+        [
+          "Client thử reconnect, trừ khi server chỉ thị dừng.",
+          ""
+        ],
+        [
+          "Server mask data.",
+          "Masking thuộc WebSocket client frames."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Masking trong WebSocket áp dụng cho frame nào?",
+      "src": "https://www.rfc-editor.org/rfc/rfc6455.html",
+      "opts": [
+        [
+          "DNS response.",
+          "Masking là protocol data framing."
+        ],
+        [
+          "Frame server tới client bắt buộc.",
+          "Server không mask frame gửi client."
+        ],
+        [
+          "Frame từ client tới server.",
+          ""
+        ],
+        [
+          "Mọi SSE event.",
+          "SSE không dùng WebSocket frame masking."
+        ]
+      ],
+      "right": 2
+    }
+  ],
+  "plan": {
+    "context": "RFC 6455 và WHATWG HTML Server-sent events; học bằng hai sơ đồ flow.",
+    "goal": "Sau 7 ngày, chọn được WebSocket hoặc SSE cho một use case và giải thích handshake, framing, reconnect.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn đã biết HTTP request/response và TCP ở mức nhập môn.",
+    "sample": [
+      {
+        "task": "Đọc abstract RFC 6455.",
+        "criterion": "Nêu được WebSocket hai chiều trên TCP.",
+        "avoid": "Đừng coi WebSocket là HTTP message mãi mãi."
+      },
+      {
+        "task": "Vẽ opening handshake.",
+        "criterion": "Có GET, Upgrade và response.",
+        "avoid": "Đừng bỏ qua HTTP compatibility."
+      },
+      {
+        "task": "Đọc WebSocket framing.",
+        "criterion": "Phân biệt data và control frame.",
+        "avoid": "Đừng nhầm frame với TCP segment."
+      },
+      {
+        "task": "Đọc WHATWG SSE introduction.",
+        "criterion": "Mô tả EventSource và event stream.",
+        "avoid": "Đừng gọi SSE là kênh hai chiều."
+      },
+      {
+        "task": "Vẽ reconnect và close.",
+        "criterion": "Nêu được 204 và ứng dụng state.",
+        "avoid": "Đừng reconnect vô hạn không giới hạn."
+      },
+      {
+        "task": "So sánh WebSocket với SSE cho dashboard và chat.",
+        "criterion": "Chọn đúng theo hướng dữ liệu.",
+        "avoid": "Đừng chọn theo từ khóa real-time."
+      },
+      {
+        "task": "Tự trình bày một thiết kế.",
+        "criterion": "Giải thích protocol, timeout và auth boundary.",
+        "avoid": "Đừng bỏ qua proxy và connection lifecycle."
+      }
+    ]
+  }
+}

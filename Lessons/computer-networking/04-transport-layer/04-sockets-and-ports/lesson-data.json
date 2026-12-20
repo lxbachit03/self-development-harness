@@ -1,0 +1,296 @@
+{
+  "title": "Sockets and ports",
+  "heading": "Ứng dụng nối vào transport bằng socket như thế nào",
+  "lead": "Bạn sẽ phân biệt port, listening socket và connected socket qua flow của server và client.",
+  "subject": "sockets and ports for a complete beginner",
+  "slug": "sockets-and-ports",
+  "source": {
+    "label": "POSIX socket functions",
+    "revision": "The Open Group Base Specifications Issue 7; accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://pubs.opengroup.org/onlinepubs/9699919799/functions/socket.html"
+  },
+  "station1": {
+    "learn_first": [
+      "Socket là handle của process cho giao tiếp mạng.",
+      "Port là tên logic của endpoint trong transport.",
+      "Server bind rồi listen trước khi accept.",
+      "accept tạo socket riêng cho từng connection."
+    ],
+    "skip": [
+      "Bỏ qua non-blocking I/O và event loop trong bài đầu.",
+      "Bỏ qua chi tiết kernel descriptor table."
+    ],
+    "exercise": "Vẽ flow server và client từ socket tới connect, rồi đánh dấu socket nào tiếp tục nghe và socket nào truyền dữ liệu."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Socket cung cấp điểm nối để ứng dụng sử dụng transport mà không tự xử lý packet.",
+      "analogy": "Giống ổ cắm điện: port là số phòng, socket là ổ cắm process đang cắm vào.",
+      "scenario": "Một bạn nói port 443 chính là process nhận mọi HTTPS connection.",
+      "question": "Port và socket giải quyết hai vấn đề khác nhau nào?",
+      "fallback": "Nếu hai client cùng tới một port, thứ gì giúp server theo dõi từng connection?",
+      "points": [
+        {
+          "t": "socket() tạo endpoint mà ứng dụng có thể dùng cho giao tiếp mạng.",
+          "src": "https://pubs.opengroup.org/onlinepubs/9699919799/functions/socket.html"
+        },
+        {
+          "t": "port là một phần của address dùng để xác định endpoint transport.",
+          "src": "https://pubs.opengroup.org/onlinepubs/9699919799/functions/socket.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "API socket nằm giữa process và transport; network stack bên dưới thực hiện việc truyền.",
+      "analogy": "Ứng dụng điền phiếu gửi hàng, hệ thống vận chuyển xử lý tuyến và xe.",
+      "scenario": "Một đồng nghiệp nói accept mở một port mới trên router.",
+      "question": "accept tác động lên process và socket nào, không tác động lên thành phần nào?",
+      "fallback": "Socket API chạy ở đâu, còn router chuyển packet ở đâu?",
+      "points": [
+        {
+          "t": "accept xử lý connection request trên socket connection-mode đang listen.",
+          "src": "https://pubs.opengroup.org/onlinepubs/9699919799/functions/accept.html"
+        },
+        {
+          "t": "socket API là giao diện của ứng dụng với communication domain.",
+          "src": "https://pubs.opengroup.org/onlinepubs/9699919799/functions/socket.html"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Server có listening socket và connected socket; client có socket dùng để connect.",
+      "analogy": "Quầy tiếp tân nhận khách vẫn mở, mỗi khách sau đó có một phòng làm việc riêng.",
+      "scenario": "Bạn dùng cùng một socket listening để send dữ liệu cho tất cả client.",
+      "question": "Phân biệt vai trò của socket sau listen với socket do accept trả về.",
+      "fallback": "Cái nào nhận khách mới, cái nào gắn với một peer cụ thể?",
+      "points": [
+        {
+          "t": "listen đặt socket vào trạng thái chờ connection requests.",
+          "src": "https://pubs.opengroup.org/onlinepubs/9699919799/functions/listen.html"
+        },
+        {
+          "t": "accept tạo socket mới cho connection được chấp nhận.",
+          "src": "https://pubs.opengroup.org/onlinepubs/9699919799/functions/accept.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Flow server là socket, bind, listen, accept; flow client là socket, connect rồi trao đổi dữ liệu.",
+      "analogy": "Chủ nhà mở cửa, đăng ký địa chỉ, đứng chờ rồi đưa khách vào phòng; khách tìm địa chỉ và gõ cửa.",
+      "scenario": "Client connect trước khi server bind hoặc listen.",
+      "question": "Lần theo thứ tự API và chỉ ra điểm connection được tạo.",
+      "fallback": "Server phải chuẩn bị bước nào trước khi có thể accept?",
+      "points": [
+        {
+          "t": "bind gắn socket với địa chỉ local.",
+          "src": "https://pubs.opengroup.org/onlinepubs/9699919799/functions/bind.html"
+        },
+        {
+          "t": "connect yêu cầu socket tạo connection tới peer address.",
+          "src": "https://pubs.opengroup.org/onlinepubs/9699919799/functions/connect.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Listen queue và accept tạo phản hồi giữa connection request và socket service của process.",
+      "analogy": "Danh sách khách chờ là queue; mỗi lần gọi tên thì một khách chuyển vào phòng.",
+      "scenario": "Server có request đến nhưng process chưa gọi accept.",
+      "question": "Điều gì xảy ra về mặt mô hình khi request đang chờ và khi accept lấy nó ra?",
+      "fallback": "Tách queue chờ với socket connection đã trả về.",
+      "points": [
+        {
+          "t": "listen định nghĩa hành vi chờ connection requests và backlog.",
+          "src": "https://pubs.opengroup.org/onlinepubs/9699919799/functions/listen.html"
+        },
+        {
+          "t": "accept trả về connection socket cho request được chọn.",
+          "src": "https://pubs.opengroup.org/onlinepubs/9699919799/functions/accept.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Đặt đúng bind/listen/accept giúp một service phục vụ nhiều client mà vẫn giữ một điểm vào ổn định.",
+      "analogy": "Một địa chỉ cửa hàng không đổi, nhưng mỗi khách có hóa đơn riêng.",
+      "scenario": "Nhóm tạo một port cho từng client để tránh quản lý nhiều socket.",
+      "question": "Vì sao listening port nên ổn định còn connection socket nên tách theo client?",
+      "fallback": "Cái nào là rendezvous point, cái nào là phiên trao đổi?",
+      "points": [
+        {
+          "t": "listen socket chờ nhiều request, accept tạo socket connection riêng.",
+          "src": "https://pubs.opengroup.org/onlinepubs/9699919799/functions/accept.html"
+        },
+        {
+          "t": "bind gắn server socket với local address để client tìm tới.",
+          "src": "https://pubs.opengroup.org/onlinepubs/9699919799/functions/bind.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "API nào gắn server socket với port?",
+      "src": "https://pubs.opengroup.org/onlinepubs/9699919799/functions/bind.html",
+      "opts": [
+        [
+          "connect",
+          "Nhầm API client với API server."
+        ],
+        [
+          "bind",
+          ""
+        ],
+        [
+          "listen",
+          "Nhầm chờ request với chọn local address."
+        ],
+        [
+          "accept",
+          "Nhầm bước nhận connection với bước gắn địa chỉ."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Tại sao accept trả về một socket mới?",
+      "src": "https://pubs.opengroup.org/onlinepubs/9699919799/functions/accept.html",
+      "opts": [
+        [
+          "Để đổi port router",
+          "Chưa phân biệt process socket với router."
+        ],
+        [
+          "Để listening socket tiếp tục nhận client khác",
+          ""
+        ],
+        [
+          "Để đóng server",
+          "Chưa hiểu accept là bước nhận connection."
+        ],
+        [
+          "Để tạo DNS record",
+          "Chưa xác định đúng tầng."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Flow server cơ bản nào đúng?",
+      "src": "https://pubs.opengroup.org/onlinepubs/9699919799/functions/listen.html",
+      "opts": [
+        [
+          "socket, bind, listen, accept",
+          ""
+        ],
+        [
+          "accept, bind, socket, listen",
+          "Chưa theo thứ tự chuẩn bị endpoint."
+        ],
+        [
+          "listen, DNS, socket, accept",
+          "Chưa hiểu DNS không thay thế socket API."
+        ],
+        [
+          "connect, accept, bind, listen",
+          "Chưa phân biệt client và server."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Port giúp ích gì khi một host chạy web và SSH?",
+      "src": "https://pubs.opengroup.org/onlinepubs/9699919799/functions/socket.html",
+      "opts": [
+        [
+          "Thay thế IP",
+          "Chưa hiểu endpoint gồm nhiều thành phần."
+        ],
+        [
+          "Chọn router gần nhất",
+          "Chưa phân biệt port với routing."
+        ],
+        [
+          "Phân biệt các dịch vụ transport trên cùng host",
+          ""
+        ],
+        [
+          "Mã hóa packet",
+          "Chưa phân biệt port với TLS."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "API nào là thao tác client yêu cầu connection tới peer?",
+      "src": "https://pubs.opengroup.org/onlinepubs/9699919799/functions/connect.html",
+      "opts": [
+        [
+          "bind",
+          "Nhầm local binding với remote connection."
+        ],
+        [
+          "accept",
+          "Nhầm thao tác server với client."
+        ],
+        [
+          "listen",
+          "Nhầm server queue với client request."
+        ],
+        [
+          "connect",
+          ""
+        ]
+      ],
+      "right": 3
+    }
+  ],
+  "plan": {
+    "context": "Bạn đã biết port và TCP cơ bản.",
+    "goal": "Vẽ đúng socket lifecycle của một client/server.",
+    "time": "45 phút mỗi ngày",
+    "known": "Bạn đã học transport layer.",
+    "sample": [
+      {
+        "task": "Đọc socket và address.",
+        "criterion": "Giải thích socket khác port.",
+        "avoid": "Không học event loop."
+      },
+      {
+        "task": "Đọc bind/listen.",
+        "criterion": "Vẽ listening socket.",
+        "avoid": "Không gọi listen là connect."
+      },
+      {
+        "task": "Đọc accept.",
+        "criterion": "Tách socket listening và connected.",
+        "avoid": "Không dùng một socket cho mọi client."
+      },
+      {
+        "task": "Đọc connect.",
+        "criterion": "Vẽ flow client.",
+        "avoid": "Không để client gọi accept."
+      },
+      {
+        "task": "Vẽ hai client.",
+        "criterion": "Mỗi client có connection socket riêng.",
+        "avoid": "Không tạo port mới cho mỗi client."
+      },
+      {
+        "task": "Phân tích lỗi bind.",
+        "criterion": "Nêu được local address/port liên quan.",
+        "avoid": "Không đoán lỗi ở DNS trước."
+      },
+      {
+        "task": "Tự trình bày.",
+        "criterion": "Giải thích toàn bộ thứ tự API.",
+        "avoid": "Không trộn API với router."
+      }
+    ]
+  }
+}

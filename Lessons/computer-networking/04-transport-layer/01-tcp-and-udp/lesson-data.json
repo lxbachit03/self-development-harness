@@ -1,0 +1,172 @@
+{
+  "title": "TCP và UDP",
+  "heading": "Chọn dịch vụ giao vận theo nhu cầu của ứng dụng",
+  "lead": "Bạn sẽ phân biệt byte stream có thứ tự của TCP với datagram tối giản của UDP, rồi chọn protocol cho các tình huống web, DNS và realtime.",
+  "subject": "TCP and UDP transport protocols for a complete beginner",
+  "slug": "tcp-and-udp",
+  "source": {
+    "label": "RFC 9293 TCP, RFC 768 UDP and CNP3 transport layer",
+    "revision": "RFC 9293, RFC 768 and CNP3; accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://www.rfc-editor.org/rfc/rfc9293.html"
+  },
+  "station1": {
+    "learn_first": [
+      "Transport layer phân biệt các flow giữa những application trên cùng host bằng port.",
+      "TCP cung cấp reliable, in-order byte stream theo connection.",
+      "UDP cung cấp datagram tối giản, không bảo đảm delivery, duplicate protection hay ordering.",
+      "Chọn TCP hay UDP theo semantics mà ứng dụng cần, không theo giả định rằng một protocol luôn nhanh hơn."
+    ],
+    "skip": [
+      "Bỏ qua TCP congestion-control algorithms và QUIC trong bài nền tảng này.",
+      "Bỏ qua chi tiết từng field header; chỉ giữ flow và trade-off của service."
+    ],
+    "exercise": "Lập bảng cho ba ứng dụng: HTTP API, DNS lookup và live voice. Với mỗi ứng dụng, chọn TCP hoặc UDP, chỉ ra mất một datagram hoặc đổi thứ tự sẽ ảnh hưởng thế nào, rồi ghi protocol cần bổ sung reliability nếu dùng UDP."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Transport layer tách các application flow trên cùng host và cung cấp service phù hợp với nhu cầu delivery.",
+      "analogy": "IP đưa thư tới tòa nhà, còn transport đưa thư vào đúng phòng và quyết định có cần biên nhận hay không.",
+      "scenario": "Một đồng nghiệp nói IP đã tới đúng host nên HTTP, DNS và SSH không cần port hoặc transport protocol riêng.",
+      "question": "Transport layer giải quyết hai vấn đề nào mà network layer không giải quyết đủ?",
+      "fallback": "Hãy tìm một vấn đề về chọn đúng application và một vấn đề về reliability/order.",
+      "points": [
+        {"t": "Transport layer phân biệt các communication flow giữa cùng một cặp host và trao đổi segments.", "src": "https://www.computer-networking.info/_downloads/CNP3-2021.pdf#page=117"},
+        {"t": "TCP và UDP cung cấp hai kiểu transport service khác nhau cho application.", "src": "https://www.computer-networking.info/_downloads/CNP3-2021.pdf#page=117"}
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "TCP/UDP chịu trách nhiệm ở transport; IP vẫn chuyển datagram, còn ứng dụng quyết định semantics của dữ liệu.",
+      "analogy": "Người vận chuyển giữ quy tắc giao hàng, không tự quyết định nội dung gói hàng.",
+      "scenario": "Bạn yêu cầu UDP tự sắp thứ tự voice packet và tự retransmit mà không có lớp nào khác.",
+      "question": "Điều gì thuộc service UDP, điều gì phải do application hoặc protocol phía trên bổ sung?",
+      "fallback": "Liệt kê những bảo đảm RFC 768 không hứa, rồi xem ứng dụng có thể tự làm gì.",
+      "points": [
+        {"t": "UDP cung cấp datagram mode với tối thiểu cơ chế và không bảo đảm delivery hoặc duplicate protection.", "src": "https://www.rfc-editor.org/rfc/rfc768"},
+        {"t": "TCP nhận byte stream của application và truyền qua TCP segments nằm trong IP datagrams.", "src": "https://www.rfc-editor.org/rfc/rfc9293.html"}
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "TCP connection, byte stream, sequence number và retransmission khác với UDP datagram, port và checksum.",
+      "analogy": "TCP giống băng chuyền có số thứ tự và biên bản thất lạc; UDP giống các bưu thiếp độc lập.",
+      "scenario": "Một bạn gọi UDP là TCP không handshake và nghĩ UDP cũng ghép mọi message thành một stream.",
+      "question": "Vẽ các thành phần chính của TCP và UDP, rồi chỉ ra phần nào giữ message boundary.",
+      "fallback": "TCP nhìn dữ liệu như stream, UDP giữ từng user datagram; đặt hai mô hình cạnh nhau.",
+      "points": [
+        {"t": "TCP cung cấp reliable, in-order byte-stream service và dùng sequence number, checksum, retransmission cho reliability.", "src": "https://www.rfc-editor.org/rfc/rfc9293.html"},
+        {"t": "UDP header có source port, destination port, length và checksum cho từng user datagram.", "src": "https://www.rfc-editor.org/rfc/rfc768"}
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "TCP flow bắt đầu bằng connection rồi truyền stream; UDP flow gửi từng datagram tới destination port mà không cần connection setup.",
+      "analogy": "TCP mở một cuộc gọi liên tục; UDP gửi các tin nhắn rời rạc tới số máy đích.",
+      "scenario": "DNS client phải chờ TCP handshake cho mọi truy vấn ngắn, còn API upload lại gửi từng UDP datagram mà không có recovery.",
+      "question": "Theo dấu flow của một HTTP API và một DNS query, rồi giải thích vì sao hai flow có thể chọn protocol khác nhau.",
+      "fallback": "Hỏi API có cần ordered byte stream không và DNS response có thể được retry ở đâu.",
+      "points": [
+        {"t": "TCP là connection-oriented và hỗ trợ truyền dữ liệu bidirectionally.", "src": "https://www.rfc-editor.org/rfc/rfc9293.html"},
+        {"t": "UDP là transaction-oriented datagram service, phù hợp cho application tự xử lý cơ chế cần thiết.", "src": "https://www.rfc-editor.org/rfc/rfc768"}
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "TCP dùng phản hồi và retransmission để sửa mất dữ liệu; UDP không tự tạo vòng phản hồi delivery cho application.",
+      "analogy": "TCP có biên nhận và gửi lại kiện thất lạc; UDP bỏ thư vào hộp và để người nhận tự quyết định có hỏi lại không.",
+      "scenario": "Một packet video UDP mất, nhóm retransmit tất cả dữ liệu cũ khiến live stream trễ hơn nhiều.",
+      "question": "Khi nào feedback của TCP giúp ích, và khi nào application trên UDP nên ưu tiên dữ liệu mới thay vì retransmit?",
+      "fallback": "So sánh mục tiêu ordered delivery của file với mục tiêu latency của live media.",
+      "points": [
+        {"t": "TCP phát hiện loss bằng sequence number/checksum và sửa bằng retransmission.", "src": "https://www.rfc-editor.org/rfc/rfc9293.html"},
+        {"t": "UDP không bảo đảm delivery hoặc duplicate protection, nên application phải tự chọn retry hoặc bỏ qua.", "src": "https://www.rfc-editor.org/rfc/rfc768"}
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Đòn bẩy lớn nhất là chọn service contract đúng: reliable stream cho dữ liệu không được mất, datagram tối giản cho latency hoặc message độc lập.",
+      "analogy": "Chọn chuyển phát có ký nhận cho hộ chiếu, nhưng chọn thư nhanh cho thông báo mà bản mới thay thế bản cũ.",
+      "scenario": "Một team đổi mọi traffic sang UDP vì benchmark thấy không có handshake, rồi tự xây reliability nửa vời cho thanh toán.",
+      "question": "Bạn sẽ chọn protocol nào cho payment API, live position update và file download? Nêu trade-off thay vì chỉ nói nhanh/chậm.",
+      "fallback": "Với mỗi case, hỏi dữ liệu có thể mất, đổi thứ tự hoặc đến trễ hay không.",
+      "points": [
+        {"t": "TCP được thiết kế cho reliable, in-order byte stream; đây là hợp đồng mạnh hơn cho dữ liệu cần đầy đủ.", "src": "https://www.rfc-editor.org/rfc/rfc9293.html"},
+        {"t": "UDP cung cấp cơ chế tối thiểu và không bảo đảm delivery/order, nên có thể phù hợp khi application tự quản lý trade-off.", "src": "https://www.rfc-editor.org/rfc/rfc768"}
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Một file download bị mất segment giữa chừng. Service nào có hợp đồng tự phát hiện và retransmit phù hợp hơn?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9293.html",
+      "opts": [
+        ["TCP, vì nó cung cấp reliable in-order byte stream và retransmission.", ""],
+        ["UDP, vì mọi datagram đều tự đến đúng thứ tự.", "Bạn đang gán reliability/order cho UDP."],
+        ["IP, vì network layer đảm bảo file đầy đủ.", "Bạn đang đặt transport responsibility vào IP."],
+        ["DNS, vì DNS sửa packet loss.", "Bạn đã nhầm application protocol với transport service."]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Ứng dụng gửi các vị trí mới nhất của một game player. Một update cũ đến muộn không còn giá trị. Lựa chọn nào có thể hợp lý nếu application tự xử lý loss?",
+      "src": "https://www.rfc-editor.org/rfc/rfc768",
+      "opts": [
+        ["TCP trong mọi trường hợp, vì byte stream luôn phù hợp cho dữ liệu realtime.", "Bạn đã bỏ qua rằng dữ liệu cũ có thể trở nên vô ích."],
+        ["UDP, nếu application chấp nhận datagram mất/đảo thứ tự và ưu tiên bản mới.", ""],
+        ["IP thay cho transport protocol.", "Application vẫn cần một transport interface."],
+        ["HTTP status code thay cho transport.", "Status code không cung cấp datagram delivery." ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Nhận định nào đúng về TCP và message boundary?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9293.html",
+      "opts": [
+        ["TCP giữ nguyên từng message gửi bởi application.", "TCP cung cấp byte stream, không phải message framing."],
+        ["TCP truyền reliable, in-order byte stream; application cần framing riêng nếu có message.", ""],
+        ["TCP không có sequence number.", "Sequence number là một phần reliability của TCP."],
+        ["TCP không cần connection state.", "TCP là connection-oriented và có state." ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Tại sao UDP header có source port và destination port?",
+      "src": "https://www.rfc-editor.org/rfc/rfc768",
+      "opts": [
+        ["Để thay thế địa chỉ IP của packet.", "Port không thay thế network-layer address."],
+        ["Để mã hóa payload của datagram.", "Checksum và port không phải encryption."],
+        ["Để transport xác định process gửi và process nhận trong context của host.", ""],
+        ["Để biến UDP thành reliable byte stream.", "Port không thêm ordering hoặc retransmission." ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Một nhóm muốn đổi payment API từ TCP sang UDP chỉ vì bỏ handshake. Câu hỏi phản biện quan trọng nhất là gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9293.html",
+      "opts": [
+        ["Payment có chấp nhận mất, duplicate hoặc reorder message không, và ai sẽ xây các bảo đảm còn thiếu?", ""],
+        ["UDP có tên nghe nhanh hơn TCP không?", "Tên protocol không phải tiêu chí service contract."],
+        ["Có thể xóa port number không?", "Cả TCP và UDP đều dùng port để multiplex flow."],
+        ["Có thể bỏ IP không?", "Transport vẫn cần network layer để chuyển datagram/segment." ]
+      ],
+      "right": 0
+    }
+  ],
+  "plan": {
+    "context": "Bạn đã biết IP, port, packet và transport layer ở mức nhập môn.",
+    "goal": "Sau 7 ngày, bạn chọn TCP hoặc UDP bằng service contract và giải thích được trade-off cho ứng dụng.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn đã học transport layer, TCP/UDP cơ bản và reliability/congestion.",
+    "sample": [
+      {"task": "Đọc CNP3 transport overview.", "criterion": "Nói được transport phân biệt flow và trao đổi segment.", "avoid": "Không gộp IP với transport."},
+      {"task": "Đọc TCP key concepts trong RFC 9293.", "criterion": "Giải thích reliable, in-order byte stream.", "avoid": "Không gọi TCP là message protocol."},
+      {"task": "Đọc RFC 768.", "criterion": "Nêu đúng những bảo đảm UDP không cung cấp.", "avoid": "Không suy ra UDP luôn nhanh hơn trong mọi flow."},
+      {"task": "Vẽ HTTP API và DNS query.", "criterion": "Đặt port và protocol vào đúng flow.", "avoid": "Không kết luận từ tên ứng dụng mà bỏ qua service cần thiết."},
+      {"task": "Phân tích live position update.", "criterion": "Giải thích khi nào bỏ packet cũ có lợi.", "avoid": "Không tự động retransmit mọi dữ liệu realtime."},
+      {"task": "Phản biện proposal đổi payment sang UDP.", "criterion": "Liệt kê reliability, ordering và retry cần bù.", "avoid": "Không dùng benchmark một chiều làm bằng chứng đủ."},
+      {"task": "Làm Level 2 và tự trình bày bảng chọn protocol.", "criterion": "Chọn đúng protocol và nêu trade-off cho ba case.", "avoid": "Không học QUIC hoặc congestion algorithms trong bài này."}
+    ]
+  }
+}

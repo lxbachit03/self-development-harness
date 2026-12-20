@@ -1,0 +1,173 @@
+{
+  "title": "Proxy và Reverse Proxy",
+  "heading": "Ai được proxy đại diện trong request?",
+  "lead": "Bạn sẽ phân biệt forward proxy với reverse proxy bằng vị trí, bên được đại diện và đường đi của request/response.",
+  "subject": "forward and reverse proxies for a complete beginner",
+  "slug": "01-proxy-reverse-proxy",
+  "source": {
+    "label": "Cloudflare Learning Center — What is a reverse proxy?",
+    "revision": "Official Cloudflare Learning Center; accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/"
+  },
+  "station1": {
+    "learn_first": [
+      "Forward proxy đứng trước nhóm client và gửi request tới website thay mặt client.",
+      "Reverse proxy đứng trước một hoặc nhiều origin server và nhận request từ client thay mặt server.",
+      "Reverse proxy có thể hỗ trợ load balancing, caching, ẩn origin IP và xử lý SSL/TLS tùy cấu hình.",
+      "Vị trí của proxy và bên mà proxy đại diện là cách phân biệt cốt lõi."
+    ],
+    "skip": [
+      "Không cấu hình NGINX, Cloudflare hoặc một proxy production thật.",
+      "Không coi proxy, VPN và CDN là cùng một cơ chế.",
+      "Không suy ra rằng mọi reverse proxy đều có sẵn caching, WAF hoặc TLS termination."
+    ],
+    "exercise": "Vẽ cạnh nhau hai luồng `client → forward proxy → website` và `client → reverse proxy → origin server`. Ghi bên được đại diện, địa chỉ nào được che và response quay về theo đường nào."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Proxy thêm một điểm trung gian để một bên giao tiếp thay mặt bên khác; reverse proxy thường giúp web server tăng security, performance và reliability.",
+      "analogy": "Forward proxy giống người đại diện cho nhóm khách; reverse proxy giống lễ tân đứng trước một tòa nhà và nhận khách cho các phòng bên trong.",
+      "scenario": "Một trường học muốn lọc website học sinh được truy cập, còn một website lớn muốn chia request cho nhiều origin server.",
+      "question": "Trường học nên dùng loại proxy nào và website lớn nên dùng loại nào? Mỗi proxy đại diện cho bên nào?",
+      "fallback": "Hãy hỏi proxy đứng gần client hay origin, rồi xác định ai gửi request thay mặt ai.",
+      "points": [
+        {"t": "Forward proxy đứng trước nhóm client và giao tiếp với web server thay mặt client.", "src": "https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/"},
+        {"t": "Reverse proxy đứng trước web server và có thể giúp tăng security, performance và reliability.", "src": "https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/"}
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Forward proxy đặt boundary giữa client và Internet; reverse proxy đặt boundary giữa Internet và origin server.",
+      "analogy": "Một cổng bảo vệ có thể đứng trước người ra vào khu phố hoặc trước tòa nhà cần bảo vệ.",
+      "scenario": "Một developer gọi Cloudflare reverse proxy là forward proxy vì cả hai đều nằm giữa hai máy.",
+      "question": "Hãy xác định phía mà mỗi proxy đứng trước. Vì sao cùng là intermediary nhưng boundary và bên đại diện khác nhau?",
+      "fallback": "Vẽ ba node A, B, C. Với forward proxy, B đứng trước A; với reverse proxy, B đứng trước C.",
+      "points": [
+        {"t": "Forward proxy sits in front of client machines, còn reverse proxy sits in front of one or more web servers.", "src": "https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/"},
+        {"t": "Với reverse proxy, client không giao tiếp trực tiếp với origin server; proxy nhận request ở network edge.", "src": "https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/"}
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Luồng forward proxy có client, proxy và website origin; luồng reverse proxy có client, proxy và một hoặc nhiều origin server.",
+      "analogy": "Mỗi sơ đồ có người yêu cầu, người trung gian và nơi cung cấp dịch vụ, nhưng trung gian đại diện cho bên khác nhau.",
+      "scenario": "Một sơ đồ chỉ có proxy và server, không ghi client, nên người học không thể biết proxy đứng về phía nào.",
+      "question": "Hãy đặt tên các node và vai trò của chúng trong cả hai sơ đồ. Node nào có thể là pool nhiều server?",
+      "fallback": "Bắt đầu bằng client, proxy, origin rồi thêm một server thứ hai ở phía reverse proxy.",
+      "points": [
+        {"t": "Forward proxy flow có client gửi tới proxy, proxy liên lạc với origin server, rồi chuyển response về client.", "src": "https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/"},
+        {"t": "Reverse proxy có thể đứng trước one or more origin servers và chuyển request tới server phù hợp.", "src": "https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/"}
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Proxy nhận request, gửi request thay mặt một bên tới đích, nhận response và chuyển response về bên ban đầu.",
+      "analogy": "Người đại diện nhận thư, gửi thư tiếp, nhận thư trả lời rồi chuyển lại cho người đã nhờ.",
+      "scenario": "Một người vẽ reverse proxy nhưng cho client gửi response trực tiếp tới origin, bỏ qua proxy ở chiều về.",
+      "question": "Theo dấu request và response trong forward proxy và reverse proxy. Điểm nào không đổi, điểm nào phụ thuộc proxy đứng về phía nào?",
+      "fallback": "Mỗi sơ đồ cần hai mũi tên đi và về. Hãy ghi proxy nào nhận response từ origin trước.",
+      "points": [
+        {"t": "Trong forward proxy, client gửi tới proxy, proxy gửi tới origin và origin trả response qua proxy về client.", "src": "https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/"},
+        {"t": "Trong reverse proxy, client gửi tới proxy ở edge, proxy gửi tới origin rồi chuyển response thích hợp về client.", "src": "https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/"}
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Reverse proxy có thể dùng kết quả từ nhiều origin, cache hoặc lớp TLS để thay đổi cách request kế tiếp được xử lý.",
+      "analogy": "Lễ tân nhìn phòng nào còn chỗ, xem bản sao đã có hay chưa và kiểm tra cửa an toàn trước khi chuyển khách.",
+      "scenario": "Một team thấy reverse proxy trả cache hit và kết luận origin vừa xử lý request đó.",
+      "question": "Feedback nào có thể làm reverse proxy chọn origin khác, trả cache hoặc xử lý TLS ở edge? Những chức năng này có tự xuất hiện không?",
+      "fallback": "Tách khả năng proxy được triển khai thêm khỏi hành vi tối thiểu là nhận và chuyển request.",
+      "points": [
+        {"t": "Reverse proxy có thể cung cấp load balancing giữa nhiều origin server.", "src": "https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/"},
+        {"t": "Reverse proxy có thể cache response hoặc xử lý SSL/TLS, tùy chức năng được triển khai và cấu hình.", "src": "https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/"}
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Một reverse proxy ở network edge có thể tạo nhiều tác động cùng lúc: che origin IP, phân phối tải, cache và xử lý TLS.",
+      "analogy": "Một cổng đúng vị trí có thể kiểm soát khách, chia họ vào nhiều phòng và lưu bản hướng dẫn thường dùng.",
+      "scenario": "Website có ba origin và latency cao. Team tăng CPU từng origin nhưng vẫn để client truy cập trực tiếp.",
+      "question": "Vì sao đặt reverse proxy ở trước origin có thể là điểm đòn bẩy? Nêu hai lợi ích và một điều vẫn cần cấu hình riêng.",
+      "fallback": "Hãy xem thay đổi ở điểm chung trước nhiều origin có thể tác động tới request, cache và bảo vệ như thế nào.",
+      "points": [
+        {"t": "Reverse proxy có thể phân phối incoming traffic giữa pool origin để tránh một server bị quá tải.", "src": "https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/"},
+        {"t": "Reverse proxy có thể không để lộ IP origin, cache content và terminate SSL/TLS, nhưng các khả năng này cần triển khai và cấu hình.", "src": "https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/"}
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Một trường học muốn chặn học sinh truy cập một số website. Proxy nào phù hợp với vị trí và mục đích này?",
+      "src": "https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/",
+      "opts": [
+        ["Forward proxy đứng trước nhóm client và có thể áp dụng content filtering.", ""],
+        ["Reverse proxy đứng trước origin server của từng website.", "Bạn đang chọn proxy theo phía server thay vì nhóm client."],
+        ["CDN cache ở edge của website.", "CDN không phải lựa chọn proxy đứng trước nhóm client trong tình huống này."],
+        ["VPN tunnel không có intermediary server.", "Bạn đang trộn VPN với proxy filtering."]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Một website có bốn origin server. Reverse proxy có thể làm gì trong luồng này?",
+      "src": "https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/",
+      "opts": [
+        ["Bắt client tự chọn trực tiếp một origin.", "Điều này bỏ qua vai trò intermediary của reverse proxy."],
+        ["Chỉ mã hóa database và không nhận HTTP request.", "Bạn đang gán một trách nhiệm không được nguồn mô tả."],
+        ["Phân phối incoming traffic giữa pool origin server.", ""],
+        ["Đổi forward proxy thành VPN client.", "Đây là hai cơ chế khác nhau."]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Điểm phân biệt cốt lõi giữa forward proxy và reverse proxy là gì?",
+      "src": "https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/",
+      "opts": [
+        ["Cả hai luôn dùng cùng một vị trí và đại diện cho server.", "Bạn đang bỏ qua khác biệt về boundary."],
+        ["Forward proxy đứng trước client, reverse proxy đứng trước origin server.", ""],
+        ["Forward proxy luôn cache, reverse proxy không bao giờ cache.", "Caching là khả năng phụ thuộc cấu hình."],
+        ["Reverse proxy chỉ dùng cho SSH.", "Nguồn mô tả reverse proxy cho web requests."]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Một engineer nói reverse proxy tự động có mọi tính năng caching, TLS và WAF ngay khi cài đặt. Phản hồi nào đúng nhất?",
+      "src": "https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/",
+      "opts": [
+        ["Đúng, mọi intermediary đều có sẵn các tính năng đó.", "Nguồn chỉ nói reverse proxy có thể hỗ trợ các chức năng tùy triển khai."],
+        ["Sai, reverse proxy chỉ được phép chuyển DNS.", "Reverse proxy vẫn nhận và chuyển web request."],
+        ["Đúng, vì reverse proxy luôn là CDN.", "CDN là một cách triển khai, không phải định nghĩa duy nhất."],
+        ["Sai, caching, load balancing và SSL/TLS là khả năng có thể triển khai hoặc cấu hình thêm.", ""]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Vì sao reverse proxy có thể làm giảm khả năng client tấn công trực tiếp origin?",
+      "src": "https://www.cloudflare.com/learning/cdn/glossary/reverse-proxy/",
+      "opts": [
+        ["Reverse proxy khiến origin không cần xử lý bất kỳ request nào.", "Origin vẫn xử lý request mà proxy chuyển tới."],
+        ["Reverse proxy che địa chỉ IP origin khỏi client trong mô hình được triển khai phù hợp.", ""],
+        ["Reverse proxy biến mọi request thành request nội bộ không mã hóa.", "Đây không phải cơ chế bảo vệ được nguồn mô tả."],
+        ["Reverse proxy xóa firewall của origin.", "Bảo vệ không đồng nghĩa với xóa firewall."]
+      ],
+      "right": 1
+    }
+  ],
+  "plan": {
+    "context": "Forward proxy và reverse proxy trong luồng client–proxy–origin; các lợi ích mở rộng của reverse proxy.",
+    "goal": "Sau 7 ngày, bạn tự vẽ và giải thích được hai loại proxy, chọn đúng loại cho tình huống và nêu giới hạn của caching, load balancing và TLS termination.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn đã biết client, server, HTTP request/response, origin server và CDN ở mức nhập môn.",
+    "sample": [
+      {"task":"Vẽ forward proxy cho mạng trường học.","criterion":"Bạn đặt proxy trước nhóm client và ghi rõ proxy đại diện cho client.","avoid":"Đừng đặt forward proxy trước origin server trong sơ đồ này."},
+      {"task":"Vẽ reverse proxy trước hai origin server.","criterion":"Bạn đặt proxy ở network edge và vẽ được response quay lại client.","avoid":"Đừng cho client kết nối trực tiếp tới origin."},
+      {"task":"Đặt nhãn A, B, C cho client, proxy và origin trong cả hai flow.","criterion":"Bạn giải thích được cùng một intermediary có vai trò khác theo phía đứng trước.","avoid":"Đừng phân loại chỉ dựa trên việc proxy có cache hay không."},
+      {"task":"Cho reverse proxy phân phối request tới ba origin.","criterion":"Bạn mô tả được load balancing và lý do tránh một origin quá tải.","avoid":"Đừng kết luận proxy tự đảm bảo dữ liệu các origin giống nhau."},
+      {"task":"Vẽ một cache hit và một request cần origin.","criterion":"Bạn phân biệt response từ cache với response vừa được origin xử lý.","avoid":"Đừng coi mọi reverse proxy đều có cache mặc định."},
+      {"task":"Thêm TLS termination ở reverse proxy và ghi boundary mã hóa.","criterion":"Bạn nêu được proxy có thể xử lý SSL/TLS tùy cấu hình.","avoid":"Đừng suy ra origin luôn không cần kết nối bảo mật."},
+      {"task":"Trả lời sáu câu Level 1 và làm Level 2 bằng một website có nhiều origin.","criterion":"Bạn nối được purpose, boundary, parts, flow, feedback và leverage với sơ đồ proxy cụ thể.","avoid":"Đừng gọi bài mô phỏng là bằng chứng của cấu hình production."}
+    ]
+  }
+}

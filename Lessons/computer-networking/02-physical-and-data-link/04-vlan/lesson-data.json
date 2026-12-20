@@ -1,0 +1,296 @@
+{
+  "title": "VLAN và 802.1Q",
+  "heading": "Một hạ tầng switch, nhiều mạng logic",
+  "lead": "Bạn sẽ dùng VLAN để tách broadcast domain và vẽ đường đi của frame trên access port, trunk và inter-VLAN routing.",
+  "subject": "VLANs and 802.1Q for a complete beginner",
+  "slug": "vlan",
+  "source": {
+    "label": "IEEE 802.1Q — Bridges and VLAN Bridges",
+    "revision": "IEEE 802.1Q-2022 overview; accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://standards.ieee.org/ieee/802.1q/10323/"
+  },
+  "station1": {
+    "learn_first": [
+      "VLAN tạo mạng logic riêng trên một hạ tầng bridge.",
+      "VLAN ID và tag giúp bridge giữ frame ở đúng broadcast domain.",
+      "Access port thường gắn host vào một VLAN; trunk mang nhiều VLAN.",
+      "VLAN không tự route giữa các mạng; inter-VLAN routing là bước riêng."
+    ],
+    "skip": [
+      "Bỏ qua MSTP, QoS và các amendment nâng cao của 802.1Q.",
+      "Bỏ qua lệnh cấu hình theo hãng."
+    ],
+    "exercise": "Vẽ hai VLAN trên hai switch nối bằng trunk. Gắn hai host vào access port và chỉ ra frame VLAN 10 không đi vào broadcast domain VLAN 20."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "VLAN bridge cho phép xây nhiều LAN logic trên các LAN vật lý được nối với nhau.",
+      "analogy": "Một tòa nhà có nhiều khu vực sử dụng chung kết cấu nhưng có cửa và danh sách khách riêng.",
+      "scenario": "Một bạn nói: “Muốn tách phòng kế toán khỏi phòng dev thì phải mua switch riêng.”",
+      "question": "VLAN giải quyết nhu cầu phân tách nào mà không cần mỗi nhóm một hạ tầng vật lý?",
+      "fallback": "Có thể tạo nhiều ranh giới logic trên cùng bridge bằng thông tin nào?",
+      "points": [
+        {
+          "t": "IEEE 802.1Q định nghĩa bridge hỗ trợ VLAN và các dịch vụ của Virtual Bridged LAN.",
+          "src": "https://standards.ieee.org/ieee/802.1q/10323/"
+        },
+        {
+          "t": "802.1Q cung cấp cách vận hành các VLAN bridge trong một bridged LAN.",
+          "src": "https://www.ieee802.org/1/pages/802.1Q.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Broadcast domain của VLAN là ranh giới lớp liên kết, không phải ranh giới security tuyệt đối hay routing tự động.",
+      "analogy": "Hai khu trong tòa nhà không nghe thông báo của nhau, nhưng vẫn có thể gặp ở cổng kiểm soát chung.",
+      "scenario": "Một đồng nghiệp nói: “Cùng switch thì mọi VLAN tự nhìn thấy nhau.”",
+      "question": "Vì sao frame broadcast VLAN 10 không tự tới host VLAN 20, và điều gì cần để hai VLAN trao đổi?",
+      "fallback": "Broadcast bị chặn ở ranh giới nào, còn packet unicast giữa mạng cần thành phần nào?",
+      "points": [
+        {
+          "t": "VLAN bridge hỗ trợ các mạng logic riêng trong bridged network.",
+          "src": "https://standards.ieee.org/ieee/802.1q/10323/"
+        },
+        {
+          "t": "Giao tiếp giữa các mạng khác nhau cần một chức năng routing ngoài bridge domain.",
+          "src": "https://www.ieee802.org/1/pages/802.1Q.html"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "VLAN ID, access port, trunk port và VLAN-aware bridge tạo nên mô hình phân loại frame.",
+      "analogy": "Thẻ màu, cửa vào khu và hành lang chung giúp tòa nhà phân luồng người.",
+      "scenario": "Một người mới gọi port nối host là trunk vì nó nằm trên switch có nhiều VLAN.",
+      "question": "Phân biệt access port và trunk port trong một topology có hai switch.",
+      "fallback": "Port nào gắn một host vào một VLAN, port nào mang nhiều VLAN giữa bridge?",
+      "points": [
+        {
+          "t": "IEEE 802.1Q mô tả VLAN bridges và các end station trong bridged network.",
+          "src": "https://standards.ieee.org/ieee/802.1q/10323/"
+        },
+        {
+          "t": "802.1Q là tiêu chuẩn cho Virtual LANs và VLAN Bridges.",
+          "src": "https://www.ieee802.org/1/pages/802.1Q.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Frame vào access port được gắn ngữ cảnh VLAN, đi trên trunk với tag, rồi được đưa ra access port phù hợp.",
+      "analogy": "Người vào cửa được cấp màu khu vực, đi qua hành lang chung nhưng chỉ ra đúng cửa cùng màu.",
+      "scenario": "Host A ở VLAN 10 gửi broadcast qua trunk; bạn cho rằng mọi host ở switch kia đều nhận.",
+      "question": "Mô tả frame VLAN 10 đi từ access port của switch A qua trunk đến host VLAN 10 ở switch B.",
+      "fallback": "Tag giúp switch B biết frame thuộc VLAN nào trước khi quyết định port ra sao?",
+      "points": [
+        {
+          "t": "802.1Q dùng thông tin VLAN để bridge biết frame thuộc VLAN bridge nào.",
+          "src": "https://standards.ieee.org/ieee/802.1q/10323/"
+        },
+        {
+          "t": "VLAN bridge kết nối các LAN mà vẫn giữ các mạng logic riêng.",
+          "src": "https://www.ieee802.org/1/pages/802.1Q.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Bridge state và cấu hình VLAN phải thống nhất trên đường trunk để frame không bị drop hoặc vào sai domain.",
+      "analogy": "Nếu cửa và bảng chỉ dẫn dùng màu khác nhau, người sẽ bị chặn hoặc vào sai khu.",
+      "scenario": "VLAN 10 hoạt động trên switch A nhưng host ở switch B không nhận broadcast.",
+      "question": "Những trạng thái hoặc cấu hình nào cần kiểm tra trên đường trunk trước khi nghi lỗi ứng dụng?",
+      "fallback": "Hai đầu trunk có cùng VLAN membership và tag expectation không?",
+      "points": [
+        {
+          "t": "IEEE 802.1Q bao gồm management, protocols và algorithms cho VLAN bridges.",
+          "src": "https://standards.ieee.org/ieee/802.1q/10323/"
+        },
+        {
+          "t": "VLAN-aware bridge cần xử lý frame theo VLAN và port trong bridged network.",
+          "src": "https://www.ieee802.org/1/pages/802.1Q.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Một VLAN boundary đúng có thể giảm broadcast và làm chính sách mạng dễ quan sát hơn.",
+      "analogy": "Chia tòa nhà thành khu nhỏ giúp thông báo không làm phiền toàn bộ người.",
+      "scenario": "Một LAN lớn có broadcast tăng và khó kiểm soát quyền truy cập.",
+      "question": "VLAN có thể cải thiện ranh giới và chẩn đoán thế nào, và đâu là giới hạn của nó?",
+      "fallback": "Tách broadcast domain có đồng nghĩa đã có firewall policy giữa các VLAN không?",
+      "points": [
+        {
+          "t": "802.1Q định nghĩa các VLAN bridge và cách tổ chức bridged network logic.",
+          "src": "https://standards.ieee.org/ieee/802.1q/10323/"
+        },
+        {
+          "t": "VLAN chỉ là phân chia trong bridge domain; routing hoặc security control là chức năng bổ sung.",
+          "src": "https://www.ieee802.org/1/pages/802.1Q.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Trunk port thường dùng để làm gì?",
+      "src": "https://standards.ieee.org/ieee/802.1q/10323/",
+      "opts": [
+        [
+          "Chỉ truyền frame broadcast của một VLAN.",
+          "Bạn đang bỏ qua thông tin VLAN trên trunk."
+        ],
+        [
+          "Thay thế router trên Internet.",
+          "Bạn đang nhầm bridge trunk với routing."
+        ],
+        [
+          "Chỉ nối một host không có VLAN.",
+          "Bạn đang mô tả access port."
+        ],
+        [
+          "Mang frame của nhiều VLAN giữa các bridge.",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "VLAN ID có vai trò gì?",
+      "src": "https://www.ieee802.org/1/pages/802.1Q.html",
+      "opts": [
+        [
+          "Mã hóa payload.",
+          "Bạn đang nhầm VLAN metadata với encryption."
+        ],
+        [
+          "Phân loại frame vào VLAN logic phù hợp.",
+          ""
+        ],
+        [
+          "Thay thế MAC address.",
+          "Bạn đang trộn VLAN identity với interface identity."
+        ],
+        [
+          "Định danh process trên máy chủ.",
+          "Bạn đang nhầm VID với TCP port."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Vì sao hai VLAN cần inter-VLAN routing?",
+      "src": "https://standards.ieee.org/ieee/802.1q/10323/",
+      "opts": [
+        [
+          "Trunk chỉ hoạt động với HTTP.",
+          "Bạn đang nhầm port và protocol."
+        ],
+        [
+          "VLAN không thể chứa host.",
+          "Bạn đang nhầm mục đích của VLAN."
+        ],
+        [
+          "Bridge giữ broadcast domain tách nhau; packet giữa mạng cần routing.",
+          ""
+        ],
+        [
+          "MAC address không tồn tại trong VLAN.",
+          "Bạn chưa hiểu frame vẫn dùng MAC trong từng VLAN."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Access port phù hợp với tình huống nào?",
+      "src": "https://www.ieee802.org/1/pages/802.1Q.html",
+      "opts": [
+        [
+          "Gắn end host vào một VLAN cụ thể.",
+          ""
+        ],
+        [
+          "Phân giải DNS cho client.",
+          "Bạn đang nhầm lớp liên kết với application."
+        ],
+        [
+          "Chọn next hop giữa autonomous systems.",
+          "Bạn đang nhầm switch port với routing protocol."
+        ],
+        [
+          "Mang toàn bộ VLAN giữa hai switch.",
+          "Bạn đang mô tả trunk."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "VLAN tách được điều gì?",
+      "src": "https://standards.ieee.org/ieee/802.1q/10323/",
+      "opts": [
+        [
+          "Physical signal khỏi medium.",
+          "Bạn đang nhầm VLAN với physical layer."
+        ],
+        [
+          "Mọi packet khỏi cần router.",
+          "Bạn đang nhầm isolation với routing."
+        ],
+        [
+          "Mọi lỗi bảo mật của ứng dụng.",
+          "Bạn đang coi VLAN là security boundary tuyệt đối."
+        ],
+        [
+          "Broadcast domain logic trên cùng hạ tầng bridge.",
+          ""
+        ]
+      ],
+      "right": 3
+    }
+  ],
+  "plan": {
+    "context": "VLAN, 802.1Q tag, access/trunk port và inter-VLAN routing theo IEEE 802.1Q.",
+    "goal": "Sau 7 ngày, bạn vẽ được hai VLAN qua trunk và giải thích đúng broadcast boundary.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn đã biết Ethernet frame, switch và router.",
+    "sample": [
+      {
+        "task": "Đọc IEEE 802.1Q overview và định nghĩa VLAN.",
+        "criterion": "Bạn nói đúng VLAN là mạng logic trên bridge.",
+        "avoid": "Đừng gọi VLAN là firewall."
+      },
+      {
+        "task": "Vẽ access port cho hai nhóm host.",
+        "criterion": "Mỗi host thuộc đúng VLAN.",
+        "avoid": "Đừng gắn end host vào trunk khi chưa giải thích tag."
+      },
+      {
+        "task": "Vẽ trunk giữa hai switch.",
+        "criterion": "Bạn đánh dấu VID trên frame đi qua trunk.",
+        "avoid": "Đừng cho trunk xóa broadcast boundary."
+      },
+      {
+        "task": "Theo dấu broadcast VLAN 10.",
+        "criterion": "Bạn chỉ ra host VLAN 20 không nhận.",
+        "avoid": "Đừng route broadcast trong bài này."
+      },
+      {
+        "task": "Vẽ inter-VLAN routing.",
+        "criterion": "Bạn đặt router hoặc L3 interface giữa hai VLAN.",
+        "avoid": "Đừng dùng switch L2 như router."
+      },
+      {
+        "task": "Điều tra trunk không thông.",
+        "criterion": "Bạn kiểm tra membership và tag ở cả hai đầu.",
+        "avoid": "Đừng bắt đầu từ HTTP log."
+      },
+      {
+        "task": "Tự giải thích trade-off của VLAN.",
+        "criterion": "Bạn nêu lợi ích tách broadcast và giới hạn bảo mật.",
+        "avoid": "Đừng coi một tính năng là giải pháp mọi lớp."
+      }
+    ]
+  }
+}

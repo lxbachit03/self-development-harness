@@ -1,0 +1,296 @@
+{
+  "title": "Ethernet và MAC address",
+  "heading": "Frame đi qua LAN như thế nào?",
+  "lead": "Bạn sẽ nối MAC address, Ethernet frame và switch thành một mô hình có thể dùng để giải thích đường đi trong LAN.",
+  "subject": "Ethernet and MAC addresses for a complete beginner",
+  "slug": "ethernet-and-mac",
+  "source": {
+    "label": "IEEE 802.3 Ethernet và RFC 894",
+    "revision": "IEEE 802.3-2022 overview; RFC 894; accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://standards.ieee.org/ieee/802.3/10422/"
+  },
+  "station1": {
+    "learn_first": [
+      "Ethernet nối các interface trong LAN bằng frame.",
+      "MAC address định danh interface ở lớp liên kết; IP address định danh đích ở lớp mạng.",
+      "Switch học MAC nguồn và chuyển frame theo MAC đích.",
+      "IP datagram được đặt trong Ethernet frame ở mỗi liên kết."
+    ],
+    "skip": [
+      "Bỏ qua chi tiết tín hiệu điện, tốc độ từng PHY và lịch sử Ethernet.",
+      "Bỏ qua cấu hình switch của nhà cung cấp."
+    ],
+    "exercise": "Vẽ ba host nối vào một switch. Ghi MAC nguồn, MAC đích, port học được và payload IP của một frame. Đối chiếu với IEEE 802.3 và RFC 894."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Ethernet cung cấp dịch vụ LAN để frame đi giữa các interface trên medium chung hoặc liên kết point-to-point.",
+      "analogy": "Giống khu nhà có số căn hộ và người gác cổng chuyển thư trong cùng khu.",
+      "scenario": "Một bạn nói: “Có IP là đủ, Ethernet và MAC chỉ là tên khác của IP.”",
+      "question": "Ethernet và MAC address giải quyết phần việc nào trong LAN mà IP không tự giải quyết?",
+      "fallback": "Nếu hai máy cùng mạng cần giao frame ở liên kết hiện tại, chúng cần nhận diện điều gì?",
+      "points": [
+        {
+          "t": "IEEE 802.3 định nghĩa hoạt động LAN Ethernet với MAC chung và các physical interface.",
+          "src": "https://standards.ieee.org/ieee/802.3/10422/"
+        },
+        {
+          "t": "RFC 894 mô tả cách đóng gói IP datagram để truyền trên Ethernet.",
+          "src": "https://www.rfc-editor.org/info/rfc894/"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "MAC phục vụ liên kết cục bộ còn IP phục vụ định tuyến giữa các mạng.",
+      "analogy": "Một mã phòng dùng trong tòa nhà khác với địa chỉ đường phố dùng giữa các quận.",
+      "scenario": "Một đồng nghiệp nói: “Router chỉ đổi MAC một lần rồi giữ nguyên frame đến máy đích.”",
+      "question": "Phân biệt phạm vi của MAC address, Ethernet frame và IP packet qua hai router.",
+      "fallback": "Frame có đi nguyên vẹn qua mọi router không, hay mỗi liên kết tạo frame phù hợp riêng?",
+      "points": [
+        {
+          "t": "RFC 894 mô tả IP datagram nằm trong Ethernet frame của liên kết Ethernet.",
+          "src": "https://www.rfc-editor.org/info/rfc894/"
+        },
+        {
+          "t": "Ethernet là công nghệ LAN, còn định tuyến packet thuộc lớp mạng và có thể đi qua nhiều LAN.",
+          "src": "https://standards.ieee.org/ieee/802.3/10422/"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Một frame có MAC đích, MAC nguồn, payload và thông tin kiểu hoặc kiểm tra.",
+      "analogy": "Một phong bì có người nhận, người gửi, nội dung và dấu kiểm tra.",
+      "scenario": "Một người mới chỉ vẽ payload IP và bỏ qua địa chỉ frame.",
+      "question": "Hãy nêu các thành phần cần có để một Ethernet frame đến đúng interface và được giải mã đúng.",
+      "fallback": "Thiết bị nhận cần biết ai gửi, ai nhận và payload thuộc loại nào bằng cách nào?",
+      "points": [
+        {
+          "t": "RFC 894 quy định IP datagram được truyền trong phần dữ liệu của Ethernet frame.",
+          "src": "https://www.rfc-editor.org/info/rfc894/"
+        },
+        {
+          "t": "IEEE 802.3 định nghĩa MAC specification và physical layer cho Ethernet.",
+          "src": "https://standards.ieee.org/ieee/802.3/10422/"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Switch học MAC nguồn rồi dùng MAC đích để chọn port chuyển tiếp.",
+      "analogy": "Người phát thư ghi nhớ căn hộ của người gửi rồi chọn hành lang đến người nhận.",
+      "scenario": "Switch nhận frame tới MAC chưa từng thấy và bạn cho rằng nó phải bỏ frame.",
+      "question": "Mô tả switch xử lý frame khi MAC đích đã biết và khi chưa biết.",
+      "fallback": "Nếu bảng chưa có đích, switch cần làm gì để frame vẫn có cơ hội đến nơi?",
+      "points": [
+        {
+          "t": "Ethernet LAN dùng switch hoặc bridge để chuyển frame giữa các interface.",
+          "src": "https://standards.ieee.org/ieee/802.3/10422/"
+        },
+        {
+          "t": "MAC address là thông tin lớp liên kết được dùng trong frame Ethernet.",
+          "src": "https://www.rfc-editor.org/info/rfc894/"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Việc quan sát MAC nguồn tạo ra trạng thái bảng MAC để lần chuyển tiếp sau chính xác hơn.",
+      "analogy": "Người gác cổng cập nhật sổ phòng sau mỗi lần thấy người ra vào.",
+      "scenario": "Một bạn nói bảng MAC là cấu hình tĩnh nên switch không cần quan sát frame.",
+      "question": "Bảng MAC thay đổi thế nào khi host chuyển port, và vì sao switch cần aging hoặc học lại?",
+      "fallback": "Nếu thông tin cũ còn mãi, frame có thể đi sai port khi nào?",
+      "points": [
+        {
+          "t": "Ethernet bridges có hoạt động quản lý và thuật toán cho việc chuyển frame và MAC service.",
+          "src": "https://standards.ieee.org/ieee/802.1q/10323/"
+        },
+        {
+          "t": "Switch dựa trên thông tin MAC trong frame để duy trì cách chuyển tiếp trong LAN.",
+          "src": "https://standards.ieee.org/ieee/802.3/10422/"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Đặt ranh giới đúng giữa MAC và IP giúp khoanh vùng lỗi và tránh dùng sai lớp.",
+      "analogy": "Khi thư sai, kiểm tra số căn hộ trước khi kết luận địa chỉ thành phố sai.",
+      "scenario": "Bạn thấy ứng dụng timeout và ngay lập tức đổi DNS dù chưa biết frame có rời máy không.",
+      "question": "Một quan sát ở frame hoặc bảng MAC có thể giúp loại trừ nguyên nhân nào trước khi kiểm tra HTTP?",
+      "fallback": "Nếu frame không tới port kế tiếp, lỗi nằm ở ứng dụng hay ở liên kết cục bộ?",
+      "points": [
+        {
+          "t": "Ethernet cung cấp hoạt động LAN và MAC, nên có thể kiểm tra liên kết trước khi đi lên ứng dụng.",
+          "src": "https://standards.ieee.org/ieee/802.3/10422/"
+        },
+        {
+          "t": "IP datagram được đóng gói trên Ethernet, vì vậy lỗi đóng gói hoặc chuyển frame chặn bước cao hơn.",
+          "src": "https://www.rfc-editor.org/info/rfc894/"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "MAC address chủ yếu dùng để làm gì?",
+      "src": "https://www.rfc-editor.org/info/rfc894/",
+      "opts": [
+        [
+          "Chọn thuật toán mã hóa HTTPS.",
+          "Bạn đang nhầm lớp liên kết với bảo mật ứng dụng."
+        ],
+        [
+          "Định tuyến qua mọi autonomous system.",
+          "Bạn đang nhầm MAC với địa chỉ và giao thức định tuyến lớp mạng."
+        ],
+        [
+          "Nhận diện interface trong phạm vi liên kết hoặc LAN.",
+          ""
+        ],
+        [
+          "Thay thế DNS cho tên website.",
+          "Bạn đang nhầm địa chỉ liên kết với tên ứng dụng."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Một IP datagram đi qua hai LAN. Điều gì đúng về Ethernet frame?",
+      "src": "https://www.rfc-editor.org/info/rfc894/",
+      "opts": [
+        [
+          "Frame chỉ xuất hiện ở application layer.",
+          "Bạn đang nhầm đơn vị lớp liên kết với dữ liệu ứng dụng."
+        ],
+        [
+          "Mỗi liên kết có thể dùng frame riêng để chở cùng packet.",
+          ""
+        ],
+        [
+          "Frame không cần MAC đích.",
+          "Bạn chưa biết frame dùng MAC để giao tại liên kết."
+        ],
+        [
+          "Một frame duy nhất giữ nguyên qua mọi router.",
+          "Bạn đang nhầm phạm vi frame cục bộ với đường đi end-to-end."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Switch học điều gì từ frame đến?",
+      "src": "https://standards.ieee.org/ieee/802.3/10422/",
+      "opts": [
+        [
+          "Địa chỉ DNS của máy chủ.",
+          "Bạn đang nhầm tên miền với trạng thái lớp liên kết."
+        ],
+        [
+          "Khóa riêng TLS của host.",
+          "Bạn đang nhầm chuyển frame với mã hóa."
+        ],
+        [
+          "MAC nguồn và port nhận frame.",
+          ""
+        ],
+        [
+          "Nội dung HTTP của payload.",
+          "Bạn đang nhầm công việc switch với proxy ứng dụng."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "EtherType giúp receiver biết điều gì?",
+      "src": "https://www.rfc-editor.org/info/rfc894/",
+      "opts": [
+        [
+          "Tốc độ của cáp.",
+          "Bạn đang nhầm trường giao thức với đặc tính physical."
+        ],
+        [
+          "Port TCP của ứng dụng.",
+          "Bạn đang nhầm trường lớp liên kết với transport port."
+        ],
+        [
+          "Mật khẩu Wi-Fi.",
+          "Bạn đang nhầm Ethernet metadata với xác thực không dây."
+        ],
+        [
+          "Kiểu giao thức nằm trong payload frame.",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Khi switch chưa biết MAC đích, hành vi nào phù hợp trong LAN?",
+      "src": "https://standards.ieee.org/ieee/802.1q/10323/",
+      "opts": [
+        [
+          "Flood frame trong phạm vi LAN phù hợp, rồi học từ phản hồi.",
+          ""
+        ],
+        [
+          "Bỏ mọi frame đến khi admin cấu hình.",
+          "Bạn đang bỏ qua cơ chế học động của bridge."
+        ],
+        [
+          "Gửi frame lên DNS.",
+          "Bạn đang nhầm chuyển frame với phân giải tên."
+        ],
+        [
+          "Đổi MAC đích thành IP đích.",
+          "Bạn đang trộn hai không gian địa chỉ."
+        ]
+      ],
+      "right": 0
+    }
+  ],
+  "plan": {
+    "context": "Ethernet, MAC address, frame và switch theo IEEE 802.3 và RFC 894.",
+    "goal": "Sau 7 ngày, bạn vẽ được một frame qua switch và phân biệt MAC, IP, frame và packet.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn đã biết packet, router và mô hình lớp ở các chương trước.",
+    "sample": [
+      {
+        "task": "Đọc phần Ethernet và ghi bốn thành phần của frame.",
+        "criterion": "Bạn vẽ đúng MAC nguồn, MAC đích và payload.",
+        "avoid": "Đừng học tốc độ PHY."
+      },
+      {
+        "task": "Vẽ hai host cùng LAN qua switch.",
+        "criterion": "Bạn chỉ ra port và MAC table.",
+        "avoid": "Đừng đặt router giữa hai host cùng subnet."
+      },
+      {
+        "task": "Theo dấu frame chưa biết MAC đích.",
+        "criterion": "Bạn giải thích được flooding và learning.",
+        "avoid": "Đừng gọi flooding là routing."
+      },
+      {
+        "task": "So sánh MAC và IP trong một request.",
+        "criterion": "Bạn nói đúng phạm vi của từng địa chỉ.",
+        "avoid": "Đừng dùng MAC để giải thích DNS."
+      },
+      {
+        "task": "Đóng gói một IP datagram trong frame.",
+        "criterion": "Bạn phân biệt packet với frame.",
+        "avoid": "Đừng giữ frame qua router."
+      },
+      {
+        "task": "Điều tra lỗi switch port bằng bảng MAC.",
+        "criterion": "Bạn nêu được hai quan sát trước khi kiểm tra HTTP.",
+        "avoid": "Đừng đổi ứng dụng ngay."
+      },
+      {
+        "task": "Tự vẽ end-to-end qua hai LAN và trả lời câu hỏi.",
+        "criterion": "Bạn giải thích đúng sáu lăng kính.",
+        "avoid": "Đừng học thuộc từ mà không vẽ luồng."
+      }
+    ]
+  }
+}

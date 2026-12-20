@@ -1,0 +1,297 @@
+{
+  "title": "Browser DevTools: phân tích Network panel",
+  "heading": "Nối request, initiator và timing với triệu chứng người dùng",
+  "lead": "Bạn sẽ đọc request log từ góc nhìn trình duyệt và biết khi nào cần chuyển câu hỏi sang server hoặc network layer.",
+  "subject": "browser DevTools network debugging for a beginner",
+  "slug": "browser-devtools",
+  "source": {
+    "label": "Chrome DevTools Network documentation",
+    "revision": "Official documentation accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://developer.chrome.com/docs/devtools/network/overview"
+  },
+  "station1": {
+    "learn_first": [
+      "Network panel ghi request từ khi DevTools mở; mỗi row có status, type, initiator, size và time.",
+      "Headers, response, initiator và timing trả lời những câu hỏi khác nhau về một resource.",
+      "Filter, throttling và offline mode giúp tạo một thí nghiệm nhỏ trong browser.",
+      "HAR tiện cho phân tích nhưng cần dùng bản sanitized vì header có thể chứa dữ liệu nhạy cảm."
+    ],
+    "skip": [
+      "Bỏ qua Performance và Lighthouse khi câu hỏi chỉ là request có được gửi hay không.",
+      "Bỏ qua extension API và automation trong bài đầu.",
+      "Bỏ qua kết luận rằng lỗi hiển thị luôn là lỗi network."
+    ],
+    "exercise": "Mở một trang local, reload với Network panel đang mở, chọn document và một API request. Ghi status, initiator, timing, response và giả thuyết về điểm chậm. Export HAR sanitized rồi kiểm tra không còn secret."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Network panel cho biết resource nào được tải và request nào có vấn đề tại thời điểm quan sát.",
+      "analogy": "Giống bảng theo dõi chuyến hàng: thấy kiện nào trễ và ai gửi nó.",
+      "scenario": "Một bạn nhìn trang trắng rồi sửa CSS ngay mà chưa biết API request có trả dữ liệu hay không.",
+      "question": "Network panel có thể giúp bạn tách hai giả thuyết UI và request thế nào?",
+      "fallback": "Hãy tìm request, status và response trước khi kết luận về giao diện.",
+      "points": [
+        {
+          "t": "Network panel dùng để analyze page load và inspect network resources.",
+          "src": "https://developer.chrome.com/docs/devtools/network/overview"
+        },
+        {
+          "t": "Request row có status, type, initiator, size và time để bắt đầu phân tích.",
+          "src": "https://developer.chrome.com/docs/devtools/network"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "DevTools quan sát phía browser; nó không thay thế log server hay kiểm tra route ở ngoài browser.",
+      "analogy": "Một bảng điều khiển trong xe cho biết xe đã làm gì, không tự chứng minh mọi đoạn đường phía trước.",
+      "scenario": "Request không xuất hiện trong log nên bạn kết luận DNS server hỏng.",
+      "question": "Những phần nào thuộc browser và phần nào cần kiểm tra ngoài browser?",
+      "fallback": "Nếu DevTools mở sau khi trang đã tải, log có thể thiếu request nào không?",
+      "points": [
+        {
+          "t": "DevTools chỉ ghi activity khi panel đã mở, nên request trước đó có thể không có trong log.",
+          "src": "https://developer.chrome.com/docs/devtools/network/overview"
+        },
+        {
+          "t": "Initiator, response và timing là dữ liệu quan sát của request phía browser.",
+          "src": "https://developer.chrome.com/docs/devtools/network/overview"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Headers, payload, preview, response, initiator, timing và cookies bổ sung cho nhau.",
+      "analogy": "Một hóa đơn có người gửi, nội dung, trạng thái và lịch sử xử lý.",
+      "scenario": "Bạn chỉ đọc status 500 mà không xem response hoặc initiator.",
+      "question": "Hãy chọn các tab cần đọc để biết request được tạo bởi đâu, gửi gì và chậm ở bước nào.",
+      "fallback": "Ai tạo request, server trả gì, và thời gian bị tiêu ở đâu?",
+      "points": [
+        {
+          "t": "DevTools cung cấp Headers, Payload, Preview, Response, Initiator, Timing và Cookies cho request.",
+          "src": "https://developer.chrome.com/docs/devtools/network/overview"
+        },
+        {
+          "t": "Initiator tab có thể cho thấy cây request gây ra resource hiện tại.",
+          "src": "https://developer.chrome.com/docs/devtools/network/reference/"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Theo dấu từ main document tới initiator và dependency giúp dựng lại luồng tải trang.",
+      "analogy": "Một việc phát sinh từ việc trước đó và tạo ra các việc tiếp theo.",
+      "scenario": "Bạn sửa request cuối cùng nhưng không biết script nào đã tạo nó.",
+      "question": "Mô tả cách lần từ document đến request con và đọc timing của request đó.",
+      "fallback": "Hãy nhìn Initiator chain rồi mở Timing thay vì chỉ nhìn URL.",
+      "points": [
+        {
+          "t": "Request log được ghi theo hoạt động và có thể xem initiator chain.",
+          "src": "https://developer.chrome.com/docs/devtools/network"
+        },
+        {
+          "t": "Timing tab chia breakdown của request để thấy request sent, waiting và content download.",
+          "src": "https://developer.chrome.com/docs/devtools/network/overview"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Reload, filter, throttling và offline mode tạo phản hồi có thể lặp lại cho một giả thuyết.",
+      "analogy": "Thử lại cùng một thí nghiệm với một điều kiện thay đổi.",
+      "scenario": "Request chậm một lần nên bạn tăng timeout production ngay.",
+      "question": "Bạn sẽ tạo điều kiện kiểm tra nào trong DevTools và ghi lại biến nào?",
+      "fallback": "Bạn có thể mô phỏng offline hoặc mạng chậm và quan sát request nào đổi ra sao.",
+      "points": [
+        {
+          "t": "Network panel hỗ trợ emulation offline và slower network connections.",
+          "src": "https://developer.chrome.com/docs/devtools/network/overview"
+        },
+        {
+          "t": "Các request được ghi lại khi panel mở và có thể clear hoặc save log.",
+          "src": "https://developer.chrome.com/docs/devtools/network/overview"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Một request row có initiator và timing thường có giá trị hơn việc đọc toàn bộ trang bằng mắt.",
+      "analogy": "Tìm đúng mắt xích trong chuỗi giúp sửa nhanh hơn đọc mọi thứ cùng lúc.",
+      "scenario": "Bạn export toàn bộ log mà không chọn request đại diện.",
+      "question": "Chọn một request có giá trị thông tin cao và giải thích vì sao nó giúp phân biệt lỗi frontend, backend hoặc network.",
+      "fallback": "Request nào có status bất thường hoặc thời gian bất thường và có initiator rõ?",
+      "points": [
+        {
+          "t": "Network panel cho phép filter/sort request và inspect header, response, initiator, timing.",
+          "src": "https://developer.chrome.com/docs/devtools/network/overview"
+        },
+        {
+          "t": "HAR có thể export để phân tích, nhưng bản có sensitive data cần được kiểm soát.",
+          "src": "https://developer.chrome.com/docs/devtools/network/reference/"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Network panel ghi request từ thời điểm nào?",
+      "src": "https://developer.chrome.com/docs/devtools/network/overview",
+      "opts": [
+        [
+          "Chỉ sau khi response thành công",
+          "Bạn đang bỏ qua failed request."
+        ],
+        [
+          "Từ khi DevTools mở",
+          ""
+        ],
+        [
+          "Từ khi server deploy",
+          "Bạn đang nhầm client capture với deployment."
+        ],
+        [
+          "Từ khi máy khởi động",
+          "Bạn đang nhầm browser log với system log."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Tab nào cho biết code hoặc request đã tạo request hiện tại?",
+      "src": "https://developer.chrome.com/docs/devtools/network/reference/",
+      "opts": [
+        [
+          "Initiator",
+          ""
+        ],
+        [
+          "Cookies",
+          "Bạn đang nhầm state header với call chain."
+        ],
+        [
+          "Size",
+          "Bạn đang nhầm kích thước với nguồn tạo request."
+        ],
+        [
+          "Preview",
+          "Bạn đang nhầm rendering với nguyên nhân."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Timing tab giúp nhìn điều gì?",
+      "src": "https://developer.chrome.com/docs/devtools/network/overview",
+      "opts": [
+        [
+          "Tạo TCP listener",
+          "Bạn đang nhầm browser tool với server process."
+        ],
+        [
+          "Xóa response",
+          "Bạn đang nhầm timing với mutation."
+        ],
+        [
+          "Đổi DNS record",
+          "Bạn đang nhầm quan sát với cấu hình DNS."
+        ],
+        [
+          "Phân rã thời gian của request",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Khi nào nên dùng Network panel để bắt request?",
+      "src": "https://developer.chrome.com/docs/devtools/network",
+      "opts": [
+        [
+          "Khi chỉ cần sửa màu CSS",
+          "Bạn đang nhầm network symptom với style."
+        ],
+        [
+          "Khi cần scan mạng LAN",
+          "Bạn đang vượt boundary của DevTools."
+        ],
+        [
+          "Khi cần biết resource có được gửi/tải và thuộc tính của nó",
+          ""
+        ],
+        [
+          "Khi cần thay certificate server",
+          "Bạn đang nhầm browser observation với PKI configuration."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "HAR sanitized nhằm giảm rủi ro gì?",
+      "src": "https://developer.chrome.com/docs/devtools/network/reference/",
+      "opts": [
+        [
+          "Lộ Cookie, Set-Cookie và Authorization header",
+          ""
+        ],
+        [
+          "Mất mọi status code",
+          "Bạn đang nhầm sanitize với xóa toàn bộ log."
+        ],
+        [
+          "Giảm băng thông server",
+          "Bạn đang nhầm export file với network optimization."
+        ],
+        [
+          "Không thể xem initiator",
+          "Bạn đang nhầm privacy filtering với mất quan hệ request."
+        ]
+      ],
+      "right": 0
+    }
+  ],
+  "plan": {
+    "context": "Chrome DevTools Network panel: request log, headers, response, initiator, timing, filters, throttling và HAR.",
+    "goal": "Sau 7 ngày, bạn phân tích được một trang local từ document đến API request và viết kết luận có boundary.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn biết HTTP request/response và mở trình duyệt.",
+    "sample": [
+      {
+        "task": "Mở Network panel rồi reload trang local.",
+        "criterion": "Thấy document request và biết log bắt đầu từ khi nào.",
+        "avoid": "Đừng phân tích trang production có dữ liệu riêng tư."
+      },
+      {
+        "task": "Lọc request theo type và status.",
+        "criterion": "Chọn được một request đại diện.",
+        "avoid": "Đừng export cả log trước khi biết câu hỏi."
+      },
+      {
+        "task": "Đọc Headers, Payload, Preview và Response.",
+        "criterion": "Tóm tắt request gửi gì và server trả gì.",
+        "avoid": "Đừng sửa response production."
+      },
+      {
+        "task": "Mở Initiator và dựng chain.",
+        "criterion": "Nêu được file hoặc action tạo request.",
+        "avoid": "Đừng nhầm initiator với server root cause."
+      },
+      {
+        "task": "Mở Timing và mô phỏng mạng chậm.",
+        "criterion": "Phân biệt chờ server với tải nội dung.",
+        "avoid": "Đừng gọi một lần đo là benchmark."
+      },
+      {
+        "task": "Export HAR sanitized và kiểm tra header.",
+        "criterion": "Không còn cookie/token trong artifact chia sẻ.",
+        "avoid": "Đừng export sensitive HAR."
+      },
+      {
+        "task": "Viết trace từ triệu chứng tới request và bước kiểm tra server tiếp theo.",
+        "criterion": "Có bằng chứng browser và giới hạn của nó.",
+        "avoid": "Đừng coi DevTools là toàn bộ quan sát end-to-end."
+      }
+    ]
+  }
+}

@@ -1,0 +1,295 @@
+{
+  "title": "DNS deep dive",
+  "heading": "Resolver, delegation và cache",
+  "lead": "Bạn sẽ lần theo một truy vấn DNS và giải thích vì sao câu trả lời có thể đến từ cache hoặc từ name server authoritative.",
+  "subject": "DNS deep dive for a complete beginner",
+  "slug": "dns-deep-dive",
+  "source": {
+    "label": "IETF RFC 1034, RFC 1035 và RFC 2308",
+    "revision": "RFCs đã công bố; đọc ngày 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://www.rfc-editor.org/rfc/rfc1034.html"
+  },
+  "station1": {
+    "learn_first": [
+      "DNS tách tên dễ nhớ khỏi địa chỉ kỹ thuật và tổ chức dữ liệu theo namespace phân cấp.",
+      "Resolver truy vấn thay client; authoritative name server trả lời cho zone mà nó quản lý.",
+      "TTL và negative caching khiến câu trả lời cũ hoặc câu trả lời không tồn tại có thể được dùng lại trong một thời gian."
+    ],
+    "skip": [
+      "Bỏ qua DNSSEC, dynamic update và triển khai nhà cung cấp trong bài đầu.",
+      "Bỏ qua từng byte của DNS wire format cho tới khi bạn hiểu resolver và delegation."
+    ],
+    "exercise": "Vẽ cache miss, delegation tới zone con, câu trả lời authoritative và cache hit. Thêm nhánh NXDOMAIN với thời gian negative caching."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "DNS cung cấp name service để ứng dụng không phải dùng trực tiếp địa chỉ của mọi host.",
+      "analogy": "Giống danh bạ đổi tên người thành số điện thoại.",
+      "scenario": "Một bạn nói trình duyệt có thể gửi packet chỉ bằng tên website.",
+      "question": "DNS giải quyết khoảng cách nào giữa người dùng và network layer?",
+      "fallback": "Router cần loại thông tin nào mà một tên dễ nhớ chưa cung cấp?",
+      "points": [
+        {
+          "t": "DNS cung cấp name service và hỗ trợ ánh xạ host name tới host address.",
+          "src": "https://www.rfc-editor.org/rfc/rfc1034.html"
+        },
+        {
+          "t": "Ứng dụng dùng tên, còn packet cần địa chỉ để được chuyển tới host.",
+          "src": "https://www.rfc-editor.org/rfc/rfc1034.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Resolver và authoritative server có trách nhiệm khác nhau.",
+      "analogy": "Một người tra cứu danh bạ thay bạn, còn cơ quan đăng ký giữ hồ sơ chính thức.",
+      "scenario": "Một người gọi mọi DNS server là authoritative.",
+      "question": "Resolver, cache và authoritative zone nằm ở đâu trong luồng?",
+      "fallback": "Ai trả lời thay client, và ai sở hữu dữ liệu chính thức?",
+      "points": [
+        {
+          "t": "Resolver gửi một hoặc nhiều query và xử lý referral, lỗi và câu trả lời.",
+          "src": "https://www.rfc-editor.org/rfc/rfc1034.html"
+        },
+        {
+          "t": "Name server authoritative trả lời bằng dữ liệu cục bộ của zone mà nó quản lý.",
+          "src": "https://www.rfc-editor.org/rfc/rfc1034.html"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "DNS gồm namespace, resource records, resolver và name servers.",
+      "analogy": "Một thư viện có sơ đồ kệ, thẻ sách, thủ thư và kho chính.",
+      "scenario": "Một bạn nghĩ DNS chỉ là một bảng A record khổng lồ.",
+      "question": "Hãy kể các thành phần và vai trò của chúng.",
+      "fallback": "Nếu bỏ resource record hoặc zone, server còn biết trả lời gì?",
+      "points": [
+        {
+          "t": "Domain name space là cây tên, còn resource records gắn dữ liệu với các tên trong cây.",
+          "src": "https://www.rfc-editor.org/rfc/rfc1034.html"
+        },
+        {
+          "t": "Database DNS được chia thành zones và phân phối cho name servers.",
+          "src": "https://www.rfc-editor.org/rfc/rfc1034.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Một truy vấn có thể đi qua cache, referral và authoritative answer trước khi quay về ứng dụng.",
+      "analogy": "Hỏi quầy thông tin, được chỉ sang quầy khác, rồi nhận kết quả từ nơi giữ hồ sơ.",
+      "scenario": "Một client cache miss nhưng người học bỏ qua các bước delegation.",
+      "question": "Mô tả luồng query từ ứng dụng tới câu trả lời cuối.",
+      "fallback": "Khi name server chưa authoritative, nó đưa ra loại phản hồi nào?",
+      "points": [
+        {
+          "t": "DNS response có thể trả lời câu hỏi, referral tới name servers khác hoặc báo lỗi.",
+          "src": "https://www.rfc-editor.org/rfc/rfc1034.html"
+        },
+        {
+          "t": "Queries và responses dùng message format chuẩn của DNS.",
+          "src": "https://www.rfc-editor.org/rfc/rfc1035.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "TTL và negative caching điều chỉnh việc dùng lại hoặc bỏ dữ liệu DNS.",
+      "analogy": "Một bảng thông báo có hạn dùng, kể cả thông báo rằng không có hồ sơ.",
+      "scenario": "Record đã đổi nhưng resolver vẫn trả giá trị cũ, hoặc tên sai tiếp tục trả NXDOMAIN.",
+      "question": "TTL và negative cache tác động thế nào tới các truy vấn sau?",
+      "fallback": "Resolver dựa vào đâu để biết cache entry còn hợp lệ?",
+      "points": [
+        {
+          "t": "TTL cho biết thời gian record được cache trước khi cần lấy lại.",
+          "src": "https://www.rfc-editor.org/rfc/rfc1035.html"
+        },
+        {
+          "t": "Negative caching lưu kiến thức rằng domain hoặc RRset không tồn tại để giảm truy vấn lặp lại.",
+          "src": "https://www.rfc-editor.org/rfc/rfc2308.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Một thay đổi nhỏ ở TTL hoặc delegation có thể ảnh hưởng đến tốc độ đổi endpoint và tải DNS.",
+      "analogy": "Đổi thời hạn của bản đồ phát cho mọi người sẽ thay đổi lúc họ quay lại hỏi bản đồ mới.",
+      "scenario": "Team hạ TTL sau khi đã đổi record và mong mọi client cập nhật ngay.",
+      "question": "Vì sao thay đổi cache policy trước khi migration quan trọng hơn chỉ sửa một record?",
+      "fallback": "Client đã cache với TTL cũ có bị ép hỏi lại ngay không?",
+      "points": [
+        {
+          "t": "Cache làm giảm số message giữa resolver và name server, nhưng dữ liệu tồn tại trong thời gian được phép.",
+          "src": "https://www.rfc-editor.org/rfc/rfc2308.html"
+        },
+        {
+          "t": "Delegation và zone boundaries xác định nơi cần thay đổi để một tên trỏ tới dữ liệu mới.",
+          "src": "https://www.rfc-editor.org/rfc/rfc1034.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Một resolver có cache entry chưa hết TTL. Nó nên làm gì khi client hỏi lại?",
+      "src": "https://www.rfc-editor.org/rfc/rfc1035.html",
+      "opts": [
+        [
+          "Trả NXDOMAIN cho mọi tên.",
+          "Bạn nhầm cache hit với tên không tồn tại."
+        ],
+        [
+          "Xóa toàn bộ zone.",
+          "Bạn nhầm cache resolver với dữ liệu authoritative."
+        ],
+        [
+          "Dùng câu trả lời cache phù hợp.",
+          ""
+        ],
+        [
+          "Luôn hỏi root server trước.",
+          "Bạn bỏ qua mục đích của cache và TTL."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Referral trong DNS cho biết điều gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc1034.html",
+      "opts": [
+        [
+          "TTL đã hết.",
+          "Bạn chưa phân biệt thời gian cache với delegation."
+        ],
+        [
+          "Nơi gần hơn để tiếp tục tìm dữ liệu.",
+          ""
+        ],
+        [
+          "Packet đã tới host cuối.",
+          "Bạn đang nhầm referral với network delivery."
+        ],
+        [
+          "Record chắc chắn không tồn tại.",
+          "Bạn đang nhầm referral với NXDOMAIN."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Negative caching có tác dụng nào?",
+      "src": "https://www.rfc-editor.org/rfc/rfc2308.html",
+      "opts": [
+        [
+          "Giảm truy vấn lặp lại cho tên hoặc RRset không tồn tại.",
+          ""
+        ],
+        [
+          "Bắt mọi client dùng cùng IP.",
+          "Bạn nhầm cache với địa chỉ mạng."
+        ],
+        [
+          "Tạo record A mới.",
+          "Cache không tạo dữ liệu authoritative."
+        ],
+        [
+          "Mã hóa câu trả lời DNS.",
+          "Negative caching không phải cơ chế mã hóa."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Vì sao đổi record có thể chưa thấy ngay?",
+      "src": "https://www.rfc-editor.org/rfc/rfc1035.html",
+      "opts": [
+        [
+          "DNS luôn truyền bằng HTTP/3.",
+          "Bạn đang trộn DNS với HTTP transport."
+        ],
+        [
+          "Router thay record.",
+          "Router không sở hữu resource record DNS."
+        ],
+        [
+          "Authoritative server không có zone.",
+          "Đó là một giả thuyết khác, không phải hệ quả của TTL."
+        ],
+        [
+          "Resolver hoặc client còn dùng dữ liệu trong TTL.",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Zone khác namespace ở điểm nào?",
+      "src": "https://www.rfc-editor.org/rfc/rfc1034.html",
+      "opts": [
+        [
+          "Namespace chỉ là cache.",
+          "Namespace là cây tên rộng hơn cache."
+        ],
+        [
+          "Zone là client resolver.",
+          "Bạn nhầm phạm vi dữ liệu với thành phần truy vấn."
+        ],
+        [
+          "Zone là phần được giao quản lý trong cây namespace.",
+          ""
+        ],
+        [
+          "Zone là một packet.",
+          "Bạn nhầm dữ liệu DNS với đơn vị network."
+        ]
+      ],
+      "right": 2
+    }
+  ],
+  "plan": {
+    "context": "Ba RFC DNS nền tảng, học bằng sơ đồ query, cache và delegation.",
+    "goal": "Sau 7 ngày, lần theo được DNS cache miss/hit, referral, authoritative answer, TTL và negative caching.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn đã biết domain name và DNS ở mức nhập môn.",
+    "sample": [
+      {
+        "task": "Đọc phần DNS components trong RFC 1034 và vẽ namespace.",
+        "criterion": "Phân biệt namespace, zone và resource record.",
+        "avoid": "Đừng học thuộc mọi RR type."
+      },
+      {
+        "task": "Vẽ resolver, root, TLD và authoritative server.",
+        "criterion": "Có mũi tên query và referral đúng chiều.",
+        "avoid": "Đừng xem mọi server là authoritative."
+      },
+      {
+        "task": "Đọc RFC 1035 về TTL và resource records.",
+        "criterion": "Giải thích được record hết hạn cache.",
+        "avoid": "Đừng suy ra TTL là thời gian sống của host."
+      },
+      {
+        "task": "Mô phỏng cache hit và cache miss bằng giấy.",
+        "criterion": "Nêu được khi nào resolver hỏi tiếp.",
+        "avoid": "Đừng bỏ qua cache."
+      },
+      {
+        "task": "Đọc RFC 2308 về NXDOMAIN.",
+        "criterion": "Giải thích negative caching.",
+        "avoid": "Đừng coi NXDOMAIN là network timeout."
+      },
+      {
+        "task": "Phân tích một migration đổi địa chỉ.",
+        "criterion": "Nêu thứ tự điều chỉnh TTL và record.",
+        "avoid": "Đừng hứa cập nhật tức thời."
+      },
+      {
+        "task": "Tự vẽ toàn bộ luồng cho một domain.",
+        "criterion": "Giải thích được từng vai trò bằng lời của bạn.",
+        "avoid": "Đừng chỉ chép sơ đồ."
+      }
+    ]
+  }
+}

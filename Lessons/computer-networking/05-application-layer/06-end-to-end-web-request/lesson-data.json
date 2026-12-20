@@ -1,0 +1,297 @@
+{
+  "title": "Theo dấu một yêu cầu web end-to-end",
+  "heading": "Từ tên miền đến response qua từng lớp",
+  "lead": "Bạn sẽ nối naming, application, transport, network và datalink thành một luồng giải thích được từ browser tới server rồi quay về.",
+  "subject": "end-to-end web request for a computer networking beginner",
+  "slug": "end-to-end-web-request",
+  "source": {
+    "label": "CNP3 — Computer Networking: Principles, Protocols and Practice",
+    "revision": "Third-edition online text; accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://beta.computer-networking.info/syllabus/default/principles/naming.html"
+  },
+  "station1": {
+    "learn_first": [
+      "Tên người dùng nhớ và địa chỉ kỹ thuật có vai trò khác nhau; name mapping tạo một lớp trung gian.",
+      "HTTP client và server trao đổi request/response theo application-level protocol.",
+      "Transport, network và datalink lần lượt bọc message thành segment, packet và frame.",
+      "Router chuyển packet giữa các network; response đi theo một luồng ngược được giải thích bằng cùng các boundary."
+    ],
+    "skip": [
+      "Bỏ qua chi tiết mọi field trong TCP header và thuật toán routing nâng cao.",
+      "Bỏ qua cấu hình DNS provider, CDN và cloud firewall trong bài tổng hợp này.",
+      "Bỏ qua việc suy ra đường đi vật lý chính xác từ sơ đồ khái niệm."
+    ],
+    "exercise": "Vẽ browser → name service → server rồi thêm transport, router, packet và frame. Trên mỗi mũi tên ghi câu hỏi mà lớp đó trả lời. Sau đó vẽ response quay về và đánh dấu một lỗi DNS cùng một response HTTP 404."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Luồng end-to-end kết nối tên, ứng dụng và các lớp mạng để dữ liệu đi từ application gửi tới application nhận.",
+      "analogy": "Một gói hàng có tên người nhận, tuyến đường, phương tiện từng chặng và biên nhận quay về.",
+      "scenario": "Một bạn nói: “Browser gửi thẳng HTML tới server; router chỉ chuyển tín hiệu.”",
+      "question": "Hãy giải thích vì sao cần nhiều lớp và thiết bị trung gian để một request web đến được server.",
+      "fallback": "Tên, message ứng dụng, packet và frame đang giải quyết những phần nào của cùng một chuyến đi?",
+      "points": [
+        {
+          "t": "Network layer cho phép host ở những network khác nhau trao đổi qua router và packet.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"
+        },
+        {
+          "t": "Client-server model có client gửi request và server xử lý rồi trả response qua các lớp bên dưới.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/transport.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Tên, application protocol, transport service, network forwarding và datalink service có boundary riêng.",
+      "analogy": "Mỗi trạm chịu trách nhiệm một đoạn và giao kết quả cho trạm tiếp theo.",
+      "scenario": "Một người dùng thấy DNS trả IP rồi kết luận TCP và HTTP chắc chắn đã thành công.",
+      "question": "DNS success loại trừ được phần nào, và còn những boundary nào cần kiểm tra?",
+      "fallback": "Ánh xạ tên thành địa chỉ có mở một port và trả response ứng dụng không?",
+      "points": [
+        {
+          "t": "Names giúp người dùng tránh nhớ địa chỉ và mapping service ánh xạ name tới address.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/naming.html"
+        },
+        {
+          "t": "Application-level protocol định dạng và thứ tự message; nó cần transport bên dưới để trao đổi bytes.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/transport.html"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Browser, name service, client/server application, transport entity, router và link cùng tham gia nhưng làm việc khác nhau.",
+      "analogy": "Một dây chuyền gồm quầy tra cứu, người đóng gói, xe trung chuyển và quầy nhận.",
+      "scenario": "Bạn chỉ ghi “Internet” ở mọi bước nên không biết ai tạo request và ai chuyển packet.",
+      "question": "Hãy nêu vai trò của browser, name service, server, transport, router và datalink trong cùng một request.",
+      "fallback": "Ai hiểu HTTP, ai giữ port, ai chuyển packet giữa network và ai chuyển frame trên link?",
+      "points": [
+        {
+          "t": "Network hosts và routers có vai trò khác nhau; router thường forward data tới destination.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"
+        },
+        {
+          "t": "Port numbers multiplex data của nhiều application process ở transport layer.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/naming.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Message đi xuống stack thành segment, packet, frame rồi được mở và xử lý ở phía nhận.",
+      "analogy": "Hàng được đóng gói nhiều lớp cho từng chặng rồi tháo lớp ở kho nhận.",
+      "scenario": "Một bạn nói packet chứa trực tiếp toàn bộ browser state và frame đi nguyên tuyến đến server.",
+      "question": "Mô tả thứ tự request đi xuống các lớp, qua một router và được server xử lý.",
+      "fallback": "Transport bọc gì, network bọc gì, và datalink bọc gì?",
+      "points": [
+        {
+          "t": "Transport entities trao đổi segment và network layer mang thông tin trong packet.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/transport.html"
+        },
+        {
+          "t": "Datalink entities trao đổi frame trên từng link; router xử lý packet rồi gửi frame mới ở link kế tiếp.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Response, ACK và congestion feedback cung cấp tín hiệu để sender biết kết quả và điều chỉnh việc truyền.",
+      "analogy": "Biên nhận giao hàng và thông báo đường đông giúp người gửi xử lý chuyến tiếp theo.",
+      "scenario": "Một người nói response HTTP 404 chứng minh packet đã bị mất trên đường.",
+      "question": "Phân biệt response ứng dụng với ACK/feedback truyền tải. Mỗi tín hiệu nói cho bạn biết điều gì?",
+      "fallback": "404 đến từ server xử lý request hay từ việc transport không nhận được packet?",
+      "points": [
+        {
+          "t": "HTTP response là message ở application layer, được server trả sau khi xử lý query.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/transport.html"
+        },
+        {
+          "t": "ACK có thể xác nhận dữ liệu và congestion control dùng feedback để điều chỉnh tốc độ chia sẻ tài nguyên.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/sharing.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Một sơ đồ có boundary và đơn vị dữ liệu giúp định vị lỗi nhanh hơn việc gọi mọi lỗi là “mạng”.",
+      "analogy": "Đánh dấu từng trạm trên bản đồ giúp biết kiện hàng dừng ở đâu.",
+      "scenario": "Bạn định debug bằng cách restart browser, router và server cùng lúc.",
+      "question": "Chọn một điểm đòn bẩy trong sơ đồ và giải thích phép kiểm tra nhỏ có thể phân biệt hai giả thuyết.",
+      "fallback": "Bạn có thể tách lỗi name, transport và application bằng những quan sát nào trước khi restart?",
+      "points": [
+        {
+          "t": "Names tạo indirection để address có thể đổi trong khi name ổn định.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/naming.html"
+        },
+        {
+          "t": "Router và packet tạo boundary rõ giữa forwarding network với application message.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Tên miền có vai trò gì trong request web?",
+      "src": "https://beta.computer-networking.info/syllabus/default/principles/naming.html",
+      "opts": [
+        [
+          "Là tên dễ nhớ được mapping sang địa chỉ kỹ thuật",
+          ""
+        ],
+        [
+          "Là ACK của TCP",
+          "Bạn đang nhầm application naming với transport feedback."
+        ],
+        [
+          "Là packet chứa HTML",
+          "Bạn đang nhầm naming với payload."
+        ],
+        [
+          "Là router đầu tiên",
+          "Bạn đang nhầm tên với thiết bị trung gian."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Đơn vị dữ liệu của network layer trong CNP3 là gì?",
+      "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html",
+      "opts": [
+        [
+          "DNS name",
+          "Bạn đang nhầm identifier với data unit."
+        ],
+        [
+          "Packet",
+          ""
+        ],
+        [
+          "Frame",
+          "Bạn đang nhầm network layer với datalink."
+        ],
+        [
+          "HTTP response",
+          "Bạn đang nhầm application message với network unit."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Port number giúp transport layer làm gì?",
+      "src": "https://beta.computer-networking.info/syllabus/default/principles/naming.html",
+      "opts": [
+        [
+          "Chọn router cuối cùng",
+          "Bạn đang nhầm port với network forwarding."
+        ],
+        [
+          "Đổi tên domain",
+          "Bạn đang nhầm transport multiplexing với DNS."
+        ],
+        [
+          "Tăng kích thước frame",
+          "Bạn đang nhầm port với datalink capacity."
+        ],
+        [
+          "Multiplex dữ liệu của nhiều application process",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "HTTP response `404` thuộc loại bằng chứng nào?",
+      "src": "https://beta.computer-networking.info/syllabus/default/protocols/http.html",
+      "opts": [
+        [
+          "DNS không có record",
+          "Bạn đang nhầm status với name resolution."
+        ],
+        [
+          "TCP không gửi ACK",
+          "Bạn đang nhầm application response với transport feedback."
+        ],
+        [
+          "Application protocol đã nhận và trả response cho request",
+          ""
+        ],
+        [
+          "Mọi router đã forward không lỗi",
+          "Bạn đang suy diễn network path từ application status."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Vì sao router có thể gửi frame mới ở mỗi link?",
+      "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html",
+      "opts": [
+        [
+          "Frame luôn đi nguyên tuyến từ browser tới server",
+          "Bạn đang bỏ qua boundary của từng datalink."
+        ],
+        [
+          "Router forward packet qua nhiều link và mỗi datalink trao đổi frame trên link của nó",
+          ""
+        ],
+        [
+          "Router đọc toàn bộ HTML để chọn link",
+          "Bạn đang nhầm forwarding với application processing."
+        ],
+        [
+          "Packet chỉ tồn tại ở browser",
+          "Bạn đang nhầm network unit với process boundary."
+        ]
+      ],
+      "right": 1
+    }
+  ],
+  "plan": {
+    "context": "CNP3 naming and addressing, applications/transport, HTTP, network layer, reference models và sharing resources.",
+    "goal": "Sau 7 ngày, bạn vẽ và giải thích được request/response end-to-end, chỉ ra đơn vị dữ liệu và boundary ở từng lớp, đồng thời tách DNS, transport và HTTP failure.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn đã học cơ bản về DNS, HTTP, TCP, packet và router.",
+    "sample": [
+      {
+        "task": "Vẽ browser, name service và server.",
+        "criterion": "Phân biệt name với address và chỉ ra bước mapping.",
+        "avoid": "Đừng coi tên miền là packet."
+      },
+      {
+        "task": "Thêm client/server application và HTTP request/response.",
+        "criterion": "Ghi đúng hướng request và response.",
+        "avoid": "Đừng gán HTTP cho router."
+      },
+      {
+        "task": "Thêm transport và port.",
+        "criterion": "Giải thích port multiplex application process.",
+        "avoid": "Đừng học thuộc header trước khi hiểu flow."
+      },
+      {
+        "task": "Thêm network packet và hai router.",
+        "criterion": "Vẽ destination và next hop theo từng chặng.",
+        "avoid": "Đừng vẽ một frame chạy xuyên mọi link."
+      },
+      {
+        "task": "Thêm datalink frame và feedback.",
+        "criterion": "Phân biệt frame, packet, segment, ACK và HTTP response.",
+        "avoid": "Đừng gọi 404 là packet loss."
+      },
+      {
+        "task": "Mô phỏng hai lỗi: DNS không trả địa chỉ và HTTP trả 404.",
+        "criterion": "Nêu phép kiểm tra giúp phân biệt hai lỗi.",
+        "avoid": "Đừng restart tất cả thành phần cùng lúc."
+      },
+      {
+        "task": "Trình bày toàn bộ sơ đồ bằng lời của bạn.",
+        "criterion": "Có purpose, boundary, parts, flow, feedback và leverage; nêu được giới hạn của mô hình.",
+        "avoid": "Đừng coi sơ đồ khái niệm là trace production thực tế."
+      }
+    ]
+  }
+}

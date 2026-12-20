@@ -1,0 +1,294 @@
+{
+  "title": "TLS — bảo vệ kết nối ứng dụng",
+  "heading": "Handshake tạo nền tin cậy trước application data",
+  "lead": "Bạn sẽ lần theo TLS 1.3 handshake, key establishment, certificate và giới hạn 0-RTT.",
+  "subject": "computer networking foundation for TLS",
+  "slug": "02-ssl-and-tls",
+  "source": {
+    "label": "RFC 9846 — The Transport Layer Security Protocol Version 1.3",
+    "revision": "IETF RFC 9846, read 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://datatracker.ietf.org/doc/html/rfc9846.html"
+  },
+  "station1": {
+    "learn_first": [
+      "TLS bảo vệ confidentiality, integrity và chống message forgery.",
+      "Handshake thiết lập cryptographic context trước application data.",
+      "0-RTT là tối ưu độ trễ có đánh đổi replay."
+    ],
+    "skip": [
+      "Bỏ qua lịch sử cipher suite và cấu hình web server chi tiết."
+    ],
+    "exercise": "Vẽ handshake TLS 1.3, đánh dấu certificate, key share, traffic keys và application data; thêm nhánh 0-RTT cho request có side effect."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "TLS được thiết kế để ngăn eavesdropping, tampering và message forgery.",
+      "analogy": "Một cuộc trò chuyện có người phiên dịch xác nhận người đối diện và niêm phong thư.",
+      "scenario": "Một team nói HTTPS chỉ là HTTP chạy trên một lớp mã hóa nên không cần handshake.",
+      "question": "TLS bổ sung những thuộc tính nào cho application connection và handshake đóng vai trò gì?",
+      "fallback": "Nếu chỉ mã hóa bytes mà không thiết lập khóa và xác thực peer thì điều gì còn thiếu?",
+      "points": [
+        {
+          "t": "TLS bảo vệ client/server communication chống nghe lén, sửa đổi và giả mạo thông điệp.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc9846.html"
+        },
+        {
+          "t": "Handshake là negotiation ban đầu thiết lập parameters cho tương tác sau đó.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc9846.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "TLS bảo vệ kết nối giữa các endpoint, không tự xác định authorization của ứng dụng.",
+      "analogy": "Phong bì niêm phong bảo vệ thư giữa hai địa chỉ, không quyết định người nhận được làm gì với nội dung.",
+      "scenario": "API trả về 200 vì TLS hợp lệ dù user không có quyền đọc resource.",
+      "question": "TLS chịu trách nhiệm tới đâu và đâu là ranh giới của HTTP authentication/authorization?",
+      "fallback": "Kênh an toàn có tự cấp quyền cho user không?",
+      "points": [
+        {
+          "t": "TLS định nghĩa endpoint, connection và handshake chứ không định nghĩa application authorization.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc9846.html"
+        },
+        {
+          "t": "TLS là lớp độc lập với application protocol và việc thêm security semantics thuộc giao thức bên trên.",
+          "src": "https://www.rfc-editor.org/rfc/rfc8446.html#section-1.1"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Client, server, handshake messages, key share, certificate và traffic keys là các phần khác nhau.",
+      "analogy": "Một cuộc gặp có lời chào, giấy tờ, thỏa thuận bí mật và cuộc trò chuyện.",
+      "scenario": "Developer gọi certificate là session key và bỏ qua CertificateVerify.",
+      "question": "Hãy phân biệt certificate, key share, CertificateVerify và application data.",
+      "fallback": "Phần nào gắn identity với public key và phần nào bảo vệ dữ liệu phiên?",
+      "points": [
+        {
+          "t": "Certificate và CertificateVerify xuất hiện trong authentication của TLS handshake.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc9846.html"
+        },
+        {
+          "t": "Application data được truyền sau khi cryptographic context được thiết lập.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc9846.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Handshake đi trước application data và thiết lập shared cryptographic state.",
+      "analogy": "Hai bên thống nhất luật và chìa khóa trước khi trao đổi hàng hóa.",
+      "scenario": "Một trace cho thấy application data trước ServerHello nhưng người học coi đó là flow bình thường.",
+      "question": "Mô tả thứ tự khái quát của TLS 1.3 handshake và điểm bắt đầu traffic được bảo vệ.",
+      "fallback": "Message nào thiết lập context để hai bên hiểu traffic sau đó?",
+      "points": [
+        {
+          "t": "ClientHello và ServerHello tham gia negotiation của TLS connection.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc9846.html"
+        },
+        {
+          "t": "Handshake thiết lập parameters cho các tương tác tiếp theo.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc9846.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Resumption và 0-RTT tạo state giữa các kết nối và cần xử lý replay.",
+      "analogy": "Khách quen được rút ngắn thủ tục, nhưng vé dùng trước khi kiểm tra đầy đủ dễ bị dùng lại.",
+      "scenario": "Nhóm bật 0-RTT cho mọi POST vì muốn giảm latency.",
+      "question": "0-RTT thay đổi feedback/state và risk của flow như thế nào?",
+      "fallback": "Nếu early data có thể được phát lại, request nào cần tránh?",
+      "points": [
+        {
+          "t": "TLS 1.3 có cơ chế resumption và PSK.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc9846.html"
+        },
+        {
+          "t": "0-RTT data cần được xem xét về replay trong deployment.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc9846.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Kiểm tra certificate/name và giới hạn 0-RTT là đòn bẩy lớn hơn việc chỉ bật encryption.",
+      "analogy": "Kiểm tra đúng người nhận và loại hàng gửi sớm quan trọng hơn việc chỉ khóa cửa.",
+      "scenario": "Một hệ thống đã bật TLS nhưng chấp nhận mọi certificate và replay mọi request early data.",
+      "question": "Hai policy nào chặn lỗi lớn ở ranh giới TLS và vì sao?",
+      "fallback": "Mã hóa có giúp khi kết nối tới nhầm server hoặc replay side effect không?",
+      "points": [
+        {
+          "t": "TLS certificate authentication cần được diễn giải bởi application protocol.",
+          "src": "https://www.rfc-editor.org/rfc/rfc8446.html#section-1.1"
+        },
+        {
+          "t": "0-RTT có giới hạn do replay và không phù hợp mọi application data.",
+          "src": "https://datatracker.ietf.org/doc/html/rfc9846.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "TLS handshake nhằm mục tiêu nào?",
+      "src": "https://datatracker.ietf.org/doc/html/rfc9846.html",
+      "opts": [
+        [
+          "Negotiation và thiết lập cryptographic context trước application data.",
+          ""
+        ],
+        [
+          "Thay thế DNS.",
+          "Bạn đang gán nhiệm vụ name resolution cho TLS."
+        ],
+        [
+          "Cấp quyền đọc database.",
+          "Bạn đang nhầm transport security với authorization."
+        ],
+        [
+          "Chỉ nén HTTP.",
+          "Bạn bỏ qua authentication và key establishment."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "TLS bảo vệ ứng dụng khỏi điều gì?",
+      "src": "https://datatracker.ietf.org/doc/html/rfc9846.html",
+      "opts": [
+        [
+          "Mọi lỗi logic trong ứng dụng.",
+          "Bạn đang mở rộng phạm vi TLS."
+        ],
+        [
+          "Eavesdropping, tampering và message forgery.",
+          ""
+        ],
+        [
+          "Mất DNS record.",
+          "Bạn đang nhầm lớp giao thức."
+        ],
+        [
+          "Mọi user được phép truy cập resource.",
+          "Bạn đang nhầm encryption với authorization."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "0-RTT nên được đánh giá thế nào?",
+      "src": "https://datatracker.ietf.org/doc/html/rfc9846.html",
+      "opts": [
+        [
+          "Thay thế certificate.",
+          "Bạn đang nhầm resumption với identity."
+        ],
+        [
+          "Không cần handshake nào.",
+          "Bạn đang nhầm early data với không có TLS."
+        ],
+        [
+          "Luôn an toàn cho mọi POST.",
+          "Bạn chưa biết early data có replay concern."
+        ],
+        [
+          "Giảm latency nhưng cần xử lý rủi ro replay.",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Certificate trong TLS có vai trò gì?",
+      "src": "https://datatracker.ietf.org/doc/html/rfc9846.html",
+      "opts": [
+        [
+          "Là session traffic key.",
+          "Bạn đang nhầm certificate với symmetric key."
+        ],
+        [
+          "Chỉ là HTTP header.",
+          "Bạn chưa phân biệt handshake với application protocol."
+        ],
+        [
+          "Hỗ trợ xác thực identity/public key của endpoint trong profile phù hợp.",
+          ""
+        ],
+        [
+          "Cấp role admin.",
+          "Bạn đang nhầm identity với authorization."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Sau handshake, dữ liệu ứng dụng đi đâu?",
+      "src": "https://datatracker.ietf.org/doc/html/rfc9846.html",
+      "opts": [
+        [
+          "Qua plaintext trước khi xác thực.",
+          "Bạn đang đảo flow."
+        ],
+        [
+          "Qua host key của SSH.",
+          "Bạn đang trộn hai giao thức khác nhau."
+        ],
+        [
+          "Qua DNS resolver.",
+          "Bạn đang nhầm name resolution với transport."
+        ],
+        [
+          "Qua traffic keys của TLS connection.",
+          ""
+        ]
+      ],
+      "right": 3
+    }
+  ],
+  "plan": {
+    "context": "RFC 9846: handshake, key share, certificates, application data, resumption và 0-RTT.",
+    "goal": "Sau 7 ngày, bạn vẽ và phản biện được TLS 1.3 flow cho HTTPS.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn biết HTTP/HTTPS cơ bản nhưng chưa đọc TLS handshake.",
+    "sample": [
+      {
+        "task": "Đọc abstract và viết ba thuộc tính TLS bảo vệ.",
+        "criterion": "Bạn nói rõ confidentiality, integrity và message forgery.",
+        "avoid": "Đừng coi TLS là authorization."
+      },
+      {
+        "task": "Vẽ ClientHello/ServerHello và key share.",
+        "criterion": "Bạn chỉ ra negotiation và cryptographic context.",
+        "avoid": "Đừng vẽ application data trước handshake."
+      },
+      {
+        "task": "Đọc certificate và CertificateVerify.",
+        "criterion": "Bạn phân biệt identity proof với traffic key.",
+        "avoid": "Đừng gọi certificate là password."
+      },
+      {
+        "task": "Vẽ traffic keys và application data.",
+        "criterion": "Bạn nói được dữ liệu ứng dụng bắt đầu sau handshake.",
+        "avoid": "Đừng bỏ qua endpoint."
+      },
+      {
+        "task": "Phân tích 0-RTT cho GET và POST.",
+        "criterion": "Bạn chỉ ra replay concern của side effect.",
+        "avoid": "Đừng bật early data cho mọi request."
+      },
+      {
+        "task": "Phản biện TLS hợp lệ nhưng hostname sai.",
+        "criterion": "Bạn chỉ ra ranh giới certificate/name validation.",
+        "avoid": "Đừng nói mã hóa tự chứng minh đúng server."
+      },
+      {
+        "task": "Tự trả lời sáu lens và năm câu Level 2.",
+        "criterion": "Bạn giải thích được TLS end-to-end.",
+        "avoid": "Đừng mở rộng sang cấu hình cipher suite."
+      }
+    ]
+  }
+}

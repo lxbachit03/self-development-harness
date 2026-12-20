@@ -1,0 +1,171 @@
+{
+  "title": "VPC và các ranh giới mạng ảo",
+  "heading": "Thiết kế đường đi và ranh giới cho tài nguyên cloud",
+  "lead": "Bạn sẽ thiết kế một VPC có public subnet, private subnet, route table, internet gateway và NAT gateway, rồi chẩn đoán một request bị mất đường đi.",
+  "subject": "Amazon VPC networking foundations for a complete beginner",
+  "slug": "01-vpc",
+  "source": {
+    "label": "AWS Amazon VPC User Guide",
+    "revision": "Official AWS documentation; accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://docs.aws.amazon.com/vpc/latest/userguide/how-it-works.html"
+  },
+  "station1": {
+    "learn_first": [
+      "VPC là virtual network logically isolated do bạn định nghĩa trong một AWS account.",
+      "Subnet là một dải IP trong VPC và nằm trong một Availability Zone; route table quyết định traffic đi tới target nào.",
+      "Public subnet có route tới internet gateway; private subnet thường dùng NAT gateway cho kết nối outbound do bên trong khởi tạo."
+    ],
+    "skip": [
+      "Bỏ qua triển khai tài nguyên thật, chi phí AWS và cú pháp Terraform hoặc AWS CLI.",
+      "Bỏ qua Network ACL, security group và multi-account design cho tới khi hiểu CIDR, subnet và routing."
+    ],
+    "exercise": "Vẽ một VPC `10.0.0.0/16` có public subnet cho load balancer, private subnet cho application và private subnet cho database. Gắn route table, internet gateway và NAT gateway. Theo dấu một request inbound và một kết nối outbound từ application."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "VPC tạo một virtual network logically isolated để đặt tài nguyên và kiểm soát kết nối thay vì dùng một mạng phẳng mặc định.",
+      "analogy": "VPC giống một khu đất có ranh giới riêng; bạn chia khu, đặt cổng và vạch đường trước khi xây các tòa nhà.",
+      "scenario": "Một team đặt database và public web server vào cùng subnet mặc định vì nghĩ route table tự tạo ra security boundary.",
+      "question": "VPC giải quyết vấn đề gì trong kiến trúc cloud? Vì sao tách subnet và route table giúp bạn biểu đạt boundary thay vì chỉ đổi tên tài nguyên?",
+      "fallback": "Tài nguyên nào cần được đặt trong cùng một mạng logic, và đường ra Internet nên được kiểm soát ở đâu?",
+      "points": [
+        {"t": "Amazon VPC là một virtual network logically isolated do người dùng định nghĩa để launch AWS resources.", "src": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"},
+        {"t": "Bạn có thể thêm subnets, IP addresses, gateways và routing để định nghĩa connectivity cho ứng dụng.", "src": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"}
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "CIDR của VPC, dải IP của subnet, Availability Zone và route table là các boundary khác nhau; public/private là thuộc tính của đường route.",
+      "analogy": "Một tòa nhà có khu đất, tầng, phòng và cửa ra vào. Biết phòng ở đâu chưa cho biết phòng có cửa ra ngoài hay không.",
+      "scenario": "Một engineer gọi subnet là private chỉ vì instance không có public IP, dù route table vẫn trỏ `0.0.0.0/0` tới internet gateway.",
+      "question": "Hãy tách boundary địa chỉ, vị trí và đường đi. Theo AWS, điều gì làm một subnet là public hoặc private?",
+      "fallback": "Hãy kiểm tra route table trước, rồi mới kiểm tra public IP của resource.",
+      "points": [
+        {"t": "Một subnet là một range of IP addresses trong VPC và phải nằm trong một Availability Zone.", "src": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"},
+        {"t": "Subnet được gọi là public khi route table của nó có route tới internet gateway; nếu không có route đó thì được gọi là private.", "src": "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Internet_Gateway.html"}
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "VPC cung cấp không gian mạng; subnet chia dải IP; route table chọn target; gateway hoặc endpoint nối đến mạng khác.",
+      "analogy": "VPC là khu đất, subnet là khu vực, route table là bảng chỉ đường, còn gateway là cổng nối sang khu khác.",
+      "scenario": "Một người sửa lỗi private instance không ra Internet bằng cách thêm route vào main route table mà không biết subnet đang associate với route table nào.",
+      "question": "Gán trách nhiệm cho VPC, subnet, route table, internet gateway, NAT gateway và VPC endpoint. Thành phần nào quyết định route, thành phần nào dịch địa chỉ?",
+      "fallback": "Hãy bắt đầu từ một packet và hỏi từng thành phần chỉ làm một việc gì cho packet đó.",
+      "points": [
+        {"t": "Route table chứa các routes với destination và target như internet gateway, NAT gateway, peering hoặc VPN connection.", "src": "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html"},
+        {"t": "VPC endpoint kết nối đến AWS services privately mà không cần internet gateway hoặc NAT device; NAT gateway dịch private IPv4 cho outbound connections.", "src": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"}
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Traffic đi theo route table của subnet đến target phù hợp; private outbound thường đi qua NAT gateway trong public subnet rồi tới internet gateway.",
+      "analogy": "Một bưu kiện xem bảng đường ở khu mình, đi qua cổng trung chuyển, rồi mới ra đường quốc lộ.",
+      "scenario": "Application ở private subnet có route `0.0.0.0/0` tới NAT gateway nhưng NAT gateway lại nằm trong private subnet không có route tới internet gateway.",
+      "question": "Theo dấu kết nối outbound từ private instance tới Internet. Route table của private subnet, NAT gateway và public subnet phải có quan hệ nào?",
+      "fallback": "Private subnet gửi tới NAT ở đâu, và NAT gửi tiếp tới Internet bằng target nào?",
+      "points": [
+        {"t": "Public NAT gateway được tạo trong public subnet, có Elastic IP và route traffic tới internet gateway; private subnet route traffic tới NAT gateway.", "src": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html"},
+        {"t": "Route table dùng destination IP để chọn target, và subnet có thể associate explicit với một route table hoặc implicit với main route table.", "src": "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html"}
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Route table associations, VPC Flow Logs và reachability checks tạo bằng chứng để sửa một đường đi thay vì mở mạng theo cảm tính.",
+      "analogy": "Bạn xem camera và bảng điều phối ở từng cổng để biết kiện hàng dừng ở đâu, rồi sửa đúng bảng đường.",
+      "scenario": "Một private instance timeout. Team mở Internet gateway và cấp public IP cho mọi instance mà không kiểm tra route table hoặc flow logs.",
+      "question": "Những tín hiệu nào giúp xác định lỗi nằm ở subnet association, route target hay resource? Bạn sẽ kiểm tra theo thứ tự nào?",
+      "fallback": "Hãy tìm bằng chứng packet đã rời subnet chưa trước khi thay đổi trust boundary.",
+      "points": [
+        {"t": "VPC Flow Logs capture information about IP traffic to and from network interfaces in the VPC.", "src": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html"},
+        {"t": "Route table concepts gồm subnet route table, association, destination, target và local route, giúp đối chiếu đường đi thực tế với thiết kế.", "src": "https://docs.aws.amazon.com/vpc/latest/userguide/RouteTables.html"}
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Thiết kế CIDR và route table đúng từ đầu tạo leverage lớn hơn việc cấp public access để chữa từng lỗi kết nối.",
+      "analogy": "Đánh số phòng và đặt biển đường chuẩn giúp mọi người tìm được nơi cần đến; mở tất cả cửa chỉ che giấu lỗi định tuyến.",
+      "scenario": "Hai VPC dự kiến peering có CIDR bị overlap. Team cố thêm route để nối chúng mà không xem lại địa chỉ.",
+      "question": "Điểm đòn bẩy nào cần quyết định sớm trong VPC? Vì sao CIDR không overlap và route table riêng cho public/private subnet giúp giảm blast radius?",
+      "fallback": "Nếu hai mạng dùng cùng địa chỉ, route table có thể phân biệt đích nào không?",
+      "points": [
+        {"t": "VPC CIDR blocks không được overlap với CIDR block đã gắn vào VPC, và local route được thêm để route trong VPC.", "src": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html"},
+        {"t": "Custom route tables cho phép kiểm soát granular hơn và tạo public, private, VPN-only hoặc isolated subnet architectures.", "src": "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html"}
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Một subnet có route `0.0.0.0/0` tới internet gateway. Kết luận nào chính xác nhất?",
+      "src": "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Internet_Gateway.html",
+      "opts": [
+        ["Subnet đó được gọi là public subnet; resource vẫn cần public IPv4 hoặc IPv6 phù hợp để giao tiếp Internet.", ""],
+        ["Mọi instance trong subnet luôn nhận public IP và được phép inbound.", "Bạn đang nhầm route với việc tự động cấp địa chỉ và policy truy cập."],
+        ["Subnet đó là private vì route table chỉ áp dụng cho packet nội bộ.", "Route tới internet gateway là tiêu chí AWS dùng để gọi subnet là public."],
+        ["Internet gateway thay thế luôn security group và network ACL.", "Gateway là target kết nối, không thay thế các cơ chế kiểm soát khác."]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Private application instance cần tải package từ Internet nhưng không nhận kết nối unsolicited inbound. Thiết kế nào phù hợp?",
+      "src": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html",
+      "opts": [
+        ["Gán public IPv4 cho instance và đặt route trực tiếp tới internet gateway.", "Cách này đổi boundary của instance thành public access."],
+        ["Đặt NAT gateway trong private subnet không có đường tới internet gateway.", "NAT public cần public subnet và route tới internet gateway."],
+        ["Đặt public NAT gateway trong public subnet, route private subnet tới NAT và route NAT tới internet gateway.", ""],
+        ["Xóa route table vì NAT gateway tự chọn đường đi.", "NAT gateway vẫn cần route table để traffic được chuyển đúng target."]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Route table có route local cho CIDR của VPC và route `0.0.0.0/0` tới NAT gateway. Route nào được chọn cho database trong cùng VPC?",
+      "src": "https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html",
+      "opts": [
+        ["Luôn chọn `0.0.0.0/0` vì default route dễ đọc hơn.", "Bạn đang bỏ qua route tới destination cụ thể hơn."],
+        ["Chọn local route cho đích nằm trong VPC; default route chỉ dùng cho đích không khớp local CIDR.", ""],
+        ["Chọn NAT gateway cho mọi destination để tránh route nội bộ.", "NAT không thay thế local route của VPC."],
+        ["Không có route nào vì database ở private subnet.", "Private subnet vẫn có route table và local connectivity."]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Một VPC peering request không thể route traffic giữa hai VPC dù đã tạo route. Nguyên nhân nền tảng nào cần kiểm tra trước?",
+      "src": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html",
+      "opts": [
+        ["Hai VPC có CIDR overlap nên route không thể phân biệt hai destination.", ""],
+        ["Mỗi VPC có nhiều subnet nên peering luôn bị cấm.", "Nhiều subnet không tự làm peering bất khả thi."],
+        ["Route table không bao giờ dùng destination CIDR.", "Route table dùng destination range để chọn target."],
+        ["Internet gateway phải nằm giữa mọi VPC peering connection.", "Peering là một loại target riêng, không bắt buộc qua Internet."]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Private instance timeout khi gọi một AWS service. Phép kiểm tra nào có giá trị chẩn đoán cao nhất trước khi cấp public IP?",
+      "src": "https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html",
+      "opts": [
+        ["Kiểm tra route table association, destination/target, NAT hoặc VPC endpoint và VPC Flow Logs.", ""],
+        ["Xóa VPC rồi tạo default VPC để AWS tự đoán architecture.", "Bạn đã bỏ qua bằng chứng và gây thay đổi rộng."],
+        ["Mở tất cả inbound port trên mọi security group.", "Inbound policy không tự tạo route outbound và tăng blast radius."],
+        ["Đổi tên subnet thành public mà không đổi route.", "Tên không quyết định route hoặc connectivity."]
+      ],
+      "right": 0
+    }
+  ],
+  "plan": {
+    "context": "AWS VPC User Guide về VPC/subnet, CIDR, route table, internet gateway, NAT gateway, endpoint và flow logs.",
+    "goal": "Sau 7 ngày, bạn có thể vẽ một VPC hai Availability Zone với public/private subnet, giải thích đường inbound/outbound và chẩn đoán lỗi route mà không cấp public access tùy tiện.",
+    "time": "45 phút mỗi ngày trong 7 ngày; chỉ mô phỏng trên giấy hoặc sơ đồ, không tạo tài nguyên AWS thật.",
+    "known": "Bạn đã biết IP, subnet ở mức nhập môn, router, NAT và các khái niệm public/private network.",
+    "sample": [
+      {"task": "Viết mục đích của VPC và vẽ CIDR `10.0.0.0/16`.", "criterion": "Bạn nói rõ logical isolation và không dùng CIDR overlap cho các mạng dự kiến kết nối.", "avoid": "Đừng bắt đầu bằng tạo EC2."},
+      {"task": "Chia CIDR thành public, private application và private database subnet ở hai AZ.", "criterion": "Mỗi subnet có dải không overlap và một Availability Zone rõ ràng.", "avoid": "Đừng gọi subnet public chỉ vì tên có chữ public."},
+      {"task": "Tạo bảng route cho public subnet và private application subnet.", "criterion": "Public có route tới internet gateway; private có route outbound tới NAT hoặc endpoint phù hợp.", "avoid": "Đừng cho database route trực tiếp tới Internet."},
+      {"task": "Theo dấu outbound request từ private application đến Internet.", "criterion": "Bạn chỉ ra private route, NAT gateway, public subnet route và internet gateway theo đúng thứ tự.", "avoid": "Đừng cho Internet khởi tạo kết nối mới vào private instance qua NAT."},
+      {"task": "Theo dấu inbound request tới public load balancer rồi application private subnet.", "criterion": "Bạn phân biệt route tới load balancer với route nội bộ tới application.", "avoid": "Đừng đặt database vào public path để đơn giản hóa sơ đồ."},
+      {"task": "Chẩn đoán private instance timeout bằng route table, association, target và flow logs.", "criterion": "Bạn đưa ra bằng chứng cần kiểm tra trước khi thay đổi public IP hoặc mở policy.", "avoid": "Đừng mở toàn bộ traffic để thử nhanh."},
+      {"task": "Tự trả lời sáu lăng kính và năm câu Level 2 bằng một sơ đồ hoàn chỉnh.", "criterion": "Bạn giải thích được purpose, boundary, parts, flow, feedback và leverage của VPC.", "avoid": "Đừng mở rộng sang Terraform, Kubernetes hoặc chi phí ngoài phạm vi bài."}
+    ]
+  }
+}

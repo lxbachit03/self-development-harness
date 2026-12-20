@@ -1,0 +1,121 @@
+{
+  "title": "Mạng và kết nối vật lý",
+  "heading": "Vì sao hai host cần một link trước khi có Internet",
+  "lead": "Bạn sẽ dựng mô hình từ hai host, medium, bits và frames, rồi thấy vì sao network layer cần thiết khi đích không còn nối trực tiếp.",
+  "subject": "computer networking physical links and network purpose for a complete beginner",
+  "slug": "01-network-purpose-and-links",
+  "source": {
+    "label": "CNP3 — Connecting two hosts and Building a network",
+    "revision": "Third-edition online text; accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://beta.computer-networking.info/syllabus/default/principles/reliability.html"
+  },
+  "station1": {
+    "learn_first": [
+      "Hai host cần một physical medium để trao đổi tín hiệu; medium có thể là electrical cable, optical fiber hoặc wireless.",
+      "Physical layer truyền bits, còn datalink layer trao đổi frames giữa các thiết bị nối trực tiếp.",
+      "Khi host đích không nối cùng một physical link, network layer và router giúp packet đi qua các mạng trung gian."
+    ],
+    "skip": [
+      "Bỏ qua chi tiết modulation, bit stuffing và chuẩn cáp cụ thể.",
+      "Bỏ qua routing protocol và subnetting; các chủ đề đó sẽ được học sau khi hiểu link trực tiếp."
+    ],
+    "exercise": "Vẽ hai host nối bằng một medium. Ghi bits ở physical layer và frames ở datalink layer. Thêm host thứ ba không nối trực tiếp, rồi vẽ router và packet cần có để đi tới host đó."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Mạng bắt đầu bằng việc giúp các host trao đổi thông tin qua một medium; nhiều link nối với nhau mở rộng phạm vi đến host ở mạng khác.",
+      "analogy": "Hai căn nhà cần một con đường để trao đổi đồ. Muốn tới khu khác thì cần thêm đường và nút giao.",
+      "scenario": "Một người nói laptop đã có Wi-Fi nên nó nối thẳng đến mọi server trên Internet.",
+      "question": "Một network giải quyết vấn đề gì cho host? Vì sao một link Wi-Fi hoặc cáp đơn lẻ chưa đủ để kết nối tới mọi host?",
+      "fallback": "Hãy bắt đầu bằng câu hỏi: host gửi tín hiệu qua môi trường nào, và nếu đích nằm ngoài link đó thì ai chuyển tiếp?",
+      "points": [
+        {"t": "Hai host cần được link qua một physical medium để trao đổi thông tin.", "src": "https://beta.computer-networking.info/syllabus/default/principles/reliability.html"},
+        {"t": "Network layer cho phép host ở những mạng khác nhau trao đổi thông tin qua intermediate systems gọi là routers.", "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"}
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Physical layer chịu trách nhiệm tín hiệu và bits; datalink layer chịu trách nhiệm frames trên link trực tiếp; router thuộc boundary giữa các mạng.",
+      "analogy": "Dây đường là mặt đường, frame là chuyến xe trong một đoạn, còn router là nút giao chọn đoạn tiếp theo.",
+      "scenario": "Một bạn gán cho physical layer nhiệm vụ định tuyến packet từ client đến server.",
+      "question": "Hãy tách trách nhiệm của physical, datalink và network layer. Phần nào biết tín hiệu, phần nào biết frame, và phần nào cần router?",
+      "fallback": "Mỗi boundary chỉ trao đổi loại đơn vị nào với lớp kế bên?",
+      "points": [
+        {"t": "Physical layer trao đổi bits dưới dạng tín hiệu; datalink layer cho hai host trực tiếp kết nối trao đổi frames.", "src": "https://beta.computer-networking.info/syllabus/default/principles/reliability.html"},
+        {"t": "Network layer đặt thông tin cần gửi vào packet để đi giữa các host không trực tiếp nối với nhau.", "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"}
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Host, medium, physical layer, datalink layer, frame và router là các phần có trách nhiệm khác nhau trong mô hình kết nối.",
+      "analogy": "Host là người gửi và nhận, medium là con đường, frame là kiện hàng của một chặng, router là người chuyển giữa các khu.",
+      "scenario": "Một người chỉ nhớ tên Ethernet và Wi-Fi nhưng không biết chúng nằm ở đâu trong flow.",
+      "question": "Gán vai trò cho host, medium, physical layer, datalink layer, frame và router. Thành phần nào tạo đường trực tiếp, thành phần nào mở rộng mạng?",
+      "fallback": "Hãy theo một byte từ host gửi đến link và hỏi mỗi phần làm gì với byte đó.",
+      "points": [
+        {"t": "Physical media gồm electrical cable, optical fiber và wireless; chúng mang tín hiệu giữa các thiết bị.", "src": "https://beta.computer-networking.info/syllabus/default/principles/reliability.html"},
+        {"t": "Hosts gửi hoặc nhận dữ liệu cho nhu cầu của mình, còn routers thường forward dữ liệu tới destination cuối.", "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"}
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Dữ liệu đi từ host xuống datalink, được truyền qua physical medium tới thiết bị kế bên, rồi network layer chọn đường tiếp theo nếu cần.",
+      "analogy": "Kiện hàng được đóng cho một chuyến xe, đi qua đoạn đường hiện tại, rồi tại nút giao được chuyển sang chuyến kế tiếp.",
+      "scenario": "Một người vẽ một frame duy nhất đi nguyên vẹn từ laptop qua ba router tới server.",
+      "question": "Theo dấu một byte từ host A đến host B qua router. Frame và packet khác nhau ở từng chặng như thế nào?",
+      "fallback": "Frame có phạm vi một link hay toàn bộ Internet? Packet dùng để giải quyết khoảng cách nào?",
+      "points": [
+        {"t": "Datalink entities exchange frames giữa các thiết bị trực tiếp; frame được truyền qua physical layer đến phía nhận.", "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"},
+        {"t": "Network layer đặt dữ liệu vào packet và chuyển qua intermediate routers để tới host đích.", "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"}
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Một link có thể làm lỗi hoặc mất frame; cơ chế reliability tùy datalink service và có thể được cung cấp ở lớp cao hơn.",
+      "analogy": "Một đoạn đường có thể làm hỏng kiện hàng. Trạm gần đó hoặc hệ thống giao hàng end-to-end mới quyết định có gửi lại hay không.",
+      "scenario": "Một bạn nghĩ physical layer đã truyền bits nên application chắc chắn nhận đúng dữ liệu.",
+      "question": "Vì sao truyền bits không đồng nghĩa với delivery đúng? Hãy phân biệt lỗi ở medium với cơ chế reliability của datalink hoặc transport.",
+      "fallback": "Nếu frame bị corrupted hoặc lost, lớp nào có bằng chứng để phát hiện và lớp nào có thể retransmit?",
+      "points": [
+        {"t": "Physical service thường unreliable và có thể đổi giá trị bit hoặc truyền thừa/thiếu bits.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"},
+        {"t": "Một số datalink layer có reliable delivery, số khác không bảo đảm delivery đúng.", "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"}
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Biết boundary giữa link trực tiếp và network layer là điểm đòn bẩy để mở rộng topology mà không gán routing cho từng dây.",
+      "analogy": "Thay vì kéo một con đường riêng từ mọi nhà tới mọi nơi, thêm nút giao để tái sử dụng các đoạn đường.",
+      "scenario": "Một team muốn nối trực tiếp mọi server với mọi client khi số host tăng.",
+      "question": "Điểm đòn bẩy nào giúp mạng mở rộng từ hai host thành nhiều mạng? Vì sao router và packet giảm nhu cầu có một link riêng cho mọi cặp host?",
+      "fallback": "Nếu có 10 host ở nhiều mạng, mô hình nào tránh việc kéo 45 link trực tiếp giữa mọi cặp?",
+      "points": [
+        {"t": "Connecting two hosts là bước đầu, nhưng direct physical link không đủ để host tương tác với host ở mạng khác.", "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"},
+        {"t": "Network layer cho phép host connected to different networks exchange information through routers.", "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"}
+      ]
+    }
+  ],
+  "level2": [
+    {"q": "Đơn vị nào được physical layer truyền trong mô hình cơ bản?", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html", "opts": [["Bits dưới dạng tín hiệu.", ""], ["Frames giữa mọi router trên Internet.", "Frame thuộc datalink và chỉ có phạm vi link trực tiếp."], ["Packets giữa các application.", "Packet thuộc network layer."], ["HTTP responses.", "HTTP là application data, không phải đơn vị physical." ]], "right": 0},
+    {"q": "Vì sao hai host ở hai mạng khác nhau cần network layer?", "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html", "opts": [["Để tăng điện áp của physical medium.", "Network layer không điều khiển điện áp."], ["Để tạo frame trên cùng một dây.", "Đó là phạm vi của datalink layer."], ["Để mã hóa mọi application message.", "Mã hóa không phải mục tiêu chính của network layer."], ["Để chuyển packet qua intermediate routers giữa các mạng.", ""]], "right": 3},
+    {"q": "Một frame đi qua router. Phát biểu nào phù hợp nhất?", "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html", "opts": [["Frame giữ nguyên đến host cuối vì frame có địa chỉ Internet.", "Frame gắn với link hiện tại, không phải toàn bộ đường đi."], ["Router không cần frame vì chỉ có application data.", "Router nhận dữ liệu qua lớp liên kết của link."], ["Packet có thể được mang trong frame mới ở link kế tiếp.", ""], ["Physical layer tự chọn router kế tiếp.", "Physical layer truyền tín hiệu, không chọn route." ]], "right": 2},
+    {"q": "Kết luận nào đúng về reliability của link?", "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html", "opts": [["Mọi datalink layer đều bảo đảm delivery đúng.", "Nguồn nói có datalink reliable và có datalink không bảo đảm."], ["Physical layer không thể làm sai bit.", "Nguồn mô tả physical service thường unreliable."], ["Datalink reliability phụ thuộc công nghệ; lớp cao hơn có thể cần cung cấp reliability end-to-end.", ""], ["Router luôn retransmit mọi frame bị mất.", "Không nên gán mặc định cơ chế đó cho router." ]], "right": 2},
+    {"q": "Một mạng có nhiều host ở nhiều mạng con. Thiết kế nào mở rộng tốt hơn?", "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html", "opts": [["Kéo một physical link riêng giữa mọi cặp host.", "Số link tăng nhanh và không dùng router để mở rộng."], ["Dùng routers và network layer để chuyển packets giữa các mạng.", ""], ["Chỉ tăng bit rate của một link duy nhất.", "Bit rate không kết nối các mạng không có đường đi."], ["Đặt mọi host vào một frame chung.", "Frame thuộc một link, không phải topology toàn Internet." ]], "right": 1}
+  ],
+  "plan": {
+    "context": "CNP3 Connecting two hosts, Building a network và The reference models.",
+    "goal": "Sau 7 ngày, bạn có thể vẽ một topology từ hai host đến nhiều mạng, phân biệt bits, frames và packets, và giải thích vai trò của router.",
+    "time": "45 phút mỗi ngày trong 7 ngày; điều chỉnh theo mục tiêu thực tế của bạn.",
+    "known": "Bạn biết dùng thiết bị kết nối Internet nhưng chưa phân biệt link, frame và packet.",
+    "sample": [
+      {"task": "Vẽ hai host nối bằng một electrical cable, optical fiber hoặc wireless medium.", "criterion": "Bạn ghi rõ medium, signal và bits ở physical layer.", "avoid": "Đừng bắt đầu bằng router hoặc DNS."},
+      {"task": "Thêm datalink layer vào sơ đồ.", "criterion": "Bạn biểu diễn frame giữa hai thiết bị trực tiếp và phân biệt frame với bits.", "avoid": "Đừng gọi frame là packet."},
+      {"task": "Tạo topology ba host với một router.", "criterion": "Bạn chỉ ra host nào không có direct link và packet cần đi qua router.", "avoid": "Đừng vẽ frame đi xuyên mọi chặng."},
+      {"task": "Theo dấu một byte từ host A tới host B.", "criterion": "Flow có frame trên từng link và packet xuyên qua router.", "avoid": "Đừng để physical layer chọn destination."},
+      {"task": "Mô phỏng frame bị lỗi trên link.", "criterion": "Bạn phân biệt phát hiện lỗi, retransmission và trách nhiệm của từng lớp.", "avoid": "Đừng giả định mọi datalink đều reliable."},
+      {"task": "Mở rộng topology lên nhiều mạng.", "criterion": "Bạn giải thích được router và network layer giúp tránh link riêng cho mọi cặp host.", "avoid": "Đừng dùng bit rate như câu trả lời cho routing."},
+      {"task": "Tự trả lời sáu lăng kính và năm câu Level 2.", "criterion": "Bạn kết nối purpose, boundary, parts, flow, feedback và leverage trong cùng một sơ đồ.", "avoid": "Đừng mở rộng sang subnetting hoặc routing protocol ngoài phạm vi."}
+    ]
+  }
+}

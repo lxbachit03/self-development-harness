@@ -1,0 +1,295 @@
+{
+  "title": "TCP/IP Model và mô hình năm lớp",
+  "heading": "Phân biệt protocol suite với mô hình phân tích",
+  "lead": "Bạn sẽ nối bốn lớp của Internet architecture với năm lớp CNP3 và dùng chúng để giải thích một request web.",
+  "subject": "TCP/IP protocol suite and five-layer model for a complete beginner",
+  "slug": "03-tcp-ip-model",
+  "source": {
+    "label": "RFC 1122, RFC 9293 and CNP3 The reference models",
+    "revision": "Official online sources; accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://www.rfc-editor.org/rfc/rfc1122.html"
+  },
+  "station1": {
+    "learn_first": [
+      "TCP/IP is a protocol suite and architecture, not a list containing only TCP and IP.",
+      "RFC 1122 describes application, transport, internet and link communication layers.",
+      "CNP3 uses five layers by separating datalink and physical to make packet flow easier to reason about."
+    ],
+    "skip": [
+      "Bỏ qua lịch sử tiêu chuẩn hóa đầy đủ và tên mọi protocol trong từng lớp.",
+      "Bỏ qua chi tiết routing protocol, TCP header và cách triển khai kernel."
+    ],
+    "exercise": "Vẽ RFC 1122 cạnh mô hình năm lớp CNP3. Nối application, transport, internet/network và link/datalink/physical. Sau đó đặt HTTP, TCP hoặc UDP và IP vào đúng ranh giới."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Mô hình TCP/IP giúp chia trách nhiệm giao tiếp thành các lớp để protocol ở lớp này dùng dịch vụ của lớp khác.",
+      "analogy": "Một công ty chia bộ phận bán hàng, vận chuyển và kho để mỗi bộ phận có hợp đồng rõ ràng.",
+      "scenario": "Một bạn nói TCP/IP là hai protocol và không cần học lớp application hay link.",
+      "question": "Vì sao TCP/IP phải được hiểu như một protocol suite và architecture? TCP và IP mỗi cái giải quyết phần nào?",
+      "fallback": "Nếu chỉ có TCP và IP, ai phục vụ HTTP và ai truyền dữ liệu trên mạng trực tiếp?",
+      "points": [
+        {
+          "t": "RFC 1122 yêu cầu host triển khai một tập protocol phân lớp để giao tiếp qua Internet.",
+          "src": "https://www.rfc-editor.org/rfc/rfc1122.html"
+        },
+        {
+          "t": "TCP cung cấp transport service, còn IP cung cấp Internet-layer datagram service; chúng không bao phủ mọi chức năng của host.",
+          "src": "https://www.rfc-editor.org/rfc/rfc1122.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "RFC 1122 gộp link layer ở biên mạng trực tiếp, còn CNP3 tách datalink và physical để biểu diễn frame và bits.",
+      "analogy": "Một sơ đồ vận hành có thể gộp hai nhóm để nhìn tổng quan hoặc tách chúng để chẩn đoán chi tiết.",
+      "scenario": "Một người nói Internet layer và network layer luôn là hai lớp khác nhau hoàn toàn.",
+      "question": "Hãy nêu ánh xạ gần đúng giữa RFC 1122 và CNP3. Vì sao không nên coi tên lớp ở hai tài liệu là protocol mới độc lập?",
+      "fallback": "CNP3 tách phần nào mà RFC 1122 gộp dưới link layer?",
+      "points": [
+        {
+          "t": "RFC 1122 mô tả communication layers là link, IP/internet và transport, còn application/support nằm trong companion RFC 1123.",
+          "src": "https://www.rfc-editor.org/rfc/rfc1122.html"
+        },
+        {
+          "t": "CNP3 dùng năm lớp và xem đây là phiên bản giản lược của OSI, với datalink và physical tách riêng.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "HTTP thuộc application, TCP hoặc UDP thuộc transport, IP thuộc Internet/network và Ethernet hoặc Wi-Fi thuộc link/physical.",
+      "analogy": "Mỗi công cụ thuộc một bộ phận: viết nội dung, giao hàng giữa hai địa chỉ, hoặc chạy trên con đường cụ thể.",
+      "scenario": "Một bạn đặt TCP vào network layer vì TCP cũng dùng địa chỉ IP.",
+      "question": "Phân loại HTTP, TCP, UDP, IP, Ethernet và Wi-Fi theo RFC 1122 hoặc CNP3. Giải thích vì sao TCP không thay thế IP.",
+      "fallback": "Protocol nào chọn dịch vụ end-to-end giữa ứng dụng, và protocol nào chuyển datagram giữa host?",
+      "points": [
+        {
+          "t": "TCP và UDP là transport protocols, còn IP là Internet-layer protocol.",
+          "src": "https://www.rfc-editor.org/rfc/rfc1122.html"
+        },
+        {
+          "t": "CNP3 đặt HTTP ở application, TCP/UDP ở transport, packet ở network và frame ở datalink.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Một flow web đi từ application qua transport, IP/internet rồi link; host nhận xử lý theo chiều ngược lại.",
+      "analogy": "Nội dung được giao cho đơn vị vận chuyển, rồi đi qua tuyến đường và chặng giao cuối.",
+      "scenario": "Một người nói TCP gửi bytes trực tiếp qua dây và không cần IP.",
+      "question": "Mô tả flow của HTTP request qua TCP và IP đến link. Ở đâu có end-to-end service và ở đâu có forwarding theo chặng?",
+      "fallback": "TCP kết nối hai ứng dụng bằng cách nào nếu IP chưa đưa datagram đến host đích?",
+      "points": [
+        {
+          "t": "Transport provides end-to-end communication for applications, while IP carries data from source host to destination host.",
+          "src": "https://www.rfc-editor.org/rfc/rfc1122.html"
+        },
+        {
+          "t": "A network-layer packet is carried by datalink frames across directly connected links.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "TCP cung cấp feedback và state cho reliability, còn IP datagram có thể mất hoặc sai thứ tự nên không nên gán reliability cho mọi lớp.",
+      "analogy": "Người giao hàng có thể báo nhận từng kiện, trong khi con đường chỉ chuyển kiện theo địa chỉ mà không hứa kết quả cuối.",
+      "scenario": "Một nhóm nói IP luôn giao đúng thứ tự vì TCP chạy bên trên.",
+      "question": "Tách trách nhiệm reliability của TCP khỏi dịch vụ datagram của IP. Feedback nào làm TCP khác UDP?",
+      "fallback": "Nếu IP có thể làm mất hoặc đảo thứ tự datagram, lớp nào cần theo dõi sequence và delivery khi ứng dụng cần?",
+      "points": [
+        {
+          "t": "IP không cung cấp end-to-end delivery guarantees; datagrams có thể hỏng, trùng, sai thứ tự hoặc không đến.",
+          "src": "https://www.rfc-editor.org/rfc/rfc1122.html"
+        },
+        {
+          "t": "TCP cung cấp reliable, in-sequence delivery của full-duplex byte stream.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9293.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Chọn mô hình phù hợp giúp bạn đổi mức chi tiết khi thiết kế hoặc chẩn đoán mà không nhầm tên lớp với hành vi protocol.",
+      "analogy": "Bản đồ thành phố và bản đồ khu phố cùng nói về một chuyến đi nhưng phục vụ hai mức quyết định.",
+      "scenario": "Một engineer sửa lỗi HTTP bằng cách thay TCP vì nghĩ mọi lỗi nằm ở cùng một lớp.",
+      "question": "Điểm đòn bẩy nào giúp bạn thu hẹp lỗi theo lớp? Khi nào dùng ánh xạ bốn lớp RFC 1122 và khi nào dùng năm lớp CNP3?",
+      "fallback": "Bạn cần nhìn lớp nào để phân tích IP routing và lớp nào để phân tích frame trên link trực tiếp?",
+      "points": [
+        {
+          "t": "RFC 1122 dùng các communication layers để phân định yêu cầu host, còn CNP3 dùng năm lớp để giải thích service và data unit.",
+          "src": "https://www.rfc-editor.org/rfc/rfc1122.html"
+        },
+        {
+          "t": "Reference models làm giảm độ phức tạp khi mô tả protocol và services của mạng.",
+          "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "TCP/IP protocol suite có phải chỉ gồm TCP và IP không?",
+      "src": "https://www.rfc-editor.org/rfc/rfc1122.html",
+      "opts": [
+        [
+          "Có. Link layer không thuộc Internet.",
+          "Host vẫn cần protocol link để kết nối mạng trực tiếp."
+        ],
+        [
+          "Không. Nó gồm các protocol ở nhiều lớp, trong đó TCP là transport và IP là Internet layer.",
+          ""
+        ],
+        [
+          "Có. HTTP chỉ là tên của TCP.",
+          "HTTP thuộc application layer, không phải tên khác của TCP."
+        ],
+        [
+          "Không. TCP thay thế luôn application và link.",
+          "TCP không cung cấp mọi chức năng của host."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "CNP3 tách datalink và physical có ý nghĩa gì?",
+      "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html",
+      "opts": [
+        [
+          "Nó giúp phân biệt frame trên link với bits và tín hiệu trên môi trường vật lý.",
+          ""
+        ],
+        [
+          "Nó tạo thêm hai application protocols.",
+          "Đây là tách lớp thấp, không phải application."
+        ],
+        [
+          "Nó làm IP có connection state.",
+          "Cách chia lớp không đổi tính datagram của IP."
+        ],
+        [
+          "Nó biến TCP thành network layer.",
+          "TCP vẫn là transport."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Phát biểu nào đúng về IP datagram?",
+      "src": "https://www.rfc-editor.org/rfc/rfc1122.html",
+      "opts": [
+        [
+          "IP chỉ chạy trên một link duy nhất.",
+          "IP được dùng để chuyển giữa các mạng."
+        ],
+        [
+          "IP xử lý HTTP response ở application layer.",
+          "IP không thay thế application protocol."
+        ],
+        [
+          "IP là dịch vụ connectionless và không tự bảo đảm delivery, thứ tự hoặc không trùng.",
+          ""
+        ],
+        [
+          "IP là byte stream đáng tin cậy như TCP.",
+          "Bạn đang gán thuộc tính của TCP cho IP."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "TCP khác UDP ở điểm nền tảng nào trong bài này?",
+      "src": "https://www.rfc-editor.org/rfc/rfc1122.html",
+      "opts": [
+        [
+          "UDP luôn bảo đảm thứ tự còn TCP thì không.",
+          "Bạn đang đảo đặc tính được RFC mô tả."
+        ],
+        [
+          "TCP dùng IP còn UDP không dùng IP.",
+          "Cả hai Internet transport protocols đều dùng IP để mang dữ liệu."
+        ],
+        [
+          "TCP thuộc link layer còn UDP thuộc physical layer.",
+          "Cả hai đều là transport protocols."
+        ],
+        [
+          "TCP là connection-oriented và cung cấp reliable service; UDP là connectionless datagram service.",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Khi một web request timeout, mô hình nào giúp chẩn đoán hợp lý nhất?",
+      "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html",
+      "opts": [
+        [
+          "Chỉ kiểm tra physical vì HTTP không thể lỗi.",
+          "Lỗi application hoặc transport vẫn có thể xảy ra."
+        ],
+        [
+          "Chỉ kiểm tra TCP vì mọi request đều là TCP.",
+          "DNS, HTTP, IP và link cũng có thể liên quan."
+        ],
+        [
+          "Tách kiểm tra application, transport, IP/network, link và physical theo bằng chứng.",
+          ""
+        ],
+        [
+          "Đổi OSI thành TCP/IP là đủ để sửa timeout.",
+          "Mô hình giúp phân tích, không tự sửa hệ thống."
+        ]
+      ],
+      "right": 2
+    }
+  ],
+  "plan": {
+    "context": "RFC 1122 communication layers, RFC 9293 TCP và CNP3 reference models.",
+    "goal": "Sau 7 ngày, bạn có thể giải thích TCP/IP suite, ánh xạ bốn lớp RFC 1122 với năm lớp CNP3 và dùng mapping để phân tích một web request.",
+    "time": "45 phút mỗi ngày trong 7 ngày; điều chỉnh theo mục tiêu thực tế của bạn.",
+    "known": "Bạn đã biết mô hình năm lớp và HTTP cơ bản, nhưng còn lẫn protocol suite với reference model.",
+    "sample": [
+      {
+        "task": "Viết định nghĩa TCP/IP protocol suite bằng ba câu.",
+        "criterion": "Bạn nói rõ TCP và IP chỉ là hai thành phần trong suite nhiều lớp.",
+        "avoid": "Đừng định nghĩa TCP/IP như một protocol duy nhất."
+      },
+      {
+        "task": "Vẽ bốn lớp RFC 1122.",
+        "criterion": "Bạn đặt đúng application, transport, internet và link.",
+        "avoid": "Đừng thêm OSI session như một RFC1122 communication layer."
+      },
+      {
+        "task": "Đặt năm lớp CNP3 cạnh bốn lớp RFC1122.",
+        "criterion": "Bạn chỉ ra link được CNP3 tách thành datalink và physical.",
+        "avoid": "Đừng coi mapping là danh sách protocol mới."
+      },
+      {
+        "task": "Phân loại HTTP, TCP, UDP, IP, Ethernet và Wi-Fi.",
+        "criterion": "Mỗi protocol hoặc công nghệ nằm đúng lớp và có lý do.",
+        "avoid": "Đừng dùng tên protocol thay cho chức năng lớp."
+      },
+      {
+        "task": "Vẽ flow HTTP qua TCP và IP đến link.",
+        "criterion": "Bạn phân biệt end-to-end transport với per-hop forwarding.",
+        "avoid": "Đừng cho TCP truyền trực tiếp qua dây không có IP/link."
+      },
+      {
+        "task": "So sánh IP reliability với TCP reliability.",
+        "criterion": "Bạn nêu được IP có thể mất hoặc đảo thứ tự, TCP cung cấp stream đúng thứ tự.",
+        "avoid": "Đừng gán mọi reliability cho IP."
+      },
+      {
+        "task": "Tự trả lời sáu lăng kính và năm câu Level 2.",
+        "criterion": "Bạn dùng được cả hai mapping để chẩn đoán một timeout.",
+        "avoid": "Đừng mở rộng sang routing protocol hoặc TCP internals ngoài phạm vi."
+      }
+    ]
+  }
+}

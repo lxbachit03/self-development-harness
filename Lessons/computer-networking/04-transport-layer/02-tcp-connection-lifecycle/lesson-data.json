@@ -1,0 +1,296 @@
+{
+  "title": "TCP connection lifecycle",
+  "heading": "Một kết nối TCP sinh ra, truyền dữ liệu và kết thúc như thế nào",
+  "lead": "Bạn sẽ mô hình hóa state của TCP qua handshake, truyền dữ liệu và đóng kết nối.",
+  "subject": "TCP connection lifecycle for a complete beginner",
+  "slug": "tcp-connection-lifecycle",
+  "source": {
+    "label": "RFC 9293 — Transmission Control Protocol",
+    "revision": "RFC 9293; accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://www.rfc-editor.org/rfc/rfc9293.html"
+  },
+  "station1": {
+    "learn_first": [
+      "TCP là byte stream có connection state.",
+      "Handshake đồng bộ sequence number trước khi giao dữ liệu.",
+      "Mỗi phía có thể đóng hướng gửi riêng.",
+      "TIME-WAIT xử lý nguy cơ segment cũ và ACK cuối bị mất."
+    ],
+    "skip": [
+      "Bỏ qua chi tiết congestion control và từng option TCP trong bài đầu.",
+      "Bỏ qua cách triển khai kernel cụ thể."
+    ],
+    "exercise": "Vẽ state machine tối giản cho client và server từ LISTEN đến ESTABLISHED rồi đóng bằng FIN. Ghi segment control nào tạo mỗi chuyển trạng thái."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "TCP dùng connection state để biến dịch vụ packet không bảo đảm của IP thành byte stream có thứ tự cho ứng dụng.",
+      "analogy": "Giống hai người mở một cuộc gọi trước khi nói nội dung, thay vì ném từng mẩu giấy không có ngữ cảnh.",
+      "scenario": "Một bạn nói chỉ cần gửi HTTP request ngay sau khi biết IP, TCP không cần mở kết nối.",
+      "question": "Vì sao TCP cần một bước thiết lập trước khi ứng dụng gửi byte?",
+      "fallback": "Nếu hai phía chưa thống nhất sequence number và trạng thái, phía nhận biết byte đầu thuộc về cuộc trao đổi nào bằng cách nào?",
+      "points": [
+        {
+          "t": "TCP connection có state và sequence number để theo dõi luồng byte giữa hai endpoint.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9293.html"
+        },
+        {
+          "t": "Handshake thiết lập trạng thái trước giai đoạn data transfer.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9293.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Ứng dụng gọi TCP qua interface; TCP quản lý handshake và segment, còn IP chuyển packet giữa các host.",
+      "analogy": "Ứng dụng ghi nội dung, TCP quản lý cuộc gọi, còn mạng vận chuyển các bưu kiện giữa địa chỉ.",
+      "scenario": "Một đồng nghiệp cho rằng router phải biết connection đang ở ESTABLISHED.",
+      "question": "State ESTABLISHED thuộc về thành phần nào và router cần biết gì để chuyển packet?",
+      "fallback": "Router chuyển packet dựa vào địa chỉ nào, còn state của byte stream nằm ở đâu?",
+      "points": [
+        {
+          "t": "TCP endpoint duy trì state machine của connection.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9293.html"
+        },
+        {
+          "t": "TCP chạy giữa các endpoint và dùng IP để chuyển segment qua mạng.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9293.html"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "SYN, ACK, FIN và RST có vai trò khác nhau trong vòng đời connection.",
+      "analogy": "Một cuộc gọi có lời mời, lời xác nhận, lời tạm biệt và nút ngắt khẩn cấp.",
+      "scenario": "Một bạn gọi FIN là tín hiệu đóng ngay cả hai chiều và RST là đóng bình thường.",
+      "question": "Phân biệt SYN, ACK, FIN và RST trong một sơ đồ thành phần.",
+      "fallback": "Tín hiệu nào mở, xác nhận, đóng có trật tự và hủy bất thường?",
+      "points": [
+        {
+          "t": "SYN tham gia mở và đồng bộ connection; ACK xác nhận; FIN bắt đầu đóng một hướng; RST reset connection.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9293.html"
+        },
+        {
+          "t": "TCP state machine có các trạng thái LISTEN, SYN-SENT, SYN-RECEIVED, ESTABLISHED và các trạng thái đóng.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9293.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Three-way handshake đi từ SYN đến SYN-ACK rồi ACK trước khi data transfer bình thường.",
+      "analogy": "A gửi lời mời, B trả lời đã nhận và mời lại, A xác nhận rồi cuộc trò chuyện bắt đầu.",
+      "scenario": "Bạn thấy server gửi SYN-ACK nhưng client chưa gửi ACK cuối mà đã giao request cho ứng dụng.",
+      "question": "Lần theo flow của handshake và chỉ ra mốc ứng dụng có thể nhận dữ liệu bình thường.",
+      "fallback": "Sau SYN-ACK còn thiếu thông điệp nào để hai phía xác nhận handshake?",
+      "points": [
+        {
+          "t": "TCP mô tả three-way handshake để thiết lập connection.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9293.html"
+        },
+        {
+          "t": "Dữ liệu nhận được được giao cho user trong trạng thái ESTABLISHED.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9293.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "ACK và retransmission tạo vòng phản hồi, còn state thay đổi khi FIN hoặc lỗi xuất hiện.",
+      "analogy": "Người gửi đợi phiếu nhận hàng; nếu chưa có xác nhận thì gửi lại và cập nhật trạng thái đơn.",
+      "scenario": "ACK cuối bị mất, client kết luận server đã không nhận FIN và mở kết nối mới ngay.",
+      "question": "ACK bị mất ảnh hưởng ra sao và TIME-WAIT giúp vòng phản hồi này thế nào?",
+      "fallback": "Nếu ACK cuối có thể bị lặp lại, trạng thái nào giữ endpoint chờ đủ lâu?",
+      "points": [
+        {
+          "t": "TIME-WAIT chờ để ACK cho segment đóng có thể được lặp lại và segment cũ không gây nhầm.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9293.html"
+        },
+        {
+          "t": "TCP có các state đóng như FIN-WAIT và LAST-ACK để phản ánh tiến trình hai phía.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9293.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Một state transition đúng có thể quyết định request được giao, đóng sạch hay bị reset.",
+      "analogy": "Một dấu xác nhận đúng trên biên nhận quyết định kiện hàng đi tiếp hay quay về.",
+      "scenario": "Một service báo connection reset, nhưng nhóm chỉ tăng timeout mà không xem packet control.",
+      "question": "Điểm quan sát nào giúp phân biệt đóng bình thường với reset?",
+      "fallback": "Hãy tìm FIN và RST trong flow rồi liên hệ chúng với state cuối.",
+      "points": [
+        {
+          "t": "RST là sự kiện reset connection và khác với quy trình FIN đóng bình thường.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9293.html"
+        },
+        {
+          "t": "State machine cho biết connection đang mở, chờ hay đóng ở thời điểm lỗi.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9293.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Client gửi SYN, nhận SYN-ACK rồi gửi ACK. State hợp lý sau ACK là gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9293.html",
+      "opts": [
+        [
+          "ESTABLISHED",
+          ""
+        ],
+        [
+          "CLOSED",
+          "Chưa hiểu connection vừa được mở."
+        ],
+        [
+          "LISTEN",
+          "Chưa phân biệt state server chờ kết nối với client đã hoàn tất handshake."
+        ],
+        [
+          "TIME-WAIT",
+          "Chưa hiểu TIME-WAIT thuộc giai đoạn đóng."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Server đã nhận FIN từ client nhưng còn dữ liệu muốn gửi. Điều gì đúng?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9293.html",
+      "opts": [
+        [
+          "FIN luôn đóng cả hai hướng ngay lập tức",
+          "Chưa hiểu half-close và mỗi hướng đóng độc lập."
+        ],
+        [
+          "Server vẫn có thể hoàn tất hướng gửi của mình trước khi đóng",
+          ""
+        ],
+        [
+          "RST là cách đóng bình thường",
+          "Chưa phân biệt reset với graceful close."
+        ],
+        [
+          "Router phải mở connection mới",
+          "Chưa phân biệt endpoint với router."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Mục tiêu chính của TIME-WAIT là gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9293.html",
+      "opts": [
+        [
+          "Tăng bandwidth của connection",
+          "Chưa phân biệt state đóng với congestion control."
+        ],
+        [
+          "Giữ ứng dụng chạy vô hạn",
+          "Chưa hiểu TIME-WAIT là trạng thái TCP hữu hạn."
+        ],
+        [
+          "Cho ACK cuối có cơ hội được lặp lại và segment cũ hết hiệu lực",
+          ""
+        ],
+        [
+          "Mã hóa FIN",
+          "Chưa phân biệt TCP state với TLS."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Khi một endpoint reset connection, dấu hiệu nào nên tìm trong trace?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9293.html",
+      "opts": [
+        [
+          "FIN rồi TIME-WAIT bắt buộc",
+          "Chưa phân biệt graceful close với reset."
+        ],
+        [
+          "Chỉ có ACK",
+          "Chưa phân biệt xác nhận bình thường với reset."
+        ],
+        [
+          "DNS response",
+          "Chưa xác định đúng tầng giao vận."
+        ],
+        [
+          "RST",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Tại sao ứng dụng không nên coi SYN-ACK là đã có byte stream ESTABLISHED ở cả hai phía?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9293.html",
+      "opts": [
+        [
+          "Handshake còn cần ACK xác nhận cuối và state của endpoint phải phù hợp",
+          ""
+        ],
+        [
+          "Vì TCP không có state",
+          "Chưa hiểu TCP connection state."
+        ],
+        [
+          "Vì FIN đã được gửi",
+          "Chưa theo đúng thứ tự flow."
+        ],
+        [
+          "Vì SYN-ACK chỉ là DNS",
+          "Chưa phân biệt protocol layers."
+        ]
+      ],
+      "right": 0
+    }
+  ],
+  "plan": {
+    "context": "Bạn đã biết packet, segment, port và TCP cơ bản.",
+    "goal": "Tự đọc và vẽ được TCP connection lifecycle.",
+    "time": "45 phút mỗi ngày",
+    "known": "Bạn đã học transport layer và reliability.",
+    "sample": [
+      {
+        "task": "Đọc phần handshake của RFC 9293.",
+        "criterion": "Vẽ đúng SYN, SYN-ACK, ACK.",
+        "avoid": "Không học thuộc mọi TCP option."
+      },
+      {
+        "task": "Đọc state overview.",
+        "criterion": "Giải thích LISTEN, SYN-SENT, ESTABLISHED.",
+        "avoid": "Không gộp state của client và server."
+      },
+      {
+        "task": "Vẽ data transfer.",
+        "criterion": "Đặt ACK và byte stream đúng vị trí.",
+        "avoid": "Không gọi ACK là payload."
+      },
+      {
+        "task": "Vẽ FIN hai phía.",
+        "criterion": "Giải thích half-close.",
+        "avoid": "Không giả định FIN đóng cả hai chiều."
+      },
+      {
+        "task": "Nghiên cứu TIME-WAIT.",
+        "criterion": "Nêu được hai lý do tồn tại.",
+        "avoid": "Không gán TIME-WAIT cho router."
+      },
+      {
+        "task": "Phân tích một trace giả định có RST.",
+        "criterion": "Phân biệt reset với FIN.",
+        "avoid": "Không tăng timeout trước khi xem dấu hiệu."
+      },
+      {
+        "task": "Tự kiểm tra bằng sơ đồ hoàn chỉnh.",
+        "criterion": "Giải thích được mọi state chính bằng lời của mình.",
+        "avoid": "Không học thêm congestion control hôm nay."
+      }
+    ]
+  }
+}

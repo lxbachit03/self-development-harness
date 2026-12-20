@@ -1,0 +1,295 @@
+{
+  "title": "DHCP",
+  "heading": "DHCP cấp cấu hình để host có thể bắt đầu giao tiếp",
+  "lead": "Bạn sẽ theo dấu DHCP client-server flow, phân biệt address allocation với option cấu hình và hiểu lease, renewal cùng relay.",
+  "subject": "computer networking DHCP foundations",
+  "slug": "03-dhcp",
+  "source": {
+    "label": "IETF RFC 2131 và RFC 2132 — DHCP",
+    "revision": "RFC 2131 (1997), RFC 2132 (1997); accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://www.rfc-editor.org/rfc/rfc2131.html"
+  },
+  "station1": {
+    "learn_first": [
+      "DHCP truyền host configuration parameters và cấp network address có thể tái sử dụng.",
+      "DHCP dùng client-server model. Discover, Offer, Request và ACK tạo flow khởi tạo phổ biến.",
+      "Lease, renewal và relay quyết định address sống bao lâu và cách client đến server khác network."
+    ],
+    "skip": [
+      "Bỏ qua mọi option hiếm và triển khai DHCP failover trong lượt đầu.",
+      "Bỏ qua bảo mật enterprise và DHCPv6; tập trung DHCPv4 flow theo RFC 2131."
+    ],
+    "exercise": "Vẽ client chưa có địa chỉ, DHCP server và một relay. Theo dấu Discover, Offer, Request và ACK, ghi option network configuration và lúc lease được renew."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "DHCP tự động truyền thông tin cấu hình và cấp địa chỉ có thể tái sử dụng để host khởi tạo mạng.",
+      "analogy": "Giống quầy cấp số nhà tạm thời cùng bản đồ đường cho người mới đến khu phố.",
+      "scenario": "Một người nói DHCP chỉ là DNS chạy trước khi browser mở website.",
+      "question": "DHCP giải quyết hai nhu cầu nào của host và vì sao chúng khác DNS?",
+      "fallback": "Host cần địa chỉ và tham số khởi tạo trước khi sử dụng nhiều dịch vụ mạng.",
+      "points": [
+        {
+          "t": "DHCP cung cấp configuration parameters cho Internet hosts.",
+          "src": "https://www.rfc-editor.org/rfc/rfc2131.html"
+        },
+        {
+          "t": "DHCP có cơ chế tự động allocation network address có thể tái sử dụng.",
+          "src": "https://www.rfc-editor.org/rfc/rfc2131.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Client xin cấu hình, server cấp hoặc gia hạn lease, relay chuyển message qua mạng; DHCP không thay router để forward application packet.",
+      "analogy": "Giống bộ phận cấp thẻ, trạm chuyển hồ sơ và người nhận thẻ là các vai trò khác nhau.",
+      "scenario": "Một developer đặt DHCP server ở VLAN khác và cho rằng broadcast tự đi qua router.",
+      "question": "Hãy phân biệt boundary của client, server, relay và router trong DHCP flow.",
+      "fallback": "Broadcast DHCP cần relay hoặc thiết kế phù hợp khi server không cùng local network.",
+      "points": [
+        {
+          "t": "DHCP có client-server model; server allocate address và deliver initialization parameters.",
+          "src": "https://www.rfc-editor.org/rfc/rfc2131.html"
+        },
+        {
+          "t": "Relay agent cho phép DHCP message đi qua router tới server ở network khác.",
+          "src": "https://www.rfc-editor.org/rfc/rfc2131.html"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "DORA messages, lease, options, client identifier và relay phối hợp để cấu hình host.",
+      "analogy": "Một bộ hồ sơ gồm yêu cầu, đề nghị, xác nhận và thời hạn sử dụng.",
+      "scenario": "Một người chỉ nhớ DHCP ACK mà bỏ qua Discover, Offer và Request.",
+      "question": "Nêu bốn message phổ biến trong flow và phân biệt address lease với option như subnet mask.",
+      "fallback": "DHCP ACK là bước hoàn tất, không phải toàn bộ conversation.",
+      "points": [
+        {
+          "t": "Client broadcast DHCPDISCOVER để tìm server; server gửi DHCPOFFER chứa parameters.",
+          "src": "https://www.rfc-editor.org/rfc/rfc2131.html"
+        },
+        {
+          "t": "DHCPREQUEST chọn offer và DHCPACK xác nhận configuration cùng lease.",
+          "src": "https://www.rfc-editor.org/rfc/rfc2131.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Client tìm server, nhận offer, request một lựa chọn, nhận ACK rồi dùng lease; sau đó renew trước khi lease hết.",
+      "analogy": "Giống thuê căn hộ: hỏi chỗ, nhận đề nghị, chọn căn, ký hợp đồng rồi gia hạn.",
+      "scenario": "Một máy nhận Offer nhưng lập tức dùng địa chỉ mà không gửi Request hoặc chờ ACK.",
+      "question": "Mô tả flow DORA và thời điểm client có thể sử dụng configuration.",
+      "fallback": "Offer là đề nghị; Request và ACK mới hoàn tất việc chấp nhận cấu hình.",
+      "points": [
+        {
+          "t": "RFC 2131 mô tả sequence DHCPDISCOVER, DHCPOFFER, DHCPREQUEST và DHCPACK cho initial allocation.",
+          "src": "https://www.rfc-editor.org/rfc/rfc2131.html"
+        },
+        {
+          "t": "Client theo lease và thực hiện renewal khi các mốc thời gian đến.",
+          "src": "https://www.rfc-editor.org/rfc/rfc2131.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Lease timers và renewal tạo vòng phản hồi: client tiếp tục dùng, gia hạn hoặc dừng địa chỉ theo phản hồi server.",
+      "analogy": "Giống thẻ thuê có ngày hết hạn: muốn tiếp tục phải xin gia hạn.",
+      "scenario": "Một team cấp lease vô thời hạn cho mọi thiết bị rồi không có cách thu hồi địa chỉ.",
+      "question": "Lease và renewal giúp server tái sử dụng địa chỉ thế nào? Khi server không phản hồi, client cân nhắc gì?",
+      "fallback": "Hãy theo dõi lease, T1 và T2 cùng khả năng address quay về pool.",
+      "points": [
+        {
+          "t": "DHCP lease cho phép network address được cấp trong khoảng thời gian và có thể tái sử dụng.",
+          "src": "https://www.rfc-editor.org/rfc/rfc2131.html"
+        },
+        {
+          "t": "Client renew lease với server và phản ứng theo các mốc thời gian trong protocol.",
+          "src": "https://www.rfc-editor.org/rfc/rfc2131.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Chuẩn hóa option và relay policy ở DHCP server tạo đòn bẩy lớn hơn sửa tay từng host.",
+      "analogy": "Một bảng thông tin trung tâm cập nhật hàng trăm thẻ cùng lúc.",
+      "scenario": "Admin ssh vào từng máy để sửa default gateway dù mọi máy cùng subnet.",
+      "question": "Vì sao quản lý DHCP tập trung có tác động lớn? Ranh giới nào cần kiểm tra để tránh cấp sai cấu hình?",
+      "fallback": "Một option sai có thể ảnh hưởng cả pool; cần ràng buộc scope, relay và quyền quản trị.",
+      "points": [
+        {
+          "t": "DHCP server deliver nhiều configuration parameters theo client và network.",
+          "src": "https://www.rfc-editor.org/rfc/rfc2131.html"
+        },
+        {
+          "t": "DHCP options cung cấp tham số như subnet mask, router và domain name server.",
+          "src": "https://www.rfc-editor.org/rfc/rfc2132.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "DHCP giải quyết nhu cầu nào?",
+      "src": "https://www.rfc-editor.org/rfc/rfc2131.html",
+      "opts": [
+        [
+          "Định tuyến packet giữa router.",
+          "Bạn nhầm DHCP với IP forwarding."
+        ],
+        [
+          "Mã hóa mọi HTTP response.",
+          "Bạn nhầm cấu hình mạng với TLS."
+        ],
+        [
+          "Lưu nội dung website ở cache.",
+          "Bạn nhầm DHCP với CDN hoặc proxy."
+        ],
+        [
+          "Cấp network address có thể tái sử dụng và truyền host configuration parameters.",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Message nào thường bắt đầu initial DHCP allocation?",
+      "src": "https://www.rfc-editor.org/rfc/rfc2131.html",
+      "opts": [
+        [
+          "DNSQUERY từ browser.",
+          "Bạn nhầm DHCP với DNS."
+        ],
+        [
+          "TCP SYN từ router.",
+          "Bạn nhầm initialization protocol với transport handshake."
+        ],
+        [
+          "DHCPACK từ client trước khi biết server.",
+          "Bạn đảo hướng và thứ tự flow."
+        ],
+        [
+          "DHCPDISCOVER từ client để tìm server.",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Vai trò của DHCPOFFER là gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc2131.html",
+      "opts": [
+        [
+          "Server thu hồi mọi lease.",
+          "Bạn nhầm offer với revoke."
+        ],
+        [
+          "Router forward application data.",
+          "Bạn nhầm DHCP control message với forwarding."
+        ],
+        [
+          "Server đề nghị network parameters và address để client xem xét.",
+          ""
+        ],
+        [
+          "Client xác nhận đã dùng address.",
+          "Bạn nhầm Offer với ACK."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Vì sao DHCP cần lease?",
+      "src": "https://www.rfc-editor.org/rfc/rfc2131.html",
+      "opts": [
+        [
+          "Lease thay thế subnet mask.",
+          "Bạn nhầm thời hạn cấp phát với option cấu hình."
+        ],
+        [
+          "Lease cho phép address được cấp tạm thời và tái sử dụng sau khi hết hạn.",
+          ""
+        ],
+        [
+          "Lease biến IP thành địa chỉ vĩnh viễn.",
+          "Bạn bỏ qua mục tiêu reusable allocation."
+        ],
+        [
+          "Lease làm packet luôn tin cậy.",
+          "Bạn nhầm lifetime address với reliability."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Khi DHCP server ở network khác, cơ chế nào hỗ trợ flow?",
+      "src": "https://www.rfc-editor.org/rfc/rfc2131.html",
+      "opts": [
+        [
+          "DHCP relay chuyển message giữa client network và server network.",
+          ""
+        ],
+        [
+          "TCP proxy ở browser chuyển Discover.",
+          "Bạn nhầm application proxy với network initialization."
+        ],
+        [
+          "DNS tự biến thành DHCP relay.",
+          "Bạn nhầm hai protocol."
+        ],
+        [
+          "Client tự gửi broadcast qua mọi router.",
+          "Bạn bỏ qua boundary của broadcast và relay."
+        ]
+      ],
+      "right": 0
+    }
+  ],
+  "plan": {
+    "context": "RFC 2131 và RFC 2132: DHCP client/server model, DORA, lease, renewal, relay và options cấu hình.",
+    "goal": "Sau 7 ngày, bạn có thể vẽ DORA, giải thích lease và renewal, rồi chẩn đoán vì sao client không nhận đúng IP hoặc gateway.",
+    "time": "45 phút mỗi ngày trong 7 ngày; bạn có thể sửa thời lượng trước khi tạo lộ trình riêng.",
+    "known": "Bạn biết IPv4 address, subnet và router ở mức nhập môn.",
+    "sample": [
+      {
+        "task": "Đọc Introduction RFC 2131 và tóm tắt hai chức năng DHCP.",
+        "criterion": "Bạn phân biệt allocation với configuration parameters.",
+        "avoid": "Đừng học option hiếm."
+      },
+      {
+        "task": "Vẽ bốn message Discover, Offer, Request và ACK.",
+        "criterion": "Bạn đặt đúng sender và receiver logic.",
+        "avoid": "Đừng bắt đầu từ ACK."
+      },
+      {
+        "task": "Đánh dấu subnet mask, router và DNS server là options.",
+        "criterion": "Bạn phân biệt lease address với configuration option.",
+        "avoid": "Đừng gộp mọi giá trị thành IP."
+      },
+      {
+        "task": "Thêm relay khi server ở network khác.",
+        "criterion": "Bạn giải thích được broadcast boundary.",
+        "avoid": "Đừng cho broadcast tự qua router."
+      },
+      {
+        "task": "Theo dõi lease, T1, T2 và renewal.",
+        "criterion": "Bạn nói được khi nào client tiếp tục, renew hoặc dừng dùng address.",
+        "avoid": "Đừng cấp lease vô thời hạn trong ví dụ."
+      },
+      {
+        "task": "Chẩn đoán ba lỗi: không có Offer, ACK sai gateway, lease hết hạn.",
+        "criterion": "Bạn nêu được message hoặc boundary cần kiểm tra.",
+        "avoid": "Đừng sửa tay từng host trước khi kiểm tra scope."
+      },
+      {
+        "task": "Trả lời sáu lăng kính và năm câu Level 2.",
+        "criterion": "Bạn kể được DHCP như một hệ thống có flow và feedback.",
+        "avoid": "Đừng học DHCPv6 trong lượt này."
+      }
+    ]
+  }
+}

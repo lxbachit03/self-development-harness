@@ -1,0 +1,121 @@
+{
+  "title": "OSI model",
+  "heading": "Bảy lớp OSI và ranh giới của mỗi lớp",
+  "lead": "Bạn sẽ dùng OSI như một reference model để phân biệt bảy lớp, so sánh với mô hình năm lớp CNP3 và lần theo cách các lớp phối hợp trong một request.",
+  "subject": "computer networking OSI reference model",
+  "slug": "02-osi-model",
+  "source": {
+    "label": "Computer Networking: Principles, Protocols and Practice — The reference models",
+    "revision": "CNP3 Release 2021, mục 2.3.3; accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"
+  },
+  "station1": {
+    "learn_first": [
+      "OSI là reference model bảy lớp, không phải danh sách bắt buộc mọi protocol phải triển khai tách rời.",
+      "Từ dưới lên, bảy lớp là Physical, Datalink, Network, Transport, Session, Presentation và Application.",
+      "CNP3 dùng mô hình năm lớp; bốn lớp dưới gần tương ứng, còn phần Application của OSI được tách thành ba lớp trên."
+    ],
+    "skip": [
+      "Bỏ qua việc ghi nhớ protocol cụ thể cho mọi lớp trong lượt đầu.",
+      "Bỏ qua tranh luận OSI có được triển khai nguyên vẹn trong Internet hay không; tập trung vào reference model và ranh giới trách nhiệm."
+    ],
+    "exercise": "Vẽ hai cột CNP3 và OSI từ dưới lên. Nối bốn lớp dưới gần tương ứng, rồi giải thích vì sao Session và Presentation được tách riêng trong OSI."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Reference model giúp mô tả protocol và service bằng các lớp có trách nhiệm riêng.",
+      "analogy": "Giống sơ đồ dây chuyền cho biết mỗi trạm làm phần nào, không phải hướng dẫn từng thao tác của mọi công nhân.",
+      "scenario": "Một bạn nói OSI chỉ là cách học thuộc bảy cái tên, không giúp phân tích sự cố.",
+      "question": "Reference model có mục đích gì khi thiết kế hoặc chẩn đoán mạng? Vì sao chia lớp hữu ích hơn một mô tả duy nhất?",
+      "fallback": "Nếu một request lỗi, việc phân biệt ranh giới từng lớp giúp bạn đặt giả thuyết ở đâu?",
+      "points": [
+        {"t": "Reference model mô tả protocol và service trong hệ thống mạng bằng các lớp có vai trò riêng.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"},
+        {"t": "Các lớp cung cấp service cho lớp phía trên và dựa vào service của lớp phía dưới.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"}
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "OSI tách bảy lớp; bốn lớp dưới gần với mô hình năm lớp CNP3, còn Application của CNP3 gần với Session, Presentation và Application của OSI.",
+      "analogy": "Một sơ đồ tổ chức có thể tách một phòng lớn thành ba nhóm chuyên trách mà vẫn giữ cùng mục tiêu.",
+      "scenario": "Một đồng nghiệp nói CNP3 và OSI là cùng một model, chỉ khác cách gọi.",
+      "question": "Hãy sửa câu nói đó bằng cách chỉ rõ phần tương ứng và phần được tách trong OSI.",
+      "fallback": "CNP3 có bao nhiêu lớp, OSI có bao nhiêu lớp, và ba lớp nào nằm phía trên Transport trong OSI?",
+      "points": [
+        {"t": "OSI có bảy lớp, trong đó bốn lớp dưới gần với Physical, Datalink, Network và Transport của mô hình năm lớp.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"},
+        {"t": "OSI chia phần application thành Session, Presentation và Application layer.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"}
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Mỗi lớp OSI có một phạm vi: Physical truyền bit, Datalink xử lý link, Network định tuyến, Transport phục vụ end-to-end, Session tổ chức hội thoại, Presentation biểu diễn dữ liệu và Application chứa cơ chế ứng dụng.",
+      "analogy": "Một chuyến giao hàng có đường vật lý, trạm lân cận, tuyến liên khu, dịch vụ vận chuyển, lịch giao, quy cách đóng gói và người dùng.",
+      "scenario": "Một người gán HTTP cho Physical layer vì HTTP cuối cùng cũng đi qua dây mạng.",
+      "question": "Hãy đặt bảy lớp theo thứ tự từ dưới lên và nêu một trách nhiệm riêng cho ít nhất bốn lớp.",
+      "fallback": "Lớp nào gần tín hiệu và link nhất? Lớp nào gần ứng dụng người dùng nhất?",
+      "points": [
+        {"t": "Thứ tự từ dưới lên là Physical, Datalink, Network, Transport, Session, Presentation và Application.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"},
+        {"t": "Session tổ chức và đồng bộ dialogue; Presentation cung cấp cách biểu diễn chung cho dữ liệu giữa các máy.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"}
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Dữ liệu đi xuống các lớp ở phía gửi và đi lên các lớp ở phía nhận; mỗi lớp thêm hoặc xử lý phần thông tin phù hợp với service của mình.",
+      "analogy": "Một tài liệu đi qua các bàn tiếp nhận theo thứ tự, rồi được mở lại theo thứ tự ngược ở nơi nhận.",
+      "scenario": "Một developer nói application gửi byte thẳng tới network layer và các lớp giữa không có flow riêng.",
+      "question": "Mô tả đường đi của một request qua OSI từ Application xuống Physical và ngược lại ở máy nhận.",
+      "fallback": "Nếu mỗi lớp chỉ phục vụ lớp kế bên, dữ liệu sẽ được chuyển qua các boundary nào?",
+      "points": [
+        {"t": "Mỗi lớp dùng service của lớp bên dưới và cung cấp service cho lớp bên trên.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"},
+        {"t": "OSI mô tả các lớp như những chức năng kế tiếp nhau từ Physical tới Application ở phía gửi và ngược lại ở phía nhận.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"}
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Session có thể tổ chức, đồng bộ và phục hồi hội thoại phía trên transport; Presentation tạo cách biểu diễn chung để hai máy hiểu dữ liệu.",
+      "analogy": "Một cuộc họp có người điều phối thứ tự phát biểu và người phiên dịch cùng quy ước định dạng tài liệu.",
+      "scenario": "Một nhóm nói Transport đã tin cậy thì Session và Presentation không còn lý do tồn tại.",
+      "question": "Transport, Session và Presentation giải quyết những vấn đề khác nhau nào trong một cuộc trao đổi?",
+      "fallback": "Độ tin cậy của kết nối có đồng nghĩa với tổ chức hội thoại và thống nhất cách biểu diễn dữ liệu không?",
+      "points": [
+        {"t": "Session tổ chức và đồng bộ dialogue, quản lý data exchange và hỗ trợ release có trật tự.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"},
+        {"t": "Presentation cung cấp cách biểu diễn chung cho dữ liệu dù máy có cách lưu trữ khác nhau.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"}
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Dùng lớp đúng để đặt câu hỏi giúp cô lập lỗi và thiết kế thay đổi ở ranh giới có ảnh hưởng rộng.",
+      "analogy": "Khi một dây chuyền dừng, kiểm tra đúng trạm nhanh hơn tháo rời toàn bộ nhà máy.",
+      "scenario": "Một nhóm sửa HTTP mỗi khi request lỗi, kể cả khi máy không có link hoặc route.",
+      "question": "OSI tạo điểm đòn bẩy nào cho troubleshooting? Hãy đưa ra một chuỗi kiểm tra từ lớp thấp tới lớp cao.",
+      "fallback": "Bạn sẽ kiểm tra physical/link trước hay sửa application trước khi biết packet có đi được không?",
+      "points": [
+        {"t": "Các lớp tách trách nhiệm giúp mô tả và phân tích protocol/service theo từng boundary.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"},
+        {"t": "Bốn lớp dưới và ba lớp trên có phạm vi riêng nên có thể dùng để so sánh các reference model.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"}
+      ]
+    }
+  ],
+  "level2": [
+    {"q": "Thứ tự đúng của bảy lớp OSI từ dưới lên là gì?", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html", "opts": [["Application, Presentation, Session, Transport, Network, Datalink, Physical.", "Bạn đang đọc thứ tự từ trên xuống chứ không phải từ dưới lên."], ["Physical, Network, Datalink, Transport, Session, Presentation, Application.", "Bạn đang đổi vị trí Network và Datalink."], ["Physical, Datalink, Network, Transport, Session, Presentation, Application.", ""], ["Physical, Datalink, Transport, Network, Presentation, Session, Application.", "Bạn đang nhầm thứ tự Transport với Network và đảo Session với Presentation."]], "right": 2},
+    {"q": "CNP3 và OSI khác nhau chủ yếu ở đâu?", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html", "opts": [["CNP3 có bảy lớp còn OSI có năm lớp.", "Bạn đang đảo số lớp của hai reference model."], ["CNP3 bỏ Physical và Datalink.", "Bạn đang bỏ qua bốn lớp dưới gần tương ứng."], ["OSI gộp mọi lớp vào Application.", "Bạn đang nhầm việc OSI tách Application thành ba lớp."], ["CNP3 dùng năm lớp; OSI có bảy và tách phần application thành Session, Presentation, Application.", ""]], "right": 3},
+    {"q": "Vai trò nào phù hợp nhất với Session layer?", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html", "opts": [["Chuyển bit thành tín hiệu trên môi trường vật lý.", "Bạn đang mô tả Physical layer."], ["Định tuyến packet giữa các network.", "Bạn đang mô tả Network layer."], ["Tổ chức và đồng bộ dialogue, quản lý data exchange.", ""], ["Chọn địa chỉ MAC cho frame trên một link.", "Bạn đang mô tả Datalink layer."]], "right": 2},
+    {"q": "Presentation layer có mục tiêu nào?", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html", "opts": [["Cung cấp cách biểu diễn chung để các máy hiểu dữ liệu trao đổi.", ""], ["Cấp IP address cho host.", "Bạn đang mô tả network configuration, không phải presentation."], ["Giảm Hop Limit của packet.", "Bạn đang nhầm Presentation với cơ chế của Network layer."], ["Chọn đường đi giữa các router.", "Bạn đang nhầm data representation với routing."]], "right": 0},
+    {"q": "Nếu HTTP request không đi qua được link vật lý, bước chẩn đoán nào hợp lý?", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html", "opts": [["Sửa nội dung HTTP trước vì Application luôn là nguyên nhân.", "Bạn đang bỏ qua các boundary thấp hơn."], ["Kiểm tra Physical và Datalink trước rồi mới đi lên các lớp cao hơn.", ""], ["Đổi Presentation layer thành Router.", "Bạn đang trộn layer với thiết bị."], ["Xóa Session layer để packet đi nhanh hơn.", "Bạn đang nhầm reference model với cấu hình bật tắt protocol."]], "right": 1}
+  ],
+  "plan": {
+    "context": "CNP3 The reference models: reference model, năm lớp CNP3, bảy lớp OSI, Session, Presentation và Application.",
+    "goal": "Sau 7 ngày, bạn có thể vẽ bảy lớp OSI, so sánh với CNP3, giải thích Session và Presentation, rồi dùng boundary để phân tích một lỗi mạng.",
+    "time": "45 phút mỗi ngày trong 7 ngày; bạn có thể sửa thời lượng trước khi tạo lộ trình riêng.",
+    "known": "Bạn đã biết packet, frame, router, TCP và HTTP ở mức nhập môn.",
+    "sample": [
+      {"task": "Đọc phần reference models và viết mục đích của một reference model.", "criterion": "Bạn phân biệt model mô tả trách nhiệm với danh sách protocol bắt buộc.", "avoid": "Đừng học thuộc tên lớp trước khi hiểu boundary."},
+      {"task": "Vẽ bảy lớp OSI từ Physical tới Application.", "criterion": "Bạn đặt đúng thứ tự và một trách nhiệm cho mỗi lớp.", "avoid": "Đừng đổi Network với Datalink."},
+      {"task": "Đặt bảy lớp cạnh mô hình năm lớp CNP3.", "criterion": "Bạn chỉ ra bốn lớp dưới gần tương ứng và ba lớp trên của OSI.", "avoid": "Đừng nói hai model giống hệt nhau."},
+      {"task": "Viết một ví dụ cho Session và một ví dụ cho Presentation.", "criterion": "Bạn tách dialogue management khỏi data representation.", "avoid": "Đừng coi cả hai là synonym của Transport."},
+      {"task": "Theo dấu một HTTP request đi xuống stack và response đi lên stack.", "criterion": "Bạn mô tả đúng hướng flow qua các boundary.", "avoid": "Đừng cho application gọi trực tiếp Physical."},
+      {"task": "Tạo checklist troubleshooting từ Physical lên Application cho lỗi web.", "criterion": "Mỗi bước gắn với một lớp và một quan sát.", "avoid": "Đừng sửa HTTP trước khi biết link hoạt động."},
+      {"task": "Trả lời sáu lăng kính và năm câu Level 2.", "criterion": "Bạn dùng OSI để giải thích purpose, boundary, parts, flow, feedback và leverage.", "avoid": "Đừng biến mnemonic thành hiểu biết thay thế cho flow."}
+    ]
+  }
+}

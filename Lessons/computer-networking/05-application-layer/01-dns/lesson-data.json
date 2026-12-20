@@ -1,0 +1,171 @@
+{
+  "title": "Tên miền và DNS",
+  "heading": "Từ tên dễ nhớ tới địa chỉ mạng",
+  "lead": "Bạn sẽ theo dấu cách DNS ánh xạ tên miền thành địa chỉ để một ứng dụng có thể bắt đầu kết nối.",
+  "subject": "DNS for a complete beginner",
+  "slug": "01-dns",
+  "source": {
+    "label": "CNP3 và IETF RFC 1034, RFC 1035",
+    "revision": "Online CNP3 plus RFCs; accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://beta.computer-networking.info/syllabus/default/principles/naming.html"
+  },
+  "station1": {
+    "learn_first": [
+      "Tên miền là định danh để người dùng và ứng dụng tham chiếu dịch vụ; packet cần địa chỉ để được chuyển tiếp.",
+      "DNS là một cơ sở dữ liệu phân tán gồm namespace, resource records và name servers.",
+      "Resolver có thể trả lời bằng cache hoặc gửi query tới name server phù hợp."
+    ],
+    "skip": [
+      "Bỏ qua DNSSEC và mọi record type ít dùng ở bài đầu.",
+      "Bỏ qua byte-level wire format cho tới khi bạn vẽ được query và response."
+    ],
+    "exercise": "Tách www.example.net thành các label, rồi vẽ domain name → DNS query → address → packet."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "DNS tạo một name service để ứng dụng không phải ghi nhớ địa chỉ mạng của từng máy chủ.",
+      "analogy": "Giống danh bạ cho phép gọi bằng tên thay vì số.",
+      "scenario": "Một người nói browser có thể gửi packet trực tiếp tới example.net mà không cần địa chỉ.",
+      "question": "DNS giải quyết khoảng cách nào giữa tên website và packet routing?",
+      "fallback": "Router cần thông tin nào mà domain name chưa chứa?",
+      "points": [
+        {"t": "DNS được thiết kế như một consistent name space để tham chiếu tới resources, không nhúng network address vào tên.", "src": "https://www.rfc-editor.org/rfc/rfc1034.html"},
+        {"t": "Name-to-address mapping cho phép ứng dụng dùng tên trong khi network dùng địa chỉ.", "src": "https://beta.computer-networking.info/syllabus/default/principles/naming.html"}
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "DNS naming và network addressing là hai ranh giới khác nhau.",
+      "analogy": "Tên người trong danh bạ và số điện thoại có liên hệ nhưng không phải một giá trị.",
+      "scenario": "Một bạn sửa IP trong sơ đồ rồi nói domain name cũng đã thay đổi.",
+      "question": "Phân biệt domain name, address và packet trong flow truy cập.",
+      "fallback": "Cái nào giúp người dùng chọn dịch vụ, cái nào giúp router chuyển dữ liệu?",
+      "points": [
+        {"t": "DNS name space dùng dấu chấm để biểu diễn hierarchy, còn address là dữ liệu được ánh xạ.", "src": "https://www.rfc-editor.org/rfc/rfc1034.html"},
+        {"t": "Network layer dùng addresses để chuyển packet tới host hoặc node.", "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"}
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Namespace, resource record, resolver và name server là các phần có trách nhiệm riêng.",
+      "analogy": "Cây mục lục, thẻ thông tin, thủ thư và kho hồ sơ trong thư viện.",
+      "scenario": "Một người gọi toàn bộ DNS là một file hosts duy nhất.",
+      "question": "Hãy kể các phần và chỉ ra dữ liệu nằm ở đâu.",
+      "fallback": "Nếu không có name server, ai giữ resource records để trả query?",
+      "points": [
+        {"t": "DNS có domain name space và resource records, trong đó mỗi node giữ một set thông tin.", "src": "https://www.rfc-editor.org/rfc/rfc1034.html"},
+        {"t": "Name servers là repositories của domain database và dữ liệu được chia thành zones.", "src": "https://www.rfc-editor.org/rfc/rfc1034.html"}
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Ứng dụng hỏi resolver, resolver gửi query và trả address để ứng dụng bắt đầu kết nối.",
+      "analogy": "Khách hỏi quầy thông tin rồi dùng địa chỉ được chỉ để đi tới cửa hàng.",
+      "scenario": "Người học nối domain name thẳng vào router mà bỏ qua resolver.",
+      "question": "Theo dấu một lookup từ khi browser nhận URL đến khi có address.",
+      "fallback": "Ai xử lý referral hoặc error khi câu hỏi chưa được trả lời?",
+      "points": [
+        {"t": "Resolver gửi một hoặc nhiều query tới name servers và xử lý answer, referral hoặc error.", "src": "https://www.rfc-editor.org/rfc/rfc1034.html"},
+        {"t": "DNS query và response dùng message format chuẩn rồi ứng dụng mới dùng address.", "src": "https://www.rfc-editor.org/rfc/rfc1035.html"}
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Cache, TTL và câu trả lời lỗi làm thay đổi lookup tiếp theo.",
+      "analogy": "Một bảng chỉ đường được giữ lại một thời gian trước khi phải hỏi lại.",
+      "scenario": "DNS record đã đổi nhưng máy người dùng vẫn kết nối địa chỉ cũ.",
+      "question": "Điều gì trong DNS giải thích sự khác nhau giữa các client?",
+      "fallback": "Resolver đã lưu câu trả lời bao lâu và khi nào nó hỏi lại?",
+      "points": [
+        {"t": "Resource records có TTL để chỉ thời gian chúng được cache.", "src": "https://www.rfc-editor.org/rfc/rfc1035.html"},
+        {"t": "Cache cho phép resolver trả lời mà không phải hỏi name server ở mọi lookup.", "src": "https://beta.computer-networking.info/syllabus/default/principles/naming.html"}
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Một tên ổn định làm giảm chi phí đổi địa chỉ hoặc phân phối dịch vụ.",
+      "analogy": "Đổi số điện thoại trong danh bạ trung tâm thay vì gọi lại cho từng người.",
+      "scenario": "Team muốn cập nhật mọi client khi server chuyển sang IP mới.",
+      "question": "Vì sao thay mapping ở DNS thường có leverage lớn hơn sửa từng client?",
+      "fallback": "Client đang dùng tên hay đang hard-code address?",
+      "points": [
+        {"t": "DNS cho phép tên giữ ổn định khi địa chỉ hoặc máy chủ thay đổi.", "src": "https://beta.computer-networking.info/syllabus/default/principles/naming.html"},
+        {"t": "DNS design tránh yêu cầu tên chứa network identifiers hoặc routes.", "src": "https://www.rfc-editor.org/rfc/rfc1034.html"}
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Sau DNS lookup thành công, browser cần dữ liệu nào để bắt đầu gửi packet tới server?",
+      "src": "https://beta.computer-networking.info/syllabus/default/principles/naming.html",
+      "opts": [
+        ["Chỉ domain name.", "Tên chưa đủ cho network layer chuyển packet."],
+        ["Nội dung HTML.", "HTML đến sau khi kết nối."],
+        ["Địa chỉ mạng của host hoặc dịch vụ.", ""],
+        ["Tên resolver thay cho địa chỉ đích.", "Resolver xử lý lookup, không phải host đích."]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Vì sao domain name không nên chứa network address?",
+      "src": "https://www.rfc-editor.org/rfc/rfc1034.html",
+      "opts": [
+        ["Để tên có thể ổn định khi address hoặc route thay đổi.", ""],
+        ["Để router không cần packet.", "Router vẫn chuyển packet bằng address."],
+        ["Để DNS trở thành lớp mã hóa.", "Naming không tự tạo encryption."],
+        ["Để mọi name server giữ toàn bộ Internet.", "DNS phân tán theo zones."]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Một name server có thể làm gì khi chưa có câu trả lời cuối?",
+      "src": "https://www.rfc-editor.org/rfc/rfc1034.html",
+      "opts": [
+        ["Đổi request thành HTTP.", "DNS query không được thay bằng HTTP."],
+        ["Trả referral tới name servers gần dữ liệu hơn.", ""],
+        ["Gửi HTML cho browser.", "DNS trả thông tin tên, không trả trang web."],
+        ["Xóa zone cũ.", "Thiếu answer không yêu cầu xóa zone."]
+      ],
+      "right": 1
+    },
+    {
+      "q": "TTL có ý nghĩa gì với record DNS?",
+      "src": "https://www.rfc-editor.org/rfc/rfc1035.html",
+      "opts": [
+        ["Số port của DNS server.", "Port không phải thời gian cache."],
+        ["Thời gian record được dùng lại trong cache.", ""],
+        ["Thời gian sống của host vật lý.", "TTL gắn với dữ liệu cache."],
+        ["Số lần resolver phải retry.", "Retry policy là khái niệm khác."]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Khi một client gửi DNS query, component nào thường thay client xử lý nhiều query tiếp theo?",
+      "src": "https://www.rfc-editor.org/rfc/rfc1034.html",
+      "opts": [
+        ["Router ở default gateway.", "Router chuyển packet, không thay resolver xử lý DNS hierarchy."],
+        ["Web server.", "Web server chỉ nhận request sau lookup."],
+        ["Recursive resolver.", ""],
+        ["HTML parser.", "Parser chạy sau khi response web về."]
+      ],
+      "right": 2
+    }
+  ],
+  "plan": {
+    "context": "CNP3 naming và RFC 1034/1035; học bằng sơ đồ name-to-address.",
+    "goal": "Sau 7 ngày, giải thích được DNS namespace, resolver, name server, record, cache và vai trò của address trong web request.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn biết URL và router ở mức nhập môn.",
+    "sample": [
+      {"task": "Tách domain name thành các label và vẽ namespace.", "criterion": "Bạn chỉ đúng hierarchy từ root tới host.", "avoid": "Đừng gắn domain name với một IP cố định."},
+      {"task": "Đọc phần name service và viết mapping name → address.", "criterion": "Phân biệt được tên và địa chỉ.", "avoid": "Đừng đưa HTML vào DNS."},
+      {"task": "Vẽ resolver, name server và query response.", "criterion": "Có đúng chiều hỏi và trả lời.", "avoid": "Đừng nối browser thẳng vào root."},
+      {"task": "Đọc resource records trong RFC 1035.", "criterion": "Giải thích record lưu loại dữ liệu và giá trị.", "avoid": "Đừng học mọi RR type."},
+      {"task": "Vẽ cache hit và cache miss.", "criterion": "Nêu được khi nào resolver hỏi tiếp.", "avoid": "Đừng bỏ qua TTL."},
+      {"task": "Phân tích migration đổi server address.", "criterion": "Nêu được lợi ích của tên ổn định và giới hạn cache.", "avoid": "Đừng hứa cập nhật tức thời."},
+      {"task": "Theo dấu từ URL tới packet rồi tự trả Level 2.", "criterion": "Bạn giải thích được DNS trước HTTP.", "avoid": "Đừng xem đáp án trước khi tự nhớ."}
+    ]
+  }
+}

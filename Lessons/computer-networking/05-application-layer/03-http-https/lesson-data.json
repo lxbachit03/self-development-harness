@@ -1,0 +1,171 @@
+{
+  "title": "HTTP/HTTPS",
+  "heading": "Request, response và TLS boundary",
+  "lead": "Bạn sẽ đọc URI, tách request khỏi response và giải thích vì sao HTTPS có thể trả lỗi HTTP mà vẫn có kênh TLS.",
+  "subject": "HTTP and HTTPS for a complete beginner",
+  "slug": "03-http-https",
+  "source": {
+    "label": "IETF RFC 9110, RFC 9112 và RFC 8446",
+    "revision": "Standards Track RFCs; accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://www.rfc-editor.org/rfc/rfc9110.html"
+  },
+  "station1": {
+    "learn_first": [
+      "URI nhận diện resource; request truyền ý định của client, response mô tả kết quả của server.",
+      "HTTP/1.1 định nghĩa message syntax, method, headers, status và connection management.",
+      "HTTPS là HTTP qua TLS; TLS bảo vệ dữ liệu truyền nhưng không quyết định resource có tồn tại hay không."
+    ],
+    "skip": [
+      "Bỏ qua mọi HTTP version ngoài HTTP/1.1 trong bài này.",
+      "Bỏ qua cipher suite và certificate chain chi tiết; chỉ giữ boundary HTTP và TLS."
+    ],
+    "exercise": "Phân tích https://www.example.net/news?id=42 rồi vẽ request, TLS channel và response 200 hoặc 404."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "HTTP cung cấp giao diện request/response để client và server trao đổi representation của resource.",
+      "analogy": "Giống mẫu yêu cầu và phiếu trả lời có mã kết quả.",
+      "scenario": "Một developer nói HTTPS chỉ là HTTP có thêm chữ S trong URL.",
+      "question": "HTTP và TLS giải quyết hai vấn đề nào khác nhau?",
+      "fallback": "Một bên mô tả resource và status, một bên bảo vệ bytes trên đường truyền, đúng không?",
+      "points": [
+        {"t": "HTTP là stateless application-level protocol cho distributed hypertext systems.", "src": "https://www.rfc-editor.org/rfc/rfc9110.html"},
+        {"t": "TLS được thiết kế để ngăn eavesdropping, tampering và message forgery trên kênh client/server.", "src": "https://www.rfc-editor.org/rfc/rfc8446.html"}
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "URI, HTTP message và TLS connection là các boundary khác nhau trong cùng request.",
+      "analogy": "Địa chỉ gói hàng, nội dung phiếu gửi và phong bì niêm phong không phải một lớp.",
+      "scenario": "Browser nhận 404 qua HTTPS và người học kết luận TLS đã thất bại.",
+      "question": "Lỗi 404 thuộc boundary nào, và TLS bảo vệ đoạn nào?",
+      "fallback": "Nếu server gửi được status code, điều gì cho biết kênh đã truyền dữ liệu?",
+      "points": [
+        {"t": "HTTP response có status code mô tả kết quả xử lý request.", "src": "https://www.rfc-editor.org/rfc/rfc9110.html"},
+        {"t": "TLS bảo vệ communication giữa client và server, không quyết định tài nguyên có tồn tại.", "src": "https://www.rfc-editor.org/rfc/rfc8446.html"}
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "URI có scheme, authority, path và query; request/response có start line, headers và body tùy message.",
+      "analogy": "Một lá thư có địa chỉ, nội dung yêu cầu, metadata và phần đính kèm.",
+      "scenario": "Một người coi query string là HTTP header.",
+      "question": "Hãy phân loại các phần của URL và HTTP request.",
+      "fallback": "Thông tin nào nằm trong URI, thông tin nào nằm trong header field?",
+      "points": [
+        {"t": "HTTP-related URI schemes gồm http và https, còn URI reference có authority, path và query components.", "src": "https://www.rfc-editor.org/rfc/rfc9110.html"},
+        {"t": "HTTP/1.1 message syntax gồm request line/status line, fields và message body.", "src": "https://www.rfc-editor.org/rfc/rfc9112.html"}
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Client tạo request tới origin server, server parse request rồi trả response với status, fields và content.",
+      "analogy": "Khách gửi phiếu đến đúng quầy, nhân viên xử lý rồi trả phiếu kết quả.",
+      "scenario": "Một sơ đồ ghi response đến trước request hoặc đặt TLS sau khi body đã truyền.",
+      "question": "Theo dấu thứ tự chính của HTTPS request.",
+      "fallback": "Client cần thiết lập kênh bảo vệ trước khi gửi HTTP message nào?",
+      "points": [
+        {"t": "Client constructs request, server parses it, interprets semantics và responds with response message.", "src": "https://www.rfc-editor.org/rfc/rfc9110.html"},
+        {"t": "TLS handshake thiết lập state để các application messages đi qua kênh được bảo vệ.", "src": "https://www.rfc-editor.org/rfc/rfc8446.html"}
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Status code, headers và connection failure là feedback giúp client biết request đã xảy ra thế nào.",
+      "analogy": "Phiếu trả lời có mã trạng thái, ghi chú và dấu hiệu thư bị trả lại.",
+      "scenario": "Client retry mọi 404 như thể đó là timeout.",
+      "question": "Phân biệt feedback của HTTP với feedback của transport/TLS.",
+      "fallback": "404 đã là response hợp lệ hay là không mở được connection?",
+      "points": [
+        {"t": "Status code mô tả kết quả của request, như 200 hoặc 404 trong HTTP semantics.", "src": "https://www.rfc-editor.org/rfc/rfc9110.html"},
+        {"t": "HTTP/1.1 có các phần failures and timeouts và TLS connection initiation/closure riêng với status response.", "src": "https://www.rfc-editor.org/rfc/rfc9112.html"}
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Kiểm tra URI, status và TLS boundary theo thứ tự giúp khoanh lỗi nhanh hơn việc đổi mọi cấu hình.",
+      "analogy": "Xác nhận địa chỉ, biên nhận và phong bì trước khi thay cả hệ thống giao hàng.",
+      "scenario": "Một team thấy 404 nên đổi certificate và reverse proxy.",
+      "question": "Phép kiểm nhỏ nào phân biệt sai path với lỗi TLS?",
+      "fallback": "Có response status thì certificate handshake đã hoàn tất chưa?",
+      "points": [
+        {"t": "HTTP response có status code và fields để client hiểu kết quả xử lý.", "src": "https://www.rfc-editor.org/rfc/rfc9110.html"},
+        {"t": "TLS bảo vệ tính bí mật, toàn vẹn và chống giả mạo message trong communication.", "src": "https://www.rfc-editor.org/rfc/rfc8446.html"}
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Trong https://www.example.net/news?id=42, phần nào là query component?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "opts": [
+        ["https", "Đó là scheme."],
+        ["www.example.net", "Đó là authority."],
+        ["/news", "Đó là path."],
+        ["id=42", ""]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Browser nhận 404 Not Found qua HTTPS. Kết luận nào đúng?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "opts": [
+        ["TLS chắc chắn không chạy.", "Có response status qua HTTPS không chứng minh TLS thất bại."],
+        ["HTTP đã nhận và xử lý request, nhưng resource không được tìm thấy.", ""],
+        ["DNS đã trả HTML.", "DNS lookup xảy ra trước HTTP response."],
+        ["Client chưa gửi request.", "Response 404 gắn với một request đã xử lý."]
+      ],
+      "right": 1
+    },
+    {
+      "q": "HTTP request thường mang những phần nào trong HTTP/1.1 syntax?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9112.html",
+      "opts": [
+        ["Chỉ body, không có method.", "Request line chứa method và target."],
+        ["Chỉ TLS certificate.", "Certificate thuộc TLS, không phải toàn bộ HTTP request."],
+        ["Request line, fields và có thể có message body.", ""],
+        ["Chỉ IP packet.", "Packet là đơn vị network layer."]
+      ],
+      "right": 2
+    },
+    {
+      "q": "TLS 1.3 được dùng ở boundary nào trong HTTPS?",
+      "src": "https://www.rfc-editor.org/rfc/rfc8446.html",
+      "opts": [
+        ["Để chọn file HTML trên server.", "Đó là trách nhiệm application."],
+        ["Để thay DNS bằng HTTP.", "DNS và HTTP vẫn là các protocol riêng."],
+        ["Để mã hóa và bảo vệ application communication giữa client/server.", ""],
+        ["Để đặt status code 404.", "Status code do HTTP semantics."]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Khi phân tích lỗi HTTPS, thứ tự kiểm tra nào giúp giữ boundary rõ nhất?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9110.html",
+      "opts": [
+        ["Đổi mọi certificate trước khi đọc response.", "Bạn đang sửa TLS khi chưa biết có response."],
+        ["Xóa DNS cache rồi kết luận application.", "DNS cache không giải thích mọi HTTP status."],
+        ["Kiểm tra CSS trước network.", "CSS không cho biết request đã tới server."],
+        ["Xác nhận DNS/connection/TLS, rồi đọc URI, status và headers.", ""]
+      ],
+      "right": 3
+    }
+  ],
+  "plan": {
+    "context": "CNP3 HTTP, RFC 9110 semantics, RFC 9112 HTTP/1.1 và RFC 8446 TLS 1.3.",
+    "goal": "Sau 7 ngày, phân tích URI, request/response và phân biệt HTTP error với lỗi connection/TLS.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn đã biết URL, DNS và TCP ở mức nhập môn.",
+    "sample": [
+      {"task": "Tách một URI thành scheme, authority, path và query.", "criterion": "Bạn gắn đúng từng phần.", "avoid": "Đừng gọi query là header."},
+      {"task": "Vẽ HTTP request line, fields và body.", "criterion": "Phân biệt được message parts.", "avoid": "Đừng vẽ IP packet như HTTP request."},
+      {"task": "Vẽ HTTP response với status, fields và body.", "criterion": "Giải thích được 200 và 404.", "avoid": "Đừng coi 404 là timeout."},
+      {"task": "Đọc RFC 8446 abstract và vẽ TLS boundary.", "criterion": "Nêu được eavesdropping, tampering và forgery.", "avoid": "Đừng nói TLS chọn resource."},
+      {"task": "Theo dấu một HTTPS request từ DNS tới response.", "criterion": "Có thứ tự connection, TLS, HTTP.", "avoid": "Đừng đặt TLS sau HTTP body."},
+      {"task": "Chẩn đoán case 404 và case certificate failure.", "criterion": "Tách được application status và TLS failure.", "avoid": "Đừng retry mọi lỗi như nhau."},
+      {"task": "Tự phân tích URL news?id=42 rồi trả Level 2.", "criterion": "Giải thích được boundary và feedback.", "avoid": "Đừng xem đáp án trước khi tự trả lời."}
+    ]
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "title": "Mô hình năm lớp",
+  "heading": "Nhìn mạng như năm dịch vụ nối tiếp",
+  "lead": "Bạn sẽ phân biệt năm lớp CNP3, đơn vị dữ liệu của từng lớp và cách một HTTP request đi xuống rồi đi lên trong stack.",
+  "subject": "five-layer computer networking model for a complete beginner",
+  "slug": "05-five-layer-model",
+  "source": {
+    "label": "CNP3 — The reference models and Applications",
+    "revision": "Third-edition online text; accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"
+  },
+  "station1": {
+    "learn_first": [
+      "CNP3 dùng năm lớp: application, transport, network, datalink và physical.",
+      "Mỗi lớp trao đổi một đơn vị chính: application data, segment, packet, frame hoặc bits.",
+      "Transport nối nhu cầu của application với dịch vụ network; lớp thấp hơn phục vụ truyền qua các link."
+    ],
+    "skip": [
+      "Bỏ qua việc học thuộc mọi protocol trong mỗi lớp.",
+      "Bỏ qua chi tiết OSI bảy lớp và TCP internals cho tới khi hiểu service boundary của năm lớp."
+    ],
+    "exercise": "Vẽ năm lớp từ dưới lên. Với một HTTP request, ghi đơn vị dữ liệu sau mỗi lần đi xuống: application data, segment, packet, frame và bits. Vẽ chiều đi lên ở host nhận."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Reference model giảm độ phức tạp bằng cách mô tả services và protocol theo lớp thay vì coi mạng là một khối.",
+      "analogy": "Một dây chuyền chia việc thành năm trạm, mỗi trạm có đầu vào và đầu ra rõ ràng.",
+      "scenario": "Một người cố giải thích timeout bằng một câu rằng Internet bị hỏng mà không nói lớp nào chịu trách nhiệm.",
+      "question": "Mô hình năm lớp giúp bạn phân tích một networked application như thế nào? Vì sao service boundary làm chẩn đoán dễ hơn?",
+      "fallback": "Hãy hỏi mỗi lớp cung cấp gì cho lớp trên và nhận gì từ lớp dưới.",
+      "points": [
+        {"t": "Reference models được đề xuất để tạo cách mô tả protocol và services khi computer networks ngày càng phức tạp.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"},
+        {"t": "Mô hình năm lớp của CNP3 là một phiên bản giản lược của OSI reference model.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"}
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Mỗi lớp có một service boundary và đơn vị dữ liệu riêng; application không cần biết physical layer truyền bit bằng tín hiệu nào.",
+      "analogy": "Bộ phận nội dung không cần biết xe tải dùng động cơ nào, nhưng cần biết hợp đồng giao hàng của bộ phận vận chuyển.",
+      "scenario": "Một bạn nói transport layer tạo packet và physical layer định tuyến packet tới server.",
+      "question": "Hãy chỉ ra boundary và đơn vị của application, transport, network, datalink và physical. Lớp nào tạo packet và lớp nào truyền bits?",
+      "fallback": "Ghép từng lớp với một danh từ: SDU, segment, packet, frame hoặc bit.",
+      "points": [
+        {"t": "CNP3 định nghĩa application entities exchange SDUs, transport exchange segments, network exchange packets, datalink exchange frames và physical exchange bits.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"},
+        {"t": "Physical layer truyền tín hiệu giữa các thiết bị trực tiếp nối qua physical medium.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"}
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Application chứa cơ chế và dữ liệu của ứng dụng; transport phân biệt flow; network đi qua router; datalink và physical xử lý link.",
+      "analogy": "Nội dung, dịch vụ giao hàng, bản đồ liên vùng, tuyến phố và mặt đường là năm phần khác nhau của một chuyến gửi.",
+      "scenario": "Một developer gắn HTTP, TCP, IP, Ethernet và tín hiệu điện vào cùng một lớp vì chúng đều xuất hiện trong một request.",
+      "question": "Phân loại HTTP, TCP, IP, Ethernet/frame và bits theo năm lớp. Mỗi phần giải quyết bài toán nào?",
+      "fallback": "Protocol nào phục vụ application message, protocol nào phân biệt flow, và phần nào phục vụ một link trực tiếp?",
+      "points": [
+        {"t": "Transport layer phân biệt nhiều communication flows giữa cùng host và trao đổi segments; TCP và UDP là hai transport phổ biến.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"},
+        {"t": "Network layer trao đổi packets qua routers, còn datalink layer trao đổi frames giữa thiết bị trực tiếp.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"}
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Khi gửi, dữ liệu đi từ application xuống physical qua các lớp; khi nhận, các lớp xử lý theo chiều ngược lại để ứng dụng nhận SDU.",
+      "analogy": "Đóng gói từ hộp nhỏ thành kiện lớn khi gửi và tháo từng lớp bao bì khi nhận.",
+      "scenario": "Một người nghĩ server nhận bits rồi đưa thẳng bits cho HTTP handler.",
+      "question": "Theo dấu một HTTP request từ application data đến bits và trở lại application data ở server. Mỗi lớp chuyển gì cho lớp kế tiếp?",
+      "fallback": "Sau khi physical khôi phục bits, lớp nào gom bits thành frame và lớp nào lấy packet ra?",
+      "points": [
+        {"t": "Transport segment được vận chuyển bên trong một hoặc nhiều packets; packet được datalink vận chuyển bên trong một hoặc nhiều frames.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"},
+        {"t": "Application layer trao đổi Application Data Unit hoặc Service Data Unit, là dữ liệu mà ứng dụng cần.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"}
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Một lớp có thể cung cấp reliability hoặc không; mô hình giúp đặt feedback như retransmission và congestion control vào đúng lớp.",
+      "analogy": "Một trạm có thể kiểm đếm kiện, trạm khác điều chỉnh nhịp xe; không phải trạm nào cũng chịu toàn bộ kết quả giao hàng.",
+      "scenario": "Một bạn nói physical layer đã truyền bits nên TCP không cần theo dõi delivery.",
+      "question": "Mô hình năm lớp giúp bạn phân biệt feedback của datalink, transport và network ra sao? Vì sao không thể gán reliability cho mọi lớp?",
+      "fallback": "Hãy đặt lỗi mất frame, mất packet và mất stream vào lớp có đủ thông tin để phản hồi.",
+      "points": [
+        {"t": "Datalink layers có thể cung cấp reliable delivery hoặc không; physical service thường unreliable.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"},
+        {"t": "TCP cung cấp reliable connection-oriented bytestream, trong khi UDP cung cấp unreliable connection-less transport service.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"}
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Năm lớp là điểm đòn bẩy cho việc học và chẩn đoán: một thay đổi ở layer interface có thể giải thích nhiều protocol mà không cần học toàn bộ implementation.",
+      "analogy": "Một sơ đồ điện có các tầng rõ ràng giúp đổi một module mà không phải tháo cả ngôi nhà.",
+      "scenario": "Một team đổi Wi-Fi sang Ethernet và định sửa code HTTP vì nghĩ application phụ thuộc vào medium.",
+      "question": "Điểm đòn bẩy của layering giúp team tránh thay đổi không cần thiết thế nào? Khi debug, bạn sẽ bắt đầu từ layer nào dựa trên bằng chứng?",
+      "fallback": "Nếu HTTP message không đổi nhưng frame không đến, boundary nào đang bị nghi ngờ?",
+      "points": [
+        {"t": "Reference model hỗ trợ mô tả riêng từng protocol/service để giảm độ phức tạp của mạng.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"},
+        {"t": "Application protocols trao đổi messages qua các underlying layers, nên developer có thể nhìn query/response mà không xử lý trực tiếp tín hiệu.", "src": "https://beta.computer-networking.info/syllabus/default/principles/transport.html"}
+      ]
+    }
+  ],
+  "level2": [
+    {"q": "Thứ tự năm lớp từ trên xuống dưới trong CNP3 là gì?", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html", "opts": [["Application, transport, network, datalink, physical.", ""], ["Physical, datalink, application, network, transport.", "Bạn đang đảo chiều và trộn vị trí application/network."], ["Application, network, transport, physical, datalink.", "Transport nằm giữa application và network trong mô hình này."], ["Transport, application, network, datalink, physical.", "Application là lớp trên transport." ]], "right": 0},
+    {"q": "Đơn vị nào thuộc transport layer?", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html", "opts": [["Bits.", "Bits thuộc physical layer."], ["Segments.", ""], ["Frames.", "Frames thuộc datalink layer."], ["Packets.", "Packets thuộc network layer." ]], "right": 1},
+    {"q": "Một packet được chuyển qua router. Lớp nào chịu trách nhiệm chính cho việc đi giữa các mạng?", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html", "opts": [["Application layer.", "Application trao đổi dữ liệu, không chọn đường liên mạng."], ["Transport layer.", "Transport phân biệt flow và cung cấp end-to-end service."], ["Physical layer.", "Physical truyền bits trên link, không chọn route."], ["Network layer.", "" ]], "right": 3},
+    {"q": "Phát biểu nào đúng về TCP và UDP trong mô hình năm lớp?", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html", "opts": [["Cả hai đều là physical protocols.", "Cả hai là transport protocols."], ["TCP reliable connection-oriented; UDP unreliable connection-less.", ""], ["TCP tạo frame; UDP tạo bits.", "Frame và bits thuộc các lớp thấp hơn."], ["UDP luôn bảo đảm delivery đúng thứ tự.", "Mô hình mô tả UDP là unreliable connection-less service." ]], "right": 1},
+    {"q": "Nếu server nhận được bits nhưng HTTP handler không nhận request, cách suy luận nào tốt nhất?", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html", "opts": [["Physical layer chắc chắn hỏng vì HTTP không liên quan network.", "Bits đã đến nên cần theo dõi các lớp phía trên."], ["Chỉ tăng bit rate của link.", "Tốc độ link không chứng minh frame/packet/application đã xử lý đúng."], ["Theo dấu từ physical lên datalink, network, transport rồi application.", ""], ["Bỏ qua transport vì HTTP trực tiếp dùng frame.", "HTTP dùng underlying layers, gồm transport." ]], "right": 2}
+  ],
+  "plan": {
+    "context": "CNP3 The reference models và Applications/transport.",
+    "goal": "Sau 7 ngày, bạn có thể vẽ năm lớp, gắn đúng đơn vị dữ liệu và dùng service boundary để giải thích một request hoặc lỗi mạng.",
+    "time": "45 phút mỗi ngày trong 7 ngày; điều chỉnh theo mục tiêu thực tế của bạn.",
+    "known": "Bạn biết HTTP cơ bản nhưng còn lẫn packet, frame, segment và bits.",
+    "sample": [
+      {"task": "Viết năm lớp theo thứ tự từ application đến physical.", "criterion": "Bạn đặt đúng tên và mục tiêu tổng quát của từng lớp.", "avoid": "Đừng thêm OSI session hoặc presentation vào mô hình năm lớp."},
+      {"task": "Lập bảng lớp và đơn vị dữ liệu.", "criterion": "Bạn ghép đúng SDU/application data, segment, packet, frame và bits.", "avoid": "Đừng dùng packet để chỉ mọi đơn vị mạng."},
+      {"task": "Phân loại HTTP, TCP, IP, Ethernet và bits.", "criterion": "Mỗi mục có lớp và một lý do rõ.", "avoid": "Đừng suy ra lớp chỉ từ việc protocol xuất hiện trong cùng request."},
+      {"task": "Vẽ chiều đi xuống của GET /.", "criterion": "Flow chuyển đúng từ application data tới bits.", "avoid": "Đừng để application tạo trực tiếp frame."},
+      {"task": "Vẽ chiều đi lên ở host nhận.", "criterion": "Bạn mô tả được từng lớp mở hoặc xử lý phần của mình.", "avoid": "Đừng giao bits thẳng cho HTTP handler."},
+      {"task": "Dựng một lỗi giả định ở transport hoặc link.", "criterion": "Bạn chọn bằng chứng phù hợp với layer thay vì sửa toàn bộ stack.", "avoid": "Đừng đổi application code khi chưa kiểm tra boundary thấp hơn."},
+      {"task": "Tự trả lời sáu lăng kính và năm câu Level 2.", "criterion": "Bạn dùng mô hình để giải thích purpose, boundary, parts, flow, feedback và leverage.", "avoid": "Đừng mở rộng sang implementation chi tiết ngoài nguồn."}
+    ]
+  }
+}

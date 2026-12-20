@@ -1,0 +1,295 @@
+{
+  "title": "Routing protocols và BGP",
+  "heading": "Hiểu route selection từ bảng nhỏ tới Internet",
+  "lead": "Bạn sẽ phân biệt static và dynamic routing, áp dụng longest-prefix match và nhìn BGP như trao đổi reachability có policy.",
+  "subject": "computer networking: routing protocols and BGP",
+  "slug": "07-routing-protocols-and-bgp",
+  "source": {
+    "label": "RFC 4271 — BGP-4",
+    "revision": "RFC 1812, RFC 4271 và RFC 4632, đọc ngày 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://www.rfc-editor.org/rfc/rfc4271.html"
+  },
+  "station1": {
+    "learn_first": [
+      "Static route do người quản trị đặt; dynamic protocol trao đổi reachability để router học route.",
+      "Longest-prefix match chọn prefix cụ thể hơn trong các route khớp destination.",
+      "BGP trao đổi prefix và AS path giữa Autonomous Systems, còn policy ảnh hưởng route được chọn."
+    ],
+    "skip": [
+      "Bỏ qua chi tiết timer và attribute đầy đủ của BGP; tập trung vào boundary, prefix và policy.",
+      "Bỏ qua cấu hình vendor và lab Internet thật."
+    ],
+    "exercise": "Tạo một routing table có hai prefix chồng lấn và một AS path. Chọn route cho ba destination rồi giải thích policy có thể thay đổi lựa chọn ra sao."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Routing protocol trao đổi reachability để router có thể xây dựng forwarding decision giữa các mạng.",
+      "analogy": "Các trạm chia sẻ bản đồ đường đi để hàng hóa không phải đoán tuyến.",
+      "scenario": "Một bạn nói dynamic routing chỉ là cách viết nhiều static route tự động.",
+      "question": "Routing protocols giải quyết vấn đề gì mà static route không giải quyết tốt?",
+      "fallback": "Hãy xét topology thay đổi và thông tin mà router cần cập nhật.",
+      "points": [
+        {
+          "t": "Router cần thông tin reachability để forwarding.",
+          "src": "https://www.rfc-editor.org/rfc/rfc1812.html#section-5.2"
+        },
+        {
+          "t": "BGP trao đổi network reachability information giữa các hệ thống.",
+          "src": "https://www.rfc-editor.org/rfc/rfc4271.html#section-1"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "BGP là inter-Autonomous System routing protocol, còn policy thuộc miền quản trị của hệ thống nói chuyện.",
+      "analogy": "Mỗi công ty có bản đồ nội bộ và quy tắc khi trao đổi với công ty khác.",
+      "scenario": "Một đội coi BGP là giao thức chọn route ngắn nhất trên toàn Internet.",
+      "question": "Boundary của BGP là gì, và vì sao policy của AS quan trọng?",
+      "fallback": "Hãy tách thông tin reachability khỏi quyền quyết định của mỗi miền quản trị.",
+      "points": [
+        {
+          "t": "BGP là inter-Autonomous System routing protocol.",
+          "src": "https://www.rfc-editor.org/rfc/rfc4271.html#section-1"
+        },
+        {
+          "t": "BGP hỗ trợ policy decisions ở cấp AS.",
+          "src": "https://www.rfc-editor.org/rfc/rfc4271.html#section-1"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Route gồm destination prefix và thông tin như next hop; BGP thêm AS path và các thuộc tính policy.",
+      "analogy": "Một dòng bản đồ có vùng đích, trạm kế tiếp và lịch sử các công ty đã đi qua.",
+      "scenario": "Người học chỉ lưu destination address mà không lưu prefix length hoặc next hop.",
+      "question": "Các thành phần nào cần để forwarding và route policy có ý nghĩa?",
+      "fallback": "Hãy so sánh một destination cụ thể với prefix và next hop của nó.",
+      "points": [
+        {
+          "t": "BGP quảng bá destinations dưới dạng IP prefix.",
+          "src": "https://www.rfc-editor.org/rfc/rfc4271.html#section-1"
+        },
+        {
+          "t": "AS path cho biết danh sách AS mà reachability information traverses.",
+          "src": "https://www.rfc-editor.org/rfc/rfc4271.html#section-1"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Router nhận route, so khớp destination với prefix, chọn route và chuyển packet tới next hop.",
+      "analogy": "Trạm tra vùng giao hàng, chọn tuyến cụ thể nhất rồi chuyển kiện cho trạm kế.",
+      "scenario": "Một router chọn route /8 dù đã có route /16 khớp destination.",
+      "question": "Hãy mô tả flow từ route advertisement tới forwarding decision và áp dụng longest-prefix match.",
+      "fallback": "Hãy viết các prefix cạnh nhau và đếm số bit khớp.",
+      "points": [
+        {
+          "t": "Router examines destination IP to determine forwarding.",
+          "src": "https://www.rfc-editor.org/rfc/rfc1812.html#section-5.2.1"
+        },
+        {
+          "t": "CIDR dùng prefix và prefix length để biểu diễn destination set.",
+          "src": "https://www.rfc-editor.org/rfc/rfc4632.html#section-5"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Dynamic routing cập nhật reachability khi topology hoặc advertisement thay đổi; route cũ có thể bị rút.",
+      "analogy": "Bản đồ được sửa khi một cây cầu đóng và các trạm thông báo tuyến mới.",
+      "scenario": "Một team giữ route đã học dù neighbor đã rút prefix.",
+      "question": "Trạng thái route thay đổi thế nào trong dynamic routing, và điều gì cần theo dõi?",
+      "fallback": "Hãy hỏi route đến từ đâu và khi nào nó còn được tin.",
+      "points": [
+        {
+          "t": "BGP exchange reachability information giữa các BGP systems.",
+          "src": "https://www.rfc-editor.org/rfc/rfc4271.html#section-1"
+        },
+        {
+          "t": "Routing information có thể được dùng để prune loops ở cấp AS.",
+          "src": "https://www.rfc-editor.org/rfc/rfc4271.html#section-1"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Giữ rõ longest-prefix match và policy boundary giúp ngăn phần lớn lỗi route selection khó thấy.",
+      "analogy": "Đánh dấu đúng vùng cụ thể trước khi tranh luận tuyến nào nhanh hơn.",
+      "scenario": "Một runbook debug BGP chỉ hỏi route dài nhất mà không xem AS path hoặc policy.",
+      "question": "Một điểm đòn bẩy nào giúp chẩn đoán route sai nhanh hơn?",
+      "fallback": "Hãy kiểm tra theo thứ tự prefix, next hop, AS path và policy.",
+      "points": [
+        {
+          "t": "CIDR loại bỏ class và hỗ trợ prefix aggregation.",
+          "src": "https://www.rfc-editor.org/rfc/rfc4271.html#section-1"
+        },
+        {
+          "t": "AS path hỗ trợ loop pruning và policy decisions.",
+          "src": "https://www.rfc-editor.org/rfc/rfc4271.html#section-1"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Khi có `10.0.0.0/8` và `10.2.0.0/16`, route nào khớp `10.2.3.4` cụ thể hơn?",
+      "src": "https://www.rfc-editor.org/rfc/rfc4632.html#section-5",
+      "opts": [
+        [
+          "`10.0.0.0/8` vì số đầu nhỏ hơn.",
+          "Bạn đang bỏ qua prefix length."
+        ],
+        [
+          "Không route nào vì destination có bốn octet.",
+          "Bạn đang nhầm notation CIDR."
+        ],
+        [
+          "Cả hai luôn gửi packet cùng lúc.",
+          "Bạn chưa biết route selection."
+        ],
+        [
+          "`10.2.0.0/16` vì có prefix length dài hơn.",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Static route có đặc điểm nào?",
+      "src": "https://www.rfc-editor.org/rfc/rfc1812.html#section-7.1",
+      "opts": [
+        [
+          "Luôn chọn route nhanh nhất trên Internet.",
+          "Bạn đang gộp static route với global policy."
+        ],
+        [
+          "Được cấu hình trực tiếp và không tự học từ protocol exchange.",
+          ""
+        ],
+        [
+          "Không có next hop.",
+          "Bạn đang bỏ qua forwarding decision."
+        ],
+        [
+          "Chỉ dùng được cho BGP.",
+          "Bạn đang nhầm static với inter-AS protocol."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "BGP trao đổi điều gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc4271.html#section-1",
+      "opts": [
+        [
+          "MAC table trong mọi LAN.",
+          "Bạn đang nhầm BGP với Ethernet switching."
+        ],
+        [
+          "TLS certificate của endpoint.",
+          "Bạn đang nhầm routing với authentication."
+        ],
+        [
+          "Network reachability information và AS path.",
+          ""
+        ],
+        [
+          "Nội dung HTTP của user.",
+          "Bạn đang nhầm control plane với application payload."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "AS path có ích gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc4271.html#section-1",
+      "opts": [
+        [
+          "Giúp xây graph reachability và prune routing loops ở cấp AS.",
+          ""
+        ],
+        [
+          "Mã hóa packet trên wire.",
+          "Bạn đang nhầm path metadata với encryption."
+        ],
+        [
+          "Đo chính xác latency.",
+          "Bạn đang suy ra metric không có trong nguồn."
+        ],
+        [
+          "Đổi port của TCP.",
+          "Bạn đang nhầm routing với transport."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Vì sao BGP route tốt nhất không nhất thiết là route latency thấp nhất?",
+      "src": "https://www.rfc-editor.org/rfc/rfc4271.html#section-3",
+      "opts": [
+        [
+          "Latency luôn được packet tự đo.",
+          "Bạn đang gán cơ chế không có trong nguồn."
+        ],
+        [
+          "BGP chỉ nhìn MAC address.",
+          "Bạn đang nhầm layer."
+        ],
+        [
+          "BGP không dùng prefix.",
+          "Bạn đang bỏ qua CIDR support."
+        ],
+        [
+          "Route selection còn chịu ảnh hưởng của thuộc tính và policy của AS.",
+          ""
+        ]
+      ],
+      "right": 3
+    }
+  ],
+  "plan": {
+    "context": "RFC 1812, RFC 4271 và RFC 4632 được dẫn trong chương.",
+    "goal": "Sau 7 ngày, bạn chọn route bằng prefix, giải thích static/dynamic routing và mô tả BGP policy boundary.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn đã biết router, forwarding table, IP address và next hop.",
+    "sample": [
+      {
+        "task": "Viết static route cho hai mạng.",
+        "criterion": "Mỗi route có destination và next hop.",
+        "avoid": "Đừng bắt đầu với BGP attributes."
+      },
+      {
+        "task": "Tạo bảng prefix chồng lấn.",
+        "criterion": "Bạn chọn được longest match cho ba destination.",
+        "avoid": "Đừng chọn bằng số octet đầu."
+      },
+      {
+        "task": "Vẽ dynamic routing exchange.",
+        "criterion": "Sơ đồ có advertisement và update.",
+        "avoid": "Đừng gọi mọi update là packet data."
+      },
+      {
+        "task": "Đọc một AS path.",
+        "criterion": "Bạn mô tả được các AS đã đi qua.",
+        "avoid": "Đừng kết luận latency từ AS count."
+      },
+      {
+        "task": "So sánh static với dynamic.",
+        "criterion": "Bạn nêu được trade-off khi topology đổi.",
+        "avoid": "Đừng nói dynamic luôn tốt hơn."
+      },
+      {
+        "task": "Đặt một policy lọc route.",
+        "criterion": "Bạn chỉ ra boundary của AS.",
+        "avoid": "Đừng sửa route thật."
+      },
+      {
+        "task": "Giải tình huống route sai.",
+        "criterion": "Bạn kiểm tra prefix, next hop, AS path và policy theo thứ tự.",
+        "avoid": "Đừng kết luận từ một bảng route thiếu nguồn."
+      }
+    ]
+  }
+}

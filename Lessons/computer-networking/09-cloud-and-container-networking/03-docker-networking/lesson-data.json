@@ -1,0 +1,172 @@
+{
+  "title": "Docker networking",
+  "heading": "Theo dấu traffic giữa host và container",
+  "lead": "Bạn sẽ dùng một kiến trúc frontend–database để phân biệt network namespace, user-defined bridge, DNS theo tên, port publishing và host networking.",
+  "subject": "Docker networking for a web developer",
+  "slug": "03-docker-networking",
+  "source": {
+    "label": "Docker Engine networking documentation",
+    "revision": "Official Docker documentation; accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://docs.docker.com/engine/network/"
+  },
+  "station1": {
+    "learn_first": [
+      "Mỗi container nhìn thấy interface, IP, gateway, routing table và DNS trong network namespace của mình.",
+      "User-defined bridge cung cấp isolation theo mạng và DNS để container gọi nhau bằng tên.",
+      "Port publishing map host port tới container port bằng NAT/PAT và mở đường truy cập bên ngoài host.",
+      "Host network bỏ network isolation nên container dùng trực tiếp network stack của host."
+    ],
+    "skip": [
+      "Bỏ qua overlay, macvlan và Kubernetes trong bài này.",
+      "Không chạy lệnh Docker thật; chỉ mô phỏng flow và chẩn đoán bằng sơ đồ."
+    ],
+    "exercise": "Vẽ `frontend` và `db` trên user-defined bridge `app-net`. Chỉ publish `frontend` từ host `127.0.0.1:8080` tới container port `80`; cho frontend gọi `db:5432` bằng DNS nội bộ. Ghi rõ traffic nào ở trong bridge và traffic nào đi qua host port."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Docker networking cho process trong container một mạng có interface, route, DNS và ranh giới giao tiếp rõ ràng.",
+      "analogy": "Mỗi căn hộ có mạng nội bộ và cửa ra tòa nhà; sống cùng tòa nhà không có nghĩa mọi cửa đều mở ra ngoài.",
+      "scenario": "`frontend` chạy được trong container nhưng người dùng không truy cập được từ máy host. Một thành viên nói container đã có port 80 nên host phải tự thấy nó.",
+      "question": "Hãy giải thích sự khác nhau giữa container port 80 và host port được publish. Vì sao có container port chưa đủ để người dùng bên ngoài host truy cập?",
+      "fallback": "Đặt hai điểm trên sơ đồ: port mà process listen trong container và port mà host công bố ra ngoài.",
+      "points": [
+        {"t": "Container chỉ nhìn thấy interface, IP, gateway, routing table và DNS trong network namespace của nó.", "src": "https://docs.docker.com/engine/network"},
+        {"t": "`--publish`/`-p` làm port container khả dụng ngoài host bằng ánh xạ tới host IP/port.", "src": "https://docs.docker.com/engine/network/port-publishing"}
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "User-defined bridge là boundary giữa các container cùng mạng; host port là boundary khác để traffic từ ngoài vào.",
+      "analogy": "Một hành lang nội bộ nối các phòng, còn cửa chính có địa chỉ riêng cho khách bên ngoài.",
+      "scenario": "Bạn publish cả `frontend:80` và `db:5432` ra mọi địa chỉ host vì muốn frontend kết nối database dễ hơn.",
+      "question": "Thiết kế boundary nào cho phép frontend gọi database nhưng không biến database thành dịch vụ công khai?",
+      "fallback": "Hãy đặt frontend và db cùng user-defined bridge rồi chỉ hỏi: connection database có cần đi qua host port không?",
+      "points": [
+        {"t": "User-defined bridge giới hạn giao tiếp vào các container được nối vào cùng mạng và hỗ trợ giao tiếp theo tên.", "src": "https://docs.docker.com/engine/network/drivers/bridge"},
+        {"t": "Port publishing đưa container port ra host và có thể làm port khả dụng với bên ngoài host, nên cần chọn bind address phù hợp.", "src": "https://docs.docker.com/engine/network/port-publishing"}
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Network namespace, bridge, embedded DNS, host port và container port có trách nhiệm khác nhau.",
+      "analogy": "Namespace là căn hộ, bridge là hành lang, DNS là bảng tên, còn port publishing là cửa ra phố.",
+      "scenario": "Một bạn sửa `/etc/hosts` trên host để frontend gọi `db`, rồi kết luận Docker DNS bị hỏng.",
+      "question": "Gán trách nhiệm cho network namespace, user-defined bridge và Docker embedded DNS. Thành phần nào giúp `frontend` phân giải tên `db`?",
+      "fallback": "Phân biệt nơi process chạy, mạng mà container tham gia và cơ chế đổi tên thành IP.",
+      "points": [
+        {"t": "Container trên custom network dùng Docker embedded DNS để phân giải container name, thường qua `127.0.0.11`.", "src": "https://docs.docker.com/engine/network"},
+        {"t": "User-defined bridge cung cấp automatic DNS resolution giữa container bằng name hoặc alias.", "src": "https://docs.docker.com/engine/network/drivers/bridge"}
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Request từ host đi qua published host port và NAT/PAT tới container port; request frontend tới db đi theo bridge và DNS nội bộ.",
+      "analogy": "Khách ngoài gọi số cửa chính rồi được dẫn vào phòng, còn hai phòng trong nhà gọi nhau bằng bảng tên nội bộ.",
+      "scenario": "Người dùng gọi `localhost:8080`, nhưng frontend gọi `localhost:5432` để tìm database trong container.",
+      "question": "Theo dấu hai flow `host:8080 → frontend:80` và `frontend → db:5432`. Vì sao `localhost` trong frontend không đồng nghĩa với host?",
+      "fallback": "Ghi network namespace ở mỗi đầu mút trước khi đặt `localhost` vào sơ đồ.",
+      "points": [
+        {"t": "`-p 8080:80` map TCP port 8080 trên host tới port 80 trong container.", "src": "https://docs.docker.com/engine/network/port-publishing"},
+        {"t": "Container trên custom network có thể gọi container khác bằng service/container name thay vì dựa vào `localhost`.", "src": "https://docs.docker.com/compose/how-tos/networking/"}
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "`docker network inspect`, DNS lookup và connection test là feedback để phân biệt lỗi name resolution, membership, route hay port publishing.",
+      "analogy": "Trước khi sửa đường, kiểm tra danh sách tuyến, bảng tên và cổng đang mở để biết lỗi nằm ở đâu.",
+      "scenario": "Frontend báo `db:5432` timeout. Nhóm mở thêm `-p 5432:5432` ngay mà chưa biết frontend và db có cùng mạng không.",
+      "question": "Bạn sẽ kiểm tra theo thứ tự nào để phân biệt db chưa cùng network, DNS không phân giải được tên, process không listen, hay host port không liên quan?",
+      "fallback": "Bắt đầu ở connection nội bộ frontend→db rồi mới kiểm tra flow từ host; port publishing không chữa được membership sai.",
+      "points": [
+        {"t": "Container chỉ giao tiếp trực tiếp theo bridge khi được nối vào cùng mạng; custom network tạo boundary rõ hơn default bridge.", "src": "https://docs.docker.com/engine/network/drivers/bridge"},
+        {"t": "Docker cung cấp `docker network inspect` để xem network và container attachment trong ví dụ bridge.", "src": "https://docs.docker.com/engine/network/drivers/bridge"}
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Chọn user-defined bridge và bind published port vào localhost có thể giảm exposure mà không đổi code ứng dụng.",
+      "analogy": "Đổi cửa chính từ mở ra toàn phố thành chỉ mở cho người trong tòa nhà, trong khi các phòng vẫn nói chuyện bình thường.",
+      "scenario": "Để chữa lỗi truy cập từ host, bạn chuyển cả stack sang `network_mode: host` và vô tình bỏ isolation.",
+      "question": "So sánh đòn bẩy nhỏ `127.0.0.1:8080:80` với thay đổi lớn `host network`. Khi nào mỗi lựa chọn làm thay đổi boundary?",
+      "fallback": "Hỏi xem mục tiêu là đổi nơi bind host port hay bỏ hẳn network isolation của container.",
+      "points": [
+        {"t": "Bind published port vào `127.0.0.1` chỉ cho Docker host truy cập port đó.", "src": "https://docs.docker.com/engine/network/port-publishing"},
+        {"t": "Host network loại bỏ network isolation giữa container và Docker host.", "src": "https://docs.docker.com/engine/network/drivers/host"}
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "`frontend` gọi `db:5432` thành công trên user-defined bridge nhưng máy khác không truy cập được database. Kết luận nào hợp lý nhất?",
+      "src": "https://docs.docker.com/engine/network/drivers/bridge",
+      "opts": [
+        ["DNS nội bộ và bridge đang phục vụ flow giữa hai container; database chưa cần published port để frontend gọi.", ""],
+        ["Database chắc chắn đang public trên Internet.", "Bạn đã nhầm khả năng truy cập nội bộ với port được publish ra ngoài."],
+        ["Cần đổi sang host network để DNS hoạt động.", "Bạn đang mở rộng boundary thay vì kiểm tra flow nội bộ."],
+        ["Port 5432 của host tự động được mở vì process listen trong container.", "Container port và host published port là hai điểm khác nhau."]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Bạn chạy `-p 127.0.0.1:8080:80`. Máy laptop gọi được, máy khác trong LAN không gọi được. Đọc điều này thế nào?",
+      "src": "https://docs.docker.com/engine/network/port-publishing",
+      "opts": [
+        ["Container không có IP.", "Bind address của host không cho biết container có IP hay không."],
+        ["Port đã bind vào loopback của host nên chỉ host đó được truy cập.", ""],
+        ["Bridge luôn chặn mọi traffic nội bộ.", "Bạn đã bỏ qua rằng các container cùng bridge vẫn có thể giao tiếp."],
+        ["DNS embedded phải trả về localhost.", "DNS container không quyết định bind address của host port."]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Frontend báo `getaddrinfo ENOTFOUND db`, còn hai container không cùng user-defined network. Kiểm tra nào có giá trị đòn bẩy nhất trước?",
+      "src": "https://docs.docker.com/engine/network/drivers/bridge",
+      "opts": [
+        ["Publish database port ra Internet.", "Bạn đang chữa DNS nội bộ bằng thay đổi exposure."],
+        ["Đổi mọi URL thành `localhost`.", "Trong mỗi container, localhost trỏ về chính container đó."],
+        ["Kiểm tra network attachment và nối hai container vào cùng custom bridge.", ""],
+        ["Tắt firewall host ngay.", "Chưa có bằng chứng flow đã đi tới firewall host."]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Khi chuyển container sang host network, điều gì thay đổi quan trọng?",
+      "src": "https://docs.docker.com/engine/network/drivers/host",
+      "opts": [
+        ["Docker embedded DNS luôn được cải thiện.", "Host network không phải cơ chế DNS."],
+        ["Mọi container tự động có thể gọi nhau bằng service name.", "Bạn đang trộn host network với user-defined bridge DNS."],
+        ["Port publishing trở nên bắt buộc để host truy cập.", "Host network dùng trực tiếp host stack nên port mapping không còn là điểm chính."],
+        ["Container dùng trực tiếp network stack của host và mất network isolation.", ""]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Một service chạy trên default `bridge` gọi container bằng tên tự đặt nhưng không phân giải được. Hướng giải thích nào phù hợp?",
+      "src": "https://docs.docker.com/engine/network/drivers/bridge",
+      "opts": [
+        ["Container name chỉ có tác dụng khi publish port.", "Name resolution và port publishing là hai cơ chế khác nhau."],
+        ["Default bridge có hạn chế DNS theo tên; user-defined bridge cung cấp automatic name resolution.", ""],
+        ["Cần đổi TCP sang UDP.", "Protocol transport không giải thích service-name DNS ở đây."],
+        ["Host file của máy người dùng phải chứa tên container.", "DNS này được xử lý trong network context của container."]
+      ],
+      "right": 1
+    }
+  ],
+  "plan": {
+    "context": "Bạn đã biết IP, DNS, port, NAT và container ở mức nhập môn.",
+    "goal": "Sau 7 ngày, bạn vẽ được flow Docker host–container–container và chẩn đoán được lỗi boundary, DNS hoặc port publishing.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn đã học bridge, port publishing và Docker network overview ở mức khái niệm.",
+    "sample": [
+      {"task": "Đọc Docker networking overview và vẽ network namespace của một container.", "criterion": "Sơ đồ có interface, IP, gateway, route table và DNS.", "avoid": "Không gán network namespace cho host port."},
+      {"task": "So sánh default bridge với user-defined bridge.", "criterion": "Nêu được khác biệt về isolation và name resolution.", "avoid": "Không dựa vào legacy link để giải thích DNS hiện đại."},
+      {"task": "Vẽ flow `127.0.0.1:8080 → frontend:80`.", "criterion": "Đặt đúng host bind, NAT/PAT và container port.", "avoid": "Không coi container port tự động là host port."},
+      {"task": "Vẽ flow `frontend → db:5432` trên `app-net`.", "criterion": "Dùng service/container name và không publish database.", "avoid": "Không dùng localhost để nối hai container."},
+      {"task": "Chẩn đoán case `ENOTFOUND db`.", "criterion": "Kiểm tra network membership và DNS trước exposure.", "avoid": "Không mở tất cả port để thử ngẫu nhiên."},
+      {"task": "So sánh bind localhost với host network.", "criterion": "Giải thích được thay đổi boundary và trade-off isolation.", "avoid": "Không coi host network là cách sửa DNS mặc định."},
+      {"task": "Tự trình bày sơ đồ và làm Level 2.", "criterion": "Theo dấu được cả hai flow và chọn kiểm tra nhỏ nhất phù hợp.", "avoid": "Không coi mô phỏng là bằng chứng production deployment."}
+    ]
+  }
+}

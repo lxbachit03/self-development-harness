@@ -1,0 +1,297 @@
+{
+  "title": "Networking CLI Tools: đo để định vị lỗi",
+  "heading": "Mỗi lệnh trả lời một câu hỏi khác nhau",
+  "lead": "Bạn sẽ xây một chuỗi kiểm tra nhỏ từ DNS, reachability, route, socket đến HTTP thay vì đoán nguyên nhân.",
+  "subject": "network troubleshooting command line tools for a beginner",
+  "slug": "networking-cli-tools",
+  "source": {
+    "label": "Linux man-pages, BIND 9 documentation, curl manual and Microsoft Learn",
+    "revision": "Official documentation accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://man7.org/linux/man-pages/man8/ping.8.html"
+  },
+  "station1": {
+    "learn_first": [
+      "Bắt đầu bằng câu hỏi và triệu chứng, rồi chọn lệnh có phép đo phù hợp.",
+      "`ping` đo phản hồi ICMP và RTT; nó không chứng minh port TCP hoặc HTTP hoạt động.",
+      "`traceroute` dùng TTL để gợi ý các gateway trên đường đi, còn `ss` cho biết socket và trạng thái cục bộ.",
+      "`dig` kiểm tra DNS, `curl` kiểm tra HTTP, và `Test-NetConnection` gộp một số phép kiểm tra trên Windows."
+    ],
+    "skip": [
+      "Bỏ qua quét dải mạng và các lệnh thu thập dữ liệu ngoài hệ thống bạn được phép kiểm tra.",
+      "Bỏ qua tối ưu shell và cờ hiếm cho đến khi hiểu output cơ bản.",
+      "Bỏ qua kết luận rằng một lệnh thành công đã chứng minh toàn bộ request end-to-end hoạt động."
+    ],
+    "exercise": "Dựng một service local, ghi giả thuyết vì sao không truy cập được, rồi lần lượt dùng `dig`, `ping`, `traceroute`, `ss` và `curl`. Với mỗi lệnh, ghi câu hỏi nó trả lời và một giả thuyết nó chưa loại trừ."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Công cụ chẩn đoán biến một triệu chứng thành bằng chứng có thể so sánh.",
+      "analogy": "Giống bác sĩ chọn nhiệt kế hay ống nghe tùy câu hỏi cần trả lời.",
+      "scenario": "Một đồng nghiệp chạy `ping` thành công rồi kết luận API chắc chắn đang hoạt động.",
+      "question": "Vì sao kết luận đó quá rộng? Hãy nêu phép kiểm tra tiếp theo nếu mục tiêu là biết HTTPS trên một port cụ thể có trả lời hay không.",
+      "fallback": "`ping` và request HTTPS đang kiểm tra hai lớp nào khác nhau?",
+      "points": [
+        {
+          "t": "ping gửi ICMP Echo Request và đo Echo Response hoặc RTT, không phải phép kiểm tra HTTP.",
+          "src": "https://man7.org/linux/man-pages/man8/ping.8.html"
+        },
+        {
+          "t": "curl hoặc Test-NetConnection với port cụ thể có thể kiểm tra bước TCP/HTTP phù hợp hơn.",
+          "src": "https://curl.se/docs/manpage.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Mỗi lệnh chỉ quan sát một phần của hệ thống và có thể bị chặn hoặc không nhận phản hồi.",
+      "analogy": "Một camera nhìn thấy cửa ra vào không chứng minh được căn phòng phía sau không có vấn đề.",
+      "scenario": "`traceroute` hiện dấu `* * *` ở một hop nên bạn khẳng định router đó làm rơi packet.",
+      "question": "Bạn cần giữ những khả năng nào trước khi kết luận? Traceroute thực sự suy ra hop bằng cơ chế nào?",
+      "fallback": "Một gateway có thể chuyển tiếp packet nhưng không gửi ICMP Time Exceeded hay không?",
+      "points": [
+        {
+          "t": "traceroute tăng TTL và chờ ICMP Time Exceeded từ gateway, nên thiếu phản hồi có thể do lọc hoặc policy.",
+          "src": "https://man7.org/linux/man-pages/man8/traceroute.8.html"
+        },
+        {
+          "t": "Kết quả của một công cụ chỉ quan sát đường đi và phản hồi mà nó nhận được, không phải toàn bộ trạng thái của hop.",
+          "src": "https://man7.org/linux/man-pages/man8/traceroute.8.html"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "DNS lookup, route, socket và HTTP response là các phần khác nhau của request.",
+      "analogy": "Một đơn giao hàng cần địa chỉ, tuyến, cửa nhận và biên nhận.",
+      "scenario": "Bạn chỉ chạy `curl` khi một hostname không phân giải được.",
+      "question": "Hãy sắp xếp `dig`, `ping` hoặc `Test-NetConnection`, `ss` và `curl` theo câu hỏi mà chúng trả lời.",
+      "fallback": "Tên chưa đổi thành địa chỉ thì lệnh nào có thể cho bạn bằng chứng trước?",
+      "points": [
+        {
+          "t": "dig interrogates DNS name servers và hiển thị answer được trả về.",
+          "src": "https://bind9.readthedocs.io/en/latest/manpages.html"
+        },
+        {
+          "t": "ss hiển thị socket và trạng thái TCP/UDP cục bộ; curl có thể kiểm tra HTTP.",
+          "src": "https://man7.org/linux/man-pages/man8/ss.8.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Một chuỗi kiểm tra hợp lý đi từ tên, địa chỉ, route và socket đến request ứng dụng.",
+      "analogy": "Bạn xác nhận địa chỉ, con đường, cửa nhà rồi mới hỏi người bên trong.",
+      "scenario": "API trả `connection refused`; bạn tăng timeout rồi thử lại nhiều lần.",
+      "question": "Hãy mô tả luồng điều tra và bằng chứng bạn muốn thu ở từng bước.",
+      "fallback": "`refused` thường cho biết packet đã tới nơi nhưng không có listener phù hợp hay sao?",
+      "points": [
+        {
+          "t": "ss có thể cho biết local listening sockets và trạng thái kết nối.",
+          "src": "https://man7.org/linux/man-pages/man8/ss.8.html"
+        },
+        {
+          "t": "Test-NetConnection hỗ trợ TCP test, route trace và route selection diagnostics.",
+          "src": "https://learn.microsoft.com/en-us/powershell/module/nettcpip/test-netconnection?view=windowsserver2025-ps"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Output của lệnh là phản hồi để cập nhật giả thuyết, không phải đáp án cuối cùng.",
+      "analogy": "Mỗi phép đo là một câu trả lời ngắn trong cuộc hỏi đáp.",
+      "scenario": "`dig` trả một IP cũ nên bạn xóa ngay DNS cache của mọi máy.",
+      "question": "Bạn cần so sánh những gì trước khi đổi hệ thống? Hãy chỉ ra cách dùng server truy vấn hoặc record type để kiểm tra giả thuyết.",
+      "fallback": "Kết quả DNS đến từ resolver nào và có TTL nào cần ghi lại?",
+      "points": [
+        {
+          "t": "dig cho phép hỏi name server và record để quan sát câu trả lời thay vì đoán từ ứng dụng.",
+          "src": "https://bind9.readthedocs.io/en/latest/manpages.html"
+        },
+        {
+          "t": "Một lần đo nên được ghi cùng lệnh, đích và thời điểm để so sánh trước/sau.",
+          "src": "https://curl.se/docs/manpage.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Chọn phép kiểm tra có khả năng phân biệt hai giả thuyết giúp giảm vòng thử-sai.",
+      "analogy": "Một câu hỏi đúng có thể loại bỏ nhiều nguyên nhân hơn mười lần đo lặp lại.",
+      "scenario": "Mọi lỗi mạng đều được điều tra bằng `ping` vì lệnh này quen thuộc nhất.",
+      "question": "Hãy chọn một lệnh khác để phân biệt lỗi DNS, lỗi route và lỗi listener. Vì sao nó có giá trị thông tin cao hơn trong tình huống đó?",
+      "fallback": "Bạn đang muốn biết tên, đường đi hay cổng ứng dụng? Hãy chọn công cụ theo đúng danh từ đó.",
+      "points": [
+        {
+          "t": "dig tập trung vào DNS, traceroute vào route, ss vào socket và curl vào HTTP.",
+          "src": "https://bind9.readthedocs.io/en/latest/manpages.html"
+        },
+        {
+          "t": "Một phép đo tốt là phép đo loại trừ được một giả thuyết cụ thể, không phải phép đo phổ biến nhất.",
+          "src": "https://man7.org/linux/man-pages/man8/traceroute.8.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Lệnh nào hỏi name server để xem câu trả lời DNS?",
+      "src": "https://bind9.readthedocs.io/en/latest/manpages.html",
+      "opts": [
+        [
+          "traceroute",
+          "Bạn đang nhầm DNS với route trace."
+        ],
+        [
+          "dig",
+          ""
+        ],
+        [
+          "ping",
+          "Bạn đang nhầm DNS với ICMP reachability."
+        ],
+        [
+          "ss",
+          "Bạn đang nhầm DNS lookup với socket."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "`ping` chủ yếu dùng protocol nào để nhận phản hồi?",
+      "src": "https://man7.org/linux/man-pages/man8/ping.8.html",
+      "opts": [
+        [
+          "DNS",
+          "Bạn đang nhầm name resolution với echo."
+        ],
+        [
+          "HTTP",
+          "Bạn đang nhầm application protocol với probe."
+        ],
+        [
+          "ICMP",
+          ""
+        ],
+        [
+          "SSH",
+          "Bạn đang nhầm remote login với reachability."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "`traceroute` dùng TTL tăng dần để làm gì?",
+      "src": "https://man7.org/linux/man-pages/man8/traceroute.8.html",
+      "opts": [
+        [
+          "Mở listener",
+          "Bạn đang nhầm route probe với socket."
+        ],
+        [
+          "Tăng băng thông",
+          "Bạn đang nhầm trường IP với capacity."
+        ],
+        [
+          "Tìm từng gateway trên đường đi",
+          ""
+        ],
+        [
+          "Đổi DNS record",
+          "Bạn đang nhầm route với naming."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Công cụ nào phù hợp để xem socket TCP/UDP cục bộ?",
+      "src": "https://man7.org/linux/man-pages/man8/ss.8.html",
+      "opts": [
+        [
+          "curl",
+          "Bạn đang nhầm HTTP client với socket inventory."
+        ],
+        [
+          "ping",
+          "Bạn đang nhầm ICMP probe với listener."
+        ],
+        [
+          "dig",
+          "Bạn chưa phân biệt socket với DNS."
+        ],
+        [
+          "ss",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Kết quả `ping` thành công chứng minh điều gì chắc chắn nhất?",
+      "src": "https://man7.org/linux/man-pages/man8/ping.8.html",
+      "opts": [
+        [
+          "ICMP probe nhận được phản hồi",
+          ""
+        ],
+        [
+          "DNS luôn đúng",
+          "Bạn đang nhầm reachability với name resolution."
+        ],
+        [
+          "Port ứng dụng đang listen",
+          "Bạn đang nhầm host response với TCP listener."
+        ],
+        [
+          "HTTPS endpoint đã trả đúng dữ liệu",
+          "Bạn chưa phân biệt ICMP với HTTP."
+        ]
+      ],
+      "right": 0
+    }
+  ],
+  "plan": {
+    "context": "ping, traceroute, dig, ss, curl và Test-NetConnection trong tài liệu chính thức.",
+    "goal": "Sau 7 ngày, bạn chọn được phép đo nhỏ nhất để phân biệt DNS, route, socket và HTTP trong một lỗi local.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn biết mở terminal và gửi một HTTP request đơn giản.",
+    "sample": [
+      {
+        "task": "Đọc ping và chạy một probe localhost.",
+        "criterion": "Ghi được ICMP, RTT và điều ping chưa kiểm tra.",
+        "avoid": "Đừng kết luận HTTP từ ping."
+      },
+      {
+        "task": "Dùng traceroute hoặc Test-NetConnection TraceRoute tới một đích được phép.",
+        "criterion": "Giải thích TTL và một dấu * thận trọng.",
+        "avoid": "Đừng coi hop thiếu phản hồi là bằng chứng router hỏng."
+      },
+      {
+        "task": "Dùng dig cho A/AAAA và ghi resolver, answer, TTL.",
+        "criterion": "Phân biệt tên, answer và resolver.",
+        "avoid": "Đừng xóa cache khi chưa so sánh."
+      },
+      {
+        "task": "Khởi động service local và xem ss -l.",
+        "criterion": "Chỉ ra listener, port và trạng thái.",
+        "avoid": "Đừng quét port ngoài lab."
+      },
+      {
+        "task": "Dùng curl -I và -v với endpoint local.",
+        "criterion": "Tách được kết nối, request và response.",
+        "avoid": "Đừng gửi credential thật."
+      },
+      {
+        "task": "Viết decision tree cho timeout, refused và DNS failure.",
+        "criterion": "Mỗi nhánh có một phép đo và giả thuyết.",
+        "avoid": "Đừng đổi nhiều biến cùng lúc."
+      },
+      {
+        "task": "Điều tra một lỗi local từ đầu đến cuối và viết trace.",
+        "criterion": "Có triệu chứng, lệnh, output, giả thuyết và bước tiếp theo.",
+        "avoid": "Đừng gọi proxy cấu trúc là hiệu quả production."
+      }
+    ]
+  }
+}

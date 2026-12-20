@@ -1,0 +1,296 @@
+{
+  "slug": "04-network-bottlenecks",
+  "title": "Network bottlenecks",
+  "heading": "Tìm đoạn hẹp nhất của một đường truyền",
+  "lead": "Bạn sẽ nhận diện bottleneck, hàng đợi và phản hồi congestion để giải thích vì sao gửi nhanh hơn có thể làm toàn hệ thống chậm hơn.",
+  "subject": "network bottlenecks and congestion for a complete beginner",
+  "source": {
+    "label": "RFC 2914 — Congestion Control Principles; RFC 5681 — TCP Congestion Control; RFC 6349 — Framework for TCP Throughput Testing",
+    "revision": "RFC 2914 (2000), RFC 5681 (2009) and RFC 6349 (2011); accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://www.rfc-editor.org/rfc/rfc2914.html"
+  },
+  "station1": {
+    "learn_first": [
+      "Bottleneck là tài nguyên hoặc link giới hạn tốc độ end-to-end của path.",
+      "Khi offered load vượt khả năng phục vụ, queue tăng và delay tăng trước khi throughput còn cải thiện.",
+      "Congestion control điều chỉnh sending rate theo phản hồi để tránh làm quá tải mạng.",
+      "Bottleneck có thể nằm ở access link, router queue, server hoặc receiver window; cần đo để phân biệt."
+    ],
+    "skip": [
+      "Bỏ qua từng biến thể congestion-control algorithm trong bài đầu.",
+      "Bỏ qua thiết kế BGP hoặc traffic engineering toàn Internet."
+    ],
+    "exercise": "Vẽ ba link 1 Gbps, 100 Mbps và 1 Gbps với hai luồng. Đánh dấu bottleneck, hàng đợi khi gửi 200 Mbps và phản hồi cần dùng để điều chỉnh rate."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Nhận diện bottleneck giúp tìm giới hạn thật của path thay vì tăng tốc ở nơi không thể vượt qua link hẹp.",
+      "analogy": "Giống đường cao tốc có một cây cầu một làn: mở rộng đoạn khác không tăng số xe qua cầu.",
+      "scenario": "Một nhóm nâng server từ 1 Gbps lên 10 Gbps nhưng link giữa router và client vẫn 100 Mbps.",
+      "question": "Bạn sẽ giải thích kết quả này bằng khái niệm nào?",
+      "fallback": "Đoạn nào có capacity thấp nhất trên path và queue nằm ở đâu?",
+      "points": [
+        {
+          "t": "RFC 6349 coi end-to-end bandwidth, latency, packet loss và các điều kiện TCP là tiêu chí liên quan đến throughput.",
+          "src": "https://www.rfc-editor.org/rfc/rfc6349.html"
+        },
+        {
+          "t": "RFC 2914 xem congestion là tình trạng offered load vượt khả năng xử lý của network.",
+          "src": "https://www.rfc-editor.org/rfc/rfc2914.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Bottleneck là thuộc tính của toàn path trong điều kiện tải cụ thể, không nhất thiết là một server.",
+      "analogy": "Giống vận chuyển qua nhiều cửa: cửa chậm nhất có thể đổi khi tuyến hoặc thời điểm đổi.",
+      "scenario": "Dashboard chỉ nhìn CPU server rồi kết luận không có bottleneck mạng.",
+      "question": "Bạn sẽ tách boundary server, link, router queue và receiver như thế nào?",
+      "fallback": "Bottleneck có thể nằm ngoài server; cần đặt phép đo ở nhiều điểm trên path.",
+      "points": [
+        {
+          "t": "RFC 2914 mô tả congestion ở mạng và tác động khi nhiều flow chia sẻ tài nguyên.",
+          "src": "https://www.rfc-editor.org/rfc/rfc2914.html"
+        },
+        {
+          "t": "RFC 6349 yêu cầu xem các điều kiện path và socket buffer khi đánh giá throughput.",
+          "src": "https://www.rfc-editor.org/rfc/rfc6349.html"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Capacity, offered load, queue, RTT, congestion window và packet loss tạo thành các phần chính của hiện tượng bottleneck.",
+      "analogy": "Giống kho hàng có sức chứa, tốc độ xe vào, hàng chờ, thời gian chuyến đi và quy tắc giảm tốc.",
+      "scenario": "Một người chỉ dùng bandwidth và bỏ qua queue cùng feedback.",
+      "question": "Hãy nêu các phần cần có trong sơ đồ bottleneck đơn giản.",
+      "fallback": "Bạn cần ít nhất capacity, load, queue và phản hồi làm thay đổi sending rate.",
+      "points": [
+        {
+          "t": "RFC 2914 nêu congestion control cần phản ứng khi offered load vượt khả năng network.",
+          "src": "https://www.rfc-editor.org/rfc/rfc2914.html"
+        },
+        {
+          "t": "RFC 5681 mô tả TCP congestion window và cơ chế điều chỉnh theo ACK/loss.",
+          "src": "https://www.rfc-editor.org/rfc/rfc5681.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Khi sender đẩy dữ liệu tới bottleneck nhanh hơn service rate, queue tăng, delay tăng và có thể xảy ra loss; congestion control giảm hoặc tăng rate theo feedback.",
+      "analogy": "Giống quầy thu ngân phục vụ chậm hơn khách đến: hàng chờ dài lên và một số khách bỏ đi.",
+      "scenario": "Một bạn nói loss chỉ là lỗi ngẫu nhiên, không liên quan sending rate.",
+      "question": "Hãy mô tả chuỗi nguyên nhân từ offered load đến queue, delay và loss.",
+      "fallback": "Khi arrival rate vượt service rate, backlog tích lũy; phản hồi sau đó ảnh hưởng sending rate.",
+      "points": [
+        {
+          "t": "RFC 2914 nêu offered load vượt khả năng xử lý tạo congestion và có thể gây suy giảm dịch vụ.",
+          "src": "https://www.rfc-editor.org/rfc/rfc2914.html"
+        },
+        {
+          "t": "RFC 5681 mô tả TCP giảm congestion window khi phát hiện congestion qua loss hoặc dấu hiệu tương tự.",
+          "src": "https://www.rfc-editor.org/rfc/rfc5681.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "ACK, RTT tăng, loss và ECN (nếu dùng) là tín hiệu để transport điều chỉnh rate; feedback chậm hoặc bị bỏ qua làm congestion nặng hơn.",
+      "analogy": "Giống bảng báo hàng chờ và tín hiệu ùn tắc giúp điều phối xe giảm tốc.",
+      "scenario": "Một đội thấy RTT tăng nhưng vẫn tăng sending rate vì throughput tức thời chưa giảm.",
+      "question": "Bạn sẽ dùng feedback nào để tránh vòng lặp xấu đó?",
+      "fallback": "Theo dõi cả RTT/queue và loss, rồi điều chỉnh rate thay vì chỉ nhìn tốc độ ngắn hạn.",
+      "points": [
+        {
+          "t": "RFC 5681 quy định các cơ chế TCP congestion control dựa trên ACK và dấu hiệu mất segment.",
+          "src": "https://www.rfc-editor.org/rfc/rfc5681.html"
+        },
+        {
+          "t": "RFC 2914 yêu cầu các giao thức vận chuyển kiểm soát tải để không làm congestion xấu đi.",
+          "src": "https://www.rfc-editor.org/rfc/rfc2914.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Điểm đòn bẩy thường là link hẹp, queue discipline, sending rate hoặc workload shaping; chọn điểm phải dựa trên bằng chứng.",
+      "analogy": "Giống mở rộng đúng cây cầu hẹp thay vì sơn lại những đoạn đường đã rộng.",
+      "scenario": "Một người tối ưu ứng dụng nhưng không biết 100 Mbps link là bottleneck.",
+      "question": "Bạn sẽ kiểm tra bằng chứng nào trước khi chọn sửa ứng dụng, link hay rate control?",
+      "fallback": "So sánh capacity, offered load, queue, RTT và loss tại các đoạn path.",
+      "points": [
+        {
+          "t": "RFC 6349 dùng bandwidth, latency, loss, delay variation và TCP window để đánh giá throughput path.",
+          "src": "https://www.rfc-editor.org/rfc/rfc6349.html"
+        },
+        {
+          "t": "RFC 2914 nhấn mạnh chia sẻ công bằng và tránh congestion collapse.",
+          "src": "https://www.rfc-editor.org/rfc/rfc2914.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Bottleneck của path là gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc6349.html",
+      "opts": [
+        [
+          "Tài nguyên hoặc link giới hạn throughput end-to-end trong điều kiện đo.",
+          ""
+        ],
+        [
+          "Router gần client nhất.",
+          "Bạn chưa xem capacity của toàn path."
+        ],
+        [
+          "Bất kỳ link nào có packet.",
+          "Bạn đang dùng định nghĩa quá rộng."
+        ],
+        [
+          "Server có CPU cao nhất luôn luôn.",
+          "Bạn đang gộp CPU với mọi giới hạn path."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Điều gì xảy ra khi offered load vượt service rate?",
+      "src": "https://www.rfc-editor.org/rfc/rfc2914.html",
+      "opts": [
+        [
+          "RTT luôn giảm.",
+          "Bạn đang đảo ngược tác động của hàng đợi."
+        ],
+        [
+          "Queue và congestion có thể tăng, làm delay/loss tăng.",
+          ""
+        ],
+        [
+          "Bandwidth tự động tăng.",
+          "Bạn đang nhầm tải với capacity."
+        ],
+        [
+          "DNS đổi tên server.",
+          "Bạn đang nhầm congestion với naming."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "TCP congestion control dùng feedback nào?",
+      "src": "https://www.rfc-editor.org/rfc/rfc5681.html",
+      "opts": [
+        [
+          "Chỉ kích thước màn hình.",
+          "Bạn đang nhầm ứng dụng với path."
+        ],
+        [
+          "Chỉ hostname.",
+          "Bạn đang nhầm naming với transport feedback."
+        ],
+        [
+          "ACK và dấu hiệu congestion như loss để điều chỉnh congestion window.",
+          ""
+        ],
+        [
+          "Không cần feedback.",
+          "Bạn đang bỏ qua lý do congestion control tồn tại."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Tăng sending rate vô hạn có thể gây gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc2914.html",
+      "opts": [
+        [
+          "Router không còn cần forwarding table.",
+          "Bạn đang nhầm control với chức năng chuyển tiếp."
+        ],
+        [
+          "Bottleneck biến mất.",
+          "Bạn đang nhầm load với capacity."
+        ],
+        [
+          "Congestion nặng hơn và hiệu năng toàn mạng suy giảm.",
+          ""
+        ],
+        [
+          "Mọi packet đến sớm hơn.",
+          "Bạn đang bỏ qua queue."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Muốn tìm bottleneck nên làm gì trước?",
+      "src": "https://www.rfc-editor.org/rfc/rfc6349.html",
+      "opts": [
+        [
+          "Chỉ nâng CPU server.",
+          "Bạn chưa kiểm tra path."
+        ],
+        [
+          "Chỉ nhìn bandwidth quảng cáo.",
+          "Bạn đang nhầm danh nghĩa với achieved rate."
+        ],
+        [
+          "Đổi DNS record ngay.",
+          "Bạn đang can thiệp khi chưa có bằng chứng."
+        ],
+        [
+          "Đo capacity, latency, loss và điều kiện TCP trên path.",
+          ""
+        ]
+      ],
+      "right": 3
+    }
+  ],
+  "plan": {
+    "context": "RFC 2914 về nguyên tắc congestion control, RFC 5681 về TCP congestion control và RFC 6349 về đo throughput.",
+    "goal": "Sau 7 ngày, bạn vẽ được bottleneck path, giải thích queue/congestion và chọn phép đo trước khi đề xuất tăng capacity.",
+    "time": "45 phút mỗi ngày trong 7 ngày; có thể sửa mục tiêu và thời lượng trước khi tạo lộ trình riêng.",
+    "known": "Bạn đã biết mô hình lớp, packet, TCP và HTTP ở mức nhập môn.",
+    "sample": [
+      {
+        "task": "Vẽ path 1 Gbps–100 Mbps–1 Gbps và đặt hai flow.",
+        "criterion": "Bạn chỉ ra đúng link hẹp nhất.",
+        "avoid": "Đừng lấy capacity server làm bottleneck mặc định."
+      },
+      {
+        "task": "Đọc RFC 2914 phần congestion và viết chuỗi load–queue–delay.",
+        "criterion": "Bạn mô tả được vì sao queue tăng.",
+        "avoid": "Đừng coi congestion là lỗi một packet."
+      },
+      {
+        "task": "Đọc RFC 5681 phần congestion window.",
+        "criterion": "Bạn giải thích được ACK/loss tác động sending rate.",
+        "avoid": "Đừng học thuộc thuật toán trước feedback."
+      },
+      {
+        "task": "Vẽ đồ thị offered load, queue và delay.",
+        "criterion": "Bạn đánh dấu điểm queue bắt đầu tăng.",
+        "avoid": "Đừng chỉ nhìn throughput."
+      },
+      {
+        "task": "Thiết kế phép đo theo RFC 6349.",
+        "criterion": "Bạn liệt kê capacity, RTT, loss, MTU/window cần ghi.",
+        "avoid": "Đừng báo benchmark không có điều kiện."
+      },
+      {
+        "task": "Phân tích tình huống nâng server nhưng người dùng không nhanh hơn.",
+        "criterion": "Bạn kiểm tra được bottleneck ngoài server.",
+        "avoid": "Đừng sửa component chưa đo."
+      },
+      {
+        "task": "Tự trả lời sáu câu Level 1 và làm Level 2.",
+        "criterion": "Bạn nối được bottleneck với feedback và trade-off.",
+        "avoid": "Đừng coi tăng rate là giải pháp mặc định."
+      }
+    ]
+  }
+}

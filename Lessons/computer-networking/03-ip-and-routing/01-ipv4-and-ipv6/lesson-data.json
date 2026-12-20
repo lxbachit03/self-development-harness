@@ -1,0 +1,295 @@
+{
+  "title": "IPv4 và IPv6",
+  "heading": "Địa chỉ IP giúp packet đi qua các mạng",
+  "lead": "Bạn sẽ phân biệt IPv4 với IPv6, đọc vai trò của địa chỉ nguồn và đích, rồi giải thích host, router, datagram cùng giới hạn của lớp IP.",
+  "subject": "computer networking IPv4 and IPv6 foundations",
+  "slug": "01-ipv4-and-ipv6",
+  "source": {
+    "label": "IETF RFC 791 và RFC 8200",
+    "revision": "RFC 791 (1981), RFC 8200 (2017); accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://www.rfc-editor.org/rfc/rfc8200.html"
+  },
+  "station1": {
+    "learn_first": [
+      "IP chuyển datagram từ source tới destination qua các mạng liên kết; IP không tự cung cấp reliability hay flow control.",
+      "IPv4 dùng địa chỉ 32-bit. IPv6 mở rộng lên 128-bit và có header cùng extension header riêng.",
+      "Router chuyển packet không dành cho chính nó. Host gửi và nhận packet của mình."
+    ],
+    "skip": [
+      "Bỏ qua chi tiết mọi IPv4 option, IPv6 extension header và IPsec trong lượt đầu.",
+      "Bỏ qua BGP và subnetting sâu; học prefix ở chương kế tiếp."
+    ],
+    "exercise": "Vẽ host A, hai router và host B. Ghi source và destination vào packet, đánh dấu từng bước chuyển tiếp và giải thích vì sao IP không bảo đảm dữ liệu đến đủ."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "IP chuyển datagram giữa các host trong các mạng liên kết, còn reliability và flow control thuộc tầng khác.",
+      "analogy": "Giống dịch vụ chuyển thư biết địa chỉ và tuyến đường nhưng không tự bảo đảm người nhận đã đọc thư.",
+      "scenario": "Một bạn nói có địa chỉ IP thì packet chắc chắn đến nơi và đúng thứ tự.",
+      "question": "IP giải quyết phần nào của việc truyền dữ liệu? Vì sao câu nói trên gán nhầm trách nhiệm cho IP?",
+      "fallback": "Nếu packet bị mất, IP có cơ chế ACK hoặc sắp xếp lại không?",
+      "points": [
+        {
+          "t": "IP chuyển datagram giữa source và destination nhưng không cung cấp end-to-end reliability, flow control hoặc sequencing.",
+          "src": "https://www.rfc-editor.org/rfc/rfc791.html"
+        },
+        {
+          "t": "Reliability và sequencing thường do host-to-host protocol phía trên cung cấp.",
+          "src": "https://www.rfc-editor.org/rfc/rfc791.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "IPv4 và IPv6 đặt địa chỉ, chuyển datagram ở internet layer; host và router là các vai trò khác nhau.",
+      "analogy": "Giống bản đồ giao hàng phân biệt người nhận với trạm trung chuyển.",
+      "scenario": "Một người nói router phải đọc nội dung HTTP để quyết định mọi bước chuyển packet.",
+      "question": "Hãy phân biệt boundary của IP, host và router trong flow từ client tới server.",
+      "fallback": "Thiết bị chuyển tiếp cần biết địa chỉ và bước kế tiếp, không cần xử lý nội dung ứng dụng.",
+      "points": [
+        {
+          "t": "IPv6 router chuyển tiếp packet không dành cho chính nó; host là node không làm vai trò router.",
+          "src": "https://www.rfc-editor.org/rfc/rfc8200.html"
+        },
+        {
+          "t": "IP gọi local network để gửi datagram đến gateway hoặc destination host.",
+          "src": "https://www.rfc-editor.org/rfc/rfc791.html"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Địa chỉ, header, payload, host và router phối hợp để packet được chuyển qua từng chặng.",
+      "analogy": "Một kiện hàng có nhãn người gửi, người nhận và phần hàng bên trong.",
+      "scenario": "Developer gọi IPv6 address là một loại port và cho rằng payload quyết định địa chỉ đích.",
+      "question": "Hãy nêu các phần chính của IP packet và vai trò của địa chỉ nguồn cùng đích.",
+      "fallback": "Port thuộc transport; IP header mang thông tin để network layer chuyển packet.",
+      "points": [
+        {
+          "t": "IPv4 datagram có source address, destination address và phần dữ liệu.",
+          "src": "https://www.rfc-editor.org/rfc/rfc791.html"
+        },
+        {
+          "t": "IPv6 header có source, destination, payload length, next header và hop limit.",
+          "src": "https://www.rfc-editor.org/rfc/rfc8200.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Packet giữ destination address trong khi router chuyển nó qua các link và giảm TTL hoặc Hop Limit.",
+      "analogy": "Giống hồ sơ giữ địa chỉ cuối cùng nhưng mỗi trạm ghi nhận chặng còn lại.",
+      "scenario": "Một packet qua ba router đổi destination address ở mỗi router.",
+      "question": "Mô tả flow một packet qua nhiều router và điều gì xảy ra với TTL hoặc Hop Limit.",
+      "fallback": "Địa chỉ đích là đích cuối; lifetime field giúp packet không tồn tại vô hạn.",
+      "points": [
+        {
+          "t": "IPv4 dùng Time to Live để giới hạn lifetime của datagram.",
+          "src": "https://www.rfc-editor.org/rfc/rfc791.html"
+        },
+        {
+          "t": "IPv6 Hop Limit giảm một ở mỗi node forwarding và packet bị bỏ khi về 0.",
+          "src": "https://www.rfc-editor.org/rfc/rfc8200.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "IP có giới hạn lifetime và phản hồi lỗi ở lớp điều khiển, nhưng bản thân IP không trở thành giao thức tin cậy.",
+      "analogy": "Biển báo giới hạn số chặng giúp phát hiện vòng lặp nhưng không xác nhận món hàng đã giao.",
+      "scenario": "Một người thấy Hop Limit nên kết luận IPv6 tự truyền lại packet bị mất.",
+      "question": "Phân biệt cơ chế ngăn vòng lặp với reliability end-to-end.",
+      "fallback": "Hop Limit nói packet còn được phép đi bao nhiêu chặng, không nói receiver đã nhận dữ liệu chưa.",
+      "points": [
+        {
+          "t": "IPv6 discard packet khi Hop Limit về zero; đây là giới hạn lifetime.",
+          "src": "https://www.rfc-editor.org/rfc/rfc8200.html"
+        },
+        {
+          "t": "RFC 791 nêu IP không có reliability, flow control hay sequencing end-to-end.",
+          "src": "https://www.rfc-editor.org/rfc/rfc791.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Chọn đúng IP family và kế hoạch địa chỉ tạo đòn bẩy lớn cho quy mô, tự cấu hình và vận hành.",
+      "analogy": "Mở rộng kích thước số nhà giúp quy hoạch khu phố lâu dài hơn.",
+      "scenario": "Một nhóm xem IPv6 chỉ là IPv4 viết bằng nhiều ký tự hơn.",
+      "question": "Vì sao IPv6 không chỉ là IPv4 với nhiều ký tự hơn? Nêu hai thay đổi có ý nghĩa hệ thống.",
+      "fallback": "Hãy nhìn vào address size, header và autoconfiguration thay vì cách viết địa chỉ.",
+      "points": [
+        {
+          "t": "IPv6 tăng địa chỉ từ 32 lên 128 bit và hỗ trợ nhiều cấp hierarchy hơn.",
+          "src": "https://www.rfc-editor.org/rfc/rfc8200.html"
+        },
+        {
+          "t": "IPv6 đơn giản hóa common header và hỗ trợ autoconfiguration cùng extension headers.",
+          "src": "https://www.rfc-editor.org/rfc/rfc8200.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Phát biểu nào đúng về trách nhiệm của IP?",
+      "src": "https://www.rfc-editor.org/rfc/rfc791.html",
+      "opts": [
+        [
+          "IP tự gửi lại mọi packet bị mất.",
+          "Bạn đang gán reliability cho IP."
+        ],
+        [
+          "IP bảo đảm packet đến đúng thứ tự.",
+          "Bạn đang nhầm chuyển tiếp với sequencing."
+        ],
+        [
+          "IP chuyển datagram giữa source và destination; reliability, sequencing và flow control không nằm trong IP.",
+          ""
+        ],
+        [
+          "IP xử lý nội dung HTML trước router.",
+          "Bạn đang nhầm network layer với application layer."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "IPv4 và IPv6 khác nhau ở điểm cốt lõi nào?",
+      "src": "https://www.rfc-editor.org/rfc/rfc8200.html",
+      "opts": [
+        [
+          "IPv6 loại bỏ router.",
+          "Bạn nhầm addressing với topology."
+        ],
+        [
+          "IPv4 không có source hoặc destination address.",
+          "Bạn nhầm packet address với port."
+        ],
+        [
+          "IPv6 chỉ đổi tên TTL thành Hop Limit.",
+          "Bạn bỏ qua address size và header changes."
+        ],
+        [
+          "IPv4 dùng địa chỉ 32-bit, IPv6 dùng 128-bit và có header model riêng.",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Router IPv6 xử lý packet không dành cho nó như thế nào?",
+      "src": "https://www.rfc-editor.org/rfc/rfc8200.html",
+      "opts": [
+        [
+          "Router đổi destination thành địa chỉ của chính nó.",
+          "Bạn nhầm next hop với destination cuối."
+        ],
+        [
+          "Router forward packet và giảm Hop Limit khi chuyển tiếp.",
+          ""
+        ],
+        [
+          "Router luôn nhận mọi packet như host đích.",
+          "Bạn chưa phân biệt host và router."
+        ],
+        [
+          "Router phải đọc HTTP body.",
+          "Bạn kéo application responsibility vào router."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Ý nghĩa của IPv6 Hop Limit là gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc8200.html",
+      "opts": [
+        [
+          "Hop Limit là số byte của payload.",
+          "Bạn nhầm lifetime với payload length."
+        ],
+        [
+          "Mỗi node forwarding giảm Hop Limit; packet bị discard khi về zero.",
+          ""
+        ],
+        [
+          "Hop Limit thay thế destination address.",
+          "Bạn nhầm control field với address field."
+        ],
+        [
+          "Hop Limit xác nhận receiver đã nhận packet.",
+          "Bạn nhầm giới hạn chặng với acknowledgment."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Chọn mô tả đúng nhất về IPv6.",
+      "src": "https://www.rfc-editor.org/rfc/rfc8200.html",
+      "opts": [
+        [
+          "IPv6 mở rộng address space, đơn giản hóa header và hỗ trợ extension headers.",
+          ""
+        ],
+        [
+          "IPv6 chỉ là encoding khác của IPv4 address.",
+          "Bạn bỏ qua thay đổi header và khả năng mở rộng."
+        ],
+        [
+          "IPv6 tự bảo đảm confidentiality cho mọi packet.",
+          "Bạn nhầm capability với mặc định bảo mật."
+        ],
+        [
+          "IPv6 loại bỏ upper-layer protocol.",
+          "Bạn nhầm internet layer với transport và application."
+        ]
+      ],
+      "right": 0
+    }
+  ],
+  "plan": {
+    "context": "RFC 791 và RFC 8200: datagram, source và destination, host/router, IPv4 header, IPv6 header, address size, Hop Limit và giới hạn reliability.",
+    "goal": "Sau 7 ngày, bạn có thể vẽ flow IPv4 hoặc IPv6 qua router, giải thích source và destination, rồi phân biệt trách nhiệm IP với TCP và UDP.",
+    "time": "45 phút mỗi ngày trong 7 ngày; bạn có thể sửa thời lượng trước khi tạo lộ trình riêng.",
+    "known": "Bạn biết packet, router và mô hình năm lớp ở mức nhập môn.",
+    "sample": [
+      {
+        "task": "Đọc Introduction RFC 791 và viết ba việc IP làm cùng ba việc IP không làm.",
+        "criterion": "Bạn tách đúng delivery khỏi reliability, sequencing và flow control.",
+        "avoid": "Đừng học thuộc toàn bộ IPv4 header."
+      },
+      {
+        "task": "Đọc Introduction RFC 8200 và lập bảng IPv4 32-bit với IPv6 128-bit.",
+        "criterion": "Bạn giải thích được address space ảnh hưởng quy hoạch mạng.",
+        "avoid": "Đừng tập trung vào mọi extension header."
+      },
+      {
+        "task": "Vẽ host, router, source address và destination address trong một flow.",
+        "criterion": "Bạn chỉ ra router không phải application server.",
+        "avoid": "Đừng đổi destination thành next hop."
+      },
+      {
+        "task": "Thêm TTL hoặc Hop Limit vào ba chặng và mô phỏng giá trị giảm.",
+        "criterion": "Bạn giải thích được vòng lặp bị giới hạn ra sao.",
+        "avoid": "Đừng gọi Hop Limit là ACK."
+      },
+      {
+        "task": "Đọc IPv6 header và ghi vai trò payload length, Next Header và Hop Limit.",
+        "criterion": "Bạn phân biệt header control với payload.",
+        "avoid": "Đừng suy diễn IPv6 tự mã hóa dữ liệu."
+      },
+      {
+        "task": "So sánh cùng request qua IPv4 và IPv6 bằng hai sơ đồ.",
+        "criterion": "Bạn nêu được điểm chung và khác của hai family.",
+        "avoid": "Đừng chuyển sang BGP."
+      },
+      {
+        "task": "Trả lời sáu lăng kính và năm câu Level 2.",
+        "criterion": "Bạn giải thích được purpose, boundary, parts, flow, feedback và leverage.",
+        "avoid": "Đừng học thuộc đáp án."
+      }
+    ]
+  }
+}

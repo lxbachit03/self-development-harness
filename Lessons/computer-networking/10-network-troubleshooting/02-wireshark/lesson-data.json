@@ -1,0 +1,297 @@
+{
+  "title": "Wireshark: đọc packet capture",
+  "heading": "Từ packet nhìn thấy đến giả thuyết có thể kiểm tra",
+  "lead": "Bạn sẽ capture traffic an toàn, lọc đúng ngôn ngữ và nối packet thành một cuộc hội thoại.",
+  "subject": "Wireshark packet analysis for a beginner",
+  "slug": "wireshark",
+  "source": {
+    "label": "Wireshark User's Guide",
+    "revision": "Version 5.1.0 accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://www.wireshark.org/docs/wsug_html/index"
+  },
+  "station1": {
+    "learn_first": [
+      "Capture file là bằng chứng đã ghi; hãy giữ nguyên file gốc và tạo bộ lọc để xem một lát cắt.",
+      "Capture filter giảm traffic ngay lúc ghi, còn display filter chỉ thay đổi những packet đang hiển thị.",
+      "Đọc packet theo protocol tree rồi nối stream để thấy thứ tự trao đổi.",
+      "Giữ privacy boundary: chỉ capture lab của bạn và loại credential khỏi file chia sẻ."
+    ],
+    "skip": [
+      "Bỏ qua decode protocol hiếm và Lua dissector trong bài đầu.",
+      "Bỏ qua promiscuous capture trên mạng thật khi chưa xác định quyền.",
+      "Bỏ qua kết luận nguyên nhân chỉ từ màu hoặc một packet riêng lẻ."
+    ],
+    "exercise": "Tạo một request tới service local, mở capture, áp dụng capture filter cho port lab rồi display filter `tcp` hoặc `http`. Chọn một conversation, follow stream và viết ba bằng chứng cùng một giả thuyết chưa được chứng minh."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Wireshark giúp quan sát packet và protocol field để kiểm tra giả thuyết về traffic.",
+      "analogy": "Giống xem camera giao nhận thay vì đoán hàng đã đi qua cửa nào.",
+      "scenario": "Một người nói Wireshark tự giải thích nguyên nhân lỗi chỉ bằng cách mở file capture.",
+      "question": "Bạn sẽ dùng capture như bằng chứng thế nào và phần nào vẫn cần log hoặc phép đo khác?",
+      "fallback": "Capture cho thấy điều gì đã xuất hiện trên interface, nhưng có tự cho biết mọi nguyên nhân phía server không?",
+      "points": [
+        {
+          "t": "Wireshark hỗ trợ live capture và nhiều protocol dissector để trình bày packet.",
+          "src": "https://www.wireshark.org/docs/wsug_html/index"
+        },
+        {
+          "t": "Packet capture là dữ liệu quan sát; kết luận cần đặt trong câu hỏi và boundary của capture.",
+          "src": "https://www.wireshark.org/docs/wsug_html/index"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Capture filter tác động lúc ghi, display filter tác động lúc xem và không xóa packet khỏi file.",
+      "analogy": "Một cái rây đặt ở vòi khác với bộ lọc trên danh sách đã thu.",
+      "scenario": "Bạn áp display filter rồi tưởng các packet bị ẩn đã bị xóa khỏi pcap.",
+      "question": "Hãy phân biệt hai loại filter và nói khi nào dùng mỗi loại.",
+      "fallback": "Nếu bỏ display filter, packet cũ có hiện lại không?",
+      "points": [
+        {
+          "t": "Capture filter dùng libpcap và giới hạn packet trong lúc capture.",
+          "src": "https://www.wireshark.org/docs/wsug_html_chunked/ChCapCaptureFilterSection.html"
+        },
+        {
+          "t": "Display filter chỉ thay đổi packet đang hiển thị, packet vẫn còn trong capture file.",
+          "src": "https://www.wireshark.org/docs/wsug_html_chunked/ChWorkBuildDisplayFilterSection.html"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Protocol tree, field value, timestamp, endpoint và stream là các phần bổ sung nhau.",
+      "analogy": "Một hồ sơ có mục lục, trường dữ liệu và lịch sử trao đổi.",
+      "scenario": "Bạn chỉ nhìn summary line mà không mở protocol tree.",
+      "question": "Khi một HTTP request lỗi, bạn muốn đọc những phần nào của packet và stream?",
+      "fallback": "Bạn cần biết protocol, field, thời điểm hay dữ liệu hai chiều?",
+      "points": [
+        {
+          "t": "Display filters có thể lọc theo protocol, field presence và field value.",
+          "src": "https://www.wireshark.org/docs/wsug_html_chunked/ChWorkBuildDisplayFilterSection.html"
+        },
+        {
+          "t": "Follow TCP Stream hiển thị dữ liệu theo thứ tự của conversation và hai hướng client/server.",
+          "src": "https://www.wireshark.org/docs/wsug_html_chunked/ChAdvFollowStreamSection.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Một phân tích tốt đi từ scope capture đến filter, packet detail và stream theo thứ tự.",
+      "analogy": "Đọc hồ sơ từ phạm vi vụ việc, rồi đến từng trang và chuỗi sự kiện.",
+      "scenario": "Bạn mở Expert Information trước khi biết request nào đang được điều tra.",
+      "question": "Hãy mô tả thứ tự làm việc giúp tránh lạc trong hàng nghìn packet.",
+      "fallback": "Bạn cần chọn conversation nào trước khi đọc cảnh báo tổng quát?",
+      "points": [
+        {
+          "t": "Capture options xác định interface và capture filter trước khi capture.",
+          "src": "https://www.wireshark.org/docs/wsug_html_chunked/ChCapCaptureOptions.html"
+        },
+        {
+          "t": "Display filter và Follow TCP Stream giúp thu hẹp và nối các packet liên quan.",
+          "src": "https://www.wireshark.org/docs/wsug_html_chunked/ChAdvFollowStreamSection.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Mỗi filter hoặc stream mới đưa ra bằng chứng để cập nhật giả thuyết, nhưng cũng có thể che khuất context.",
+      "analogy": "Phóng to một đoạn băng giúp thấy chi tiết nhưng có thể bỏ lỡ cảnh trước đó.",
+      "scenario": "Display filter `tcp` không cho thấy packet DNS nên bạn kết luận DNS không xảy ra.",
+      "question": "Bạn sẽ giữ context và kiểm tra giả thuyết này ra sao?",
+      "fallback": "Filter đang ẩn packet hay chứng minh packet không tồn tại?",
+      "points": [
+        {
+          "t": "Display filter chỉ ẩn packet khỏi view và có thể được xóa để xem lại tất cả.",
+          "src": "https://www.wireshark.org/docs/wsug_html_chunked/ChWorkBuildDisplayFilterSection.html"
+        },
+        {
+          "t": "Follow stream chỉ ghép protocol conversation được chọn, không thay thế toàn bộ capture.",
+          "src": "https://www.wireshark.org/docs/wsug_html_chunked/ChAdvFollowStreamSection.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Filter đúng và giữ capture gốc là đòn bẩy lớn hơn việc đọc từng packet không có câu hỏi.",
+      "analogy": "Một mục lục tốt làm cả cuốn hồ sơ hữu ích hơn việc lật từng trang ngẫu nhiên.",
+      "scenario": "Bạn xem 10.000 packet theo thứ tự và ghi chú mọi dòng.",
+      "question": "Chọn một filter hoặc chức năng giúp giảm công sức mà vẫn giữ bằng chứng có thể quay lại.",
+      "fallback": "Bạn muốn giữ file gốc và giảm view bằng cách nào?",
+      "points": [
+        {
+          "t": "Display filters tập trung vào protocol, field hoặc giá trị cần quan sát.",
+          "src": "https://www.wireshark.org/docs/wsug_html_chunked/ChWorkBuildDisplayFilterSection.html"
+        },
+        {
+          "t": "Follow TCP Stream nhanh chóng đưa dữ liệu của conversation về đúng thứ tự.",
+          "src": "https://www.wireshark.org/docs/wsug_html_chunked/ChAdvFollowStreamSection.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Filter nào tác động ngay lúc capture?",
+      "src": "https://www.wireshark.org/docs/wsug_html_chunked/ChCapCaptureFilterSection.html",
+      "opts": [
+        [
+          "Capture filter",
+          ""
+        ],
+        [
+          "Follow stream",
+          "Bạn đang nhầm thao tác ghép conversation với scope capture."
+        ],
+        [
+          "Expert Information",
+          "Bạn đang nhầm summary cảnh báo với điều kiện capture."
+        ],
+        [
+          "Display filter",
+          "Bạn đang nhầm filter lúc xem với filter lúc ghi."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Display filter làm gì với packet không khớp?",
+      "src": "https://www.wireshark.org/docs/wsug_html_chunked/ChWorkBuildDisplayFilterSection.html",
+      "opts": [
+        [
+          "Gửi lại packet",
+          "Bạn đang nhầm phân tích với phát lại traffic."
+        ],
+        [
+          "Đổi protocol packet",
+          "Bạn đang nhầm filter với decode."
+        ],
+        [
+          "Xóa khỏi pcap",
+          "Bạn đang nhầm ẩn trong view với xóa dữ liệu."
+        ],
+        [
+          "Ẩn khỏi view nhưng giữ trong file",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Follow TCP Stream chủ yếu giúp điều gì?",
+      "src": "https://www.wireshark.org/docs/wsug_html_chunked/ChAdvFollowStreamSection.html",
+      "opts": [
+        [
+          "Tạo certificate",
+          "Bạn đang nhầm stream với TLS setup."
+        ],
+        [
+          "Xóa packet trùng",
+          "Bạn đang nhầm view với mutation."
+        ],
+        [
+          "Ghép conversation theo thứ tự",
+          ""
+        ],
+        [
+          "Tăng tốc đường truyền",
+          "Bạn đang nhầm quan sát với performance."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Vì sao nên giữ capture gốc trước khi lọc?",
+      "src": "https://www.wireshark.org/docs/wsug_html/index",
+      "opts": [
+        [
+          "Để không cần ghi timestamp",
+          "Bạn đang bỏ qua bằng chứng về thứ tự."
+        ],
+        [
+          "Để mọi packet thành HTTP",
+          "Bạn đang nhầm dissector với chuyển đổi protocol."
+        ],
+        [
+          "Để quay lại context khi giả thuyết đổi",
+          ""
+        ],
+        [
+          "Để filter tự sửa server",
+          "Bạn đang nhầm file quan sát với cấu hình server."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Protocol tree có ích nhất khi nào?",
+      "src": "https://www.wireshark.org/docs/wsug_html_chunked/ChWorkBuildDisplayFilterSection.html",
+      "opts": [
+        [
+          "Khi cần đổi DNS",
+          "Bạn đang nhầm packet view với name service."
+        ],
+        [
+          "Khi cần đọc field của protocol",
+          ""
+        ],
+        [
+          "Khi cần mở port firewall",
+          "Bạn đang nhầm analyzer với control plane."
+        ],
+        [
+          "Khi cần tăng MTU",
+          "Bạn đang nhầm quan sát với cấu hình link."
+        ]
+      ],
+      "right": 1
+    }
+  ],
+  "plan": {
+    "context": "Wireshark User's Guide: capture options, capture/display filters, protocol fields, Follow TCP Stream và Expert Information.",
+    "goal": "Sau 7 ngày, bạn tạo và đọc một capture local, phân biệt hai loại filter, nối stream và viết kết luận có boundary.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn biết packet, TCP và HTTP ở mức nhập môn.",
+    "sample": [
+      {
+        "task": "Đọc phần giới thiệu và mở một pcap mẫu.",
+        "criterion": "Nêu được capture file là bằng chứng gì.",
+        "avoid": "Đừng mở traffic không thuộc quyền của bạn."
+      },
+      {
+        "task": "Tạo request local và capture interface phù hợp.",
+        "criterion": "Ghi được thời điểm, interface và scope.",
+        "avoid": "Đừng bật promiscuous mode trên mạng thật."
+      },
+      {
+        "task": "Thử capture filter nhỏ rồi giữ file gốc.",
+        "criterion": "Phân biệt packet bị loại lúc ghi với packet bị ẩn lúc xem.",
+        "avoid": "Đừng sửa file gốc để làm đẹp."
+      },
+      {
+        "task": "Dùng display filter `tcp` và lọc một field.",
+        "criterion": "Giải thích filter đang thay đổi view ra sao.",
+        "avoid": "Đừng coi view là toàn bộ capture."
+      },
+      {
+        "task": "Mở protocol tree và Follow TCP Stream.",
+        "criterion": "Nối được hai hướng của một conversation.",
+        "avoid": "Đừng suy ra nguyên nhân chỉ từ màu packet."
+      },
+      {
+        "task": "Đối chiếu packet với log local.",
+        "criterion": "Ghi một điểm capture xác nhận và một điểm chưa đủ bằng chứng.",
+        "avoid": "Đừng chia sẻ cookie hoặc token."
+      },
+      {
+        "task": "Viết báo cáo điều tra ngắn cho một lỗi giả lập.",
+        "criterion": "Có scope, filter, packet, stream, giả thuyết và bước tiếp theo.",
+        "avoid": "Đừng gọi capture là bằng chứng production đầy đủ."
+      }
+    ]
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "title": "Thiết bị mạng: switch, router và các thiết bị lân cận",
+  "heading": "Mỗi thiết bị quyết định điều gì?",
+  "lead": "Bạn sẽ phân biệt vai trò của switch, router, access point, modem và firewall bằng cách lần theo một frame trong LAN và một packet đi ra Internet.",
+  "subject": "network devices for a complete beginner",
+  "slug": "network-devices",
+  "source": {"label": "Cisco networking device guides", "revision": "Cisco networking guides; accessed 2026-12-20", "date": "2026-12-20", "url": "https://www.cisco.com/site/us/en/learn/topics/networking/what-is-computer-networking.html"},
+  "station1": {
+    "learn_first": [
+      "Switch kết nối thiết bị trong cùng LAN và chuyển frame dựa trên MAC address.",
+      "Router nối các mạng và tra routing table để chuyển packet theo destination IP.",
+      "Access point làm cầu nối giữa wireless client và wired network.",
+      "Modem nối mạng cục bộ với dịch vụ ISP; firewall áp dụng rules cho traffic.",
+      "Một wireless router gia đình có thể gộp nhiều vai trò trong một hộp."
+    ],
+    "skip": [
+      "Bỏ qua việc chọn model, tốc độ port và lệnh cấu hình theo hãng.",
+      "Bỏ qua routing protocol nâng cao và chính sách firewall phức tạp."
+    ],
+    "exercise": "Vẽ laptop, printer, access point, switch, router, modem và ISP. Đánh dấu frame tới printer, packet tới website, MAC table, routing table và firewall rule. Khoanh những chức năng có thể nằm trong cùng một router gia đình."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Switch, router và access point tạo nền tảng cho mạng máy tính bằng cách nối thiết bị trong LAN và nối các mạng với nhau.",
+      "analogy": "Giống tòa nhà có hành lang nội bộ, cổng đi sang khu khác và lối vào không dây.",
+      "scenario": "Một bạn nói: “Chỉ cần một router là mọi thiết bị trong nhà đã làm cùng một việc.”",
+      "question": "Vì sao một mạng nhỏ vẫn cần phân biệt switch, router và access point?",
+      "fallback": "Thiết bị nào nối các host trong LAN, thiết bị nào nối các mạng, và thiết bị nào đưa client không dây vào LAN?",
+      "points": [
+        {"t": "Switch kết nối computers, printers và servers trong cùng mạng; router kết nối mạng này với mạng khác.", "src": "https://www.cisco.com/site/us/en/learn/topics/networking/what-is-computer-networking.html"},
+        {"t": "Access point cho thiết bị không dây kết nối vào mạng có dây.", "src": "https://www.cisco.com/site/us/en/learn/topics/small-business/what-is-an-access-point.html"}
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Switch thường làm việc trong LAN bằng MAC address, còn router chuyển packet giữa các mạng bằng IP address.",
+      "analogy": "Số phòng dùng trong một tòa nhà khác với địa chỉ đường phố dùng giữa các khu.",
+      "scenario": "Một đồng nghiệp nói: “Switch và router đều chọn đường bằng IP nên thay cho nhau được.”",
+      "question": "Hãy vẽ ranh giới giữa switch port, MAC address, router interface và destination IP.",
+      "fallback": "Một frame trong LAN và một packet sang mạng khác được thiết bị nào xử lý ở mỗi chặng?",
+      "points": [
+        {"t": "Layer 2 switch nhận diện end device bằng MAC address; router nhận diện network connection bằng IP address.", "src": "https://www.cisco.com/site/us/en/learn/topics/networking/what-is-computer-networking.html"},
+        {"t": "Switch kết nối thiết bị trong LAN, còn router nối LAN với mạng khác hoặc Internet.", "src": "https://www.cisco.com/site/us/en/learn/topics/networking/what-is-network-switching.html"}
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Một topology nhỏ có thể gồm NIC, switch port, MAC table, routing table, AP, modem và firewall rule.",
+      "analogy": "Mỗi người trong đội giữ một sổ khác nhau: danh sách phòng, tuyến đường, cổng vào và luật kiểm tra.",
+      "scenario": "Một người mới gọi switch port là TCP port và đặt modem vào vai trò quyết định route.",
+      "question": "Phân biệt switch port, transport port, modem và router trong sơ đồ mạng gia đình.",
+      "fallback": "Cổng vật lý dùng để nối thiết bị khác gì số port logic dùng để chọn ứng dụng?",
+      "points": [
+        {"t": "Switch port là cổng giao tiếp trên switch; nó khác Port number của transport layer.", "src": "https://www.cisco.com/site/us/en/learn/topics/networking/what-is-network-switching.html"},
+        {"t": "Modem kết nối mạng với dịch vụ Internet của ISP, còn router kết nối nhiều thiết bị và mạng.", "src": "https://www.cisco.com/site/us/en/learn/topics/small-business/how-does-a-router-work.html"}
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Frame nội bộ đi qua AP hoặc switch; packet tới mạng khác được router tra routing table rồi chuyển tiếp.",
+      "analogy": "Thư trong cùng khu đi qua người phát thư, còn thư sang khu khác qua cổng điều phối tuyến.",
+      "scenario": "Điện thoại muốn in tới printer cùng LAN rồi mở một website bên ngoài.",
+      "question": "Mô tả hai đường đi khác nhau của request tới printer và request tới website.",
+      "fallback": "Đường nào dừng ở switch, và đường nào cần router, modem hoặc ISP?",
+      "points": [
+        {"t": "Switch chuyển traffic giữa các thiết bị trong LAN tới port phù hợp.", "src": "https://www.cisco.com/site/us/en/learn/topics/networking/what-is-network-switching.html"},
+        {"t": "Router nhìn destination IP, tra routing table và forward packet qua outgoing interface.", "src": "https://www.cisco.com/site/us/en/learn/topics/small-business/how-does-a-router-work.html"},
+        {"t": "AP nhận tín hiệu từ wireless device rồi truyền vào wired network.", "src": "https://www.cisco.com/site/us/en/learn/topics/small-business/what-is-an-access-point.html"}
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "MAC table và routing table là trạng thái giúp thiết bị chọn bước chuyển tiếp; firewall rules tạo phản hồi cho phép hoặc chặn traffic.",
+      "analogy": "Người điều phối cập nhật sổ tuyến và người gác cổng áp luật cho từng lượt đi.",
+      "scenario": "Packet tới router nhưng bị drop, còn frame tới switch port vẫn hoạt động.",
+      "question": "Bạn sẽ dùng MAC table, routing table và firewall rule để đặt giả thuyết lỗi theo thứ tự nào?",
+      "fallback": "Thiết bị đã nhận frame chưa, đã có route chưa, và traffic có bị rule chặn không?",
+      "points": [
+        {"t": "Switch giữ MAC address table để forward packet hoặc frame tới destination port thay vì gửi mọi port.", "src": "https://www.cisco.com/site/us/en/learn/topics/networking/what-is-network-switching.html"},
+        {"t": "Router dùng routing table để tìm path và có thể discard packet nếu forwarding không đúng.", "src": "https://www.cisco.com/site/us/en/learn/topics/small-business/how-does-a-router-work.html"},
+        {"t": "Firewall giám sát traffic vào và ra, cho phép hoặc chặn theo security rules.", "src": "https://www.cisco.com/site/us/en/learn/topics/security/what-is-a-firewall.html"}
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Phân biệt vai trò theo lớp giúp khoanh vùng lỗi nhanh và tránh thay đổi thiết bị sai chỗ.",
+      "analogy": "Kiểm tra đúng cửa, sổ tuyến và luật vào trước khi đập lại cả tòa nhà.",
+      "scenario": "Một team tăng timeout của web app để chữa việc client không thể kết nối tới AP.",
+      "question": "Vì sao xác định đúng thiết bị đầu tiên không chuyển được traffic là đòn bẩy chẩn đoán lớn?",
+      "fallback": "Nếu client chưa vào được AP, việc chỉnh HTTP timeout có chạm vào nguyên nhân không?",
+      "points": [
+        {"t": "AP là cầu nối wireless với wired network, nên lỗi kết nối client cần được tách khỏi routing và ứng dụng.", "src": "https://www.cisco.com/site/us/en/learn/topics/small-business/what-is-an-access-point.html"},
+        {"t": "Router có thể chứa firewall, switch port và access point trong một hộp, nên cần kiểm tra vai trò thay vì chỉ nhìn vỏ thiết bị.", "src": "https://www.cisco.com/site/us/en/learn/topics/networking/what-is-wi-fi.html"}
+      ]
+    }
+  ],
+  "level2": [
+    {"q": "Thiết bị nào thường chuyển frame trong cùng LAN bằng MAC address?", "src": "https://www.cisco.com/site/us/en/learn/topics/networking/what-is-network-switching.html", "opts": [["Switch", ""], ["Modem", "Bạn đang nhầm thiết bị nối ISP với thiết bị chuyển frame nội bộ."], ["DNS resolver", "Bạn đang nhầm name service với data-link forwarding."], ["Firewall rule", "Bạn đang nhầm chính sách lọc với thiết bị chuyển frame."]], "right": 0},
+    {"q": "Router dùng thông tin nào để chọn đường tới mạng khác?", "src": "https://www.cisco.com/site/us/en/learn/topics/small-business/how-does-a-router-work.html", "opts": [["SSID của access point", "Bạn đang nhầm wireless network name với routing."], ["Destination IP và routing table", ""], ["Chỉ MAC source của frame đầu tiên", "Bạn đang nhầm phạm vi local frame với path giữa các mạng."], ["TCP response body", "Bạn đang nhầm routing decision với application data."]], "right": 1},
+    {"q": "Access point làm nhiệm vụ chính nào?", "src": "https://www.cisco.com/site/us/en/learn/topics/small-business/what-is-an-access-point.html", "opts": [["Chọn mọi route trên Internet", "Bạn đang nhầm bridge access với routing domain."], ["Cấp địa chỉ IP công cộng cho ISP", "Bạn đang nhầm AP với modem hoặc router edge."], ["Kết nối wireless-capable devices vào wired network", ""], ["Lưu toàn bộ HTTP response", "Bạn đang nhầm thiết bị mạng với application cache."]], "right": 2},
+    {"q": "Modem khác router ở điểm nào?", "src": "https://www.cisco.com/site/us/en/learn/topics/small-business/how-does-a-router-work.html", "opts": [["Modem dùng MAC, router chỉ dùng TCP", "Bạn đang trộn lớp liên kết và transport."], ["Modem luôn là firewall còn router không thể lọc", "Bạn đang bỏ qua chức năng tích hợp tùy thiết bị."], ["Modem chỉ dùng cho Wi‑Fi", "Bạn đang nhầm access wireless với ISP access."], ["Modem nối mạng với dịch vụ ISP; router nối nhiều thiết bị và mạng", ""]], "right": 3},
+    {"q": "Firewall làm gì trong topology mạng?", "src": "https://www.cisco.com/site/us/en/learn/topics/security/what-is-a-firewall.html", "opts": [["Cho phép hoặc chặn traffic theo rules", ""], ["Học MAC address để chọn switch port", "Bạn đang mô tả MAC table của switch."], ["Đổi hostname thành IP", "Bạn đang nhầm firewall với DNS."], ["Tạo tín hiệu radio cho client", "Bạn đang nhầm firewall với access point."]], "right": 0}
+  ],
+  "plan": {"context": "Switch, router, AP, modem, firewall, MAC table và routing table trong một mạng gia đình hoặc văn phòng nhỏ.", "goal": "Sau 7 ngày, bạn vẽ được topology nhỏ và giải thích đúng thiết bị nào xử lý frame, packet, wireless access, ISP link và security rule.", "time": "45 phút mỗi ngày trong 7 ngày.", "known": "Bạn đã biết frame, packet, MAC address và routing cơ bản.", "sample": [
+    {"task": "Đọc phần switch và ghi vai trò của MAC table.", "criterion": "Bạn vẽ được hai host cùng LAN qua switch.", "avoid": "Đừng gọi switch port là TCP port."},
+    {"task": "Đọc phần router và vẽ destination IP đi qua routing table.", "criterion": "Bạn chỉ ra được vì sao packet cần router khi khác mạng.", "avoid": "Đừng dùng MAC để giải thích toàn bộ Internet."},
+    {"task": "Vẽ client–AP–switch.", "criterion": "Bạn phân biệt radio link với wired link.", "avoid": "Đừng coi AP là default gateway trong mọi topology."},
+    {"task": "Thêm modem và ISP vào sơ đồ.", "criterion": "Bạn nói đúng modem khác router ở đâu.", "avoid": "Đừng gộp modem với firewall theo mặc định."},
+    {"task": "Thêm firewall rule cho traffic vào và ra.", "criterion": "Bạn mô tả được rule cho phép hoặc chặn.", "avoid": "Đừng sửa ứng dụng trước khi biết packet bị chặn ở đâu."},
+    {"task": "Lần theo một frame tới printer và packet tới website.", "criterion": "Bạn đánh dấu đúng thiết bị trên hai đường đi.", "avoid": "Đừng dùng một vai trò để giải thích mọi bước."},
+    {"task": "Tự vẽ topology hoàn chỉnh và trả lời Level 1.", "criterion": "Bạn phân biệt được thiết bị vật lý với vai trò logic và nêu được điểm kiểm tra đầu tiên khi lỗi.", "avoid": "Đừng học thuộc tên model hoặc lệnh vendor."}
+  ]
+  }
+}

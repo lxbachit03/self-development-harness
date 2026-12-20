@@ -1,0 +1,175 @@
+{
+  "title": "Google Cloud VPC: kiến trúc mạng cho workload",
+  "heading": "Một VPC toàn cục, các subnet theo region",
+  "lead": "Bạn sẽ theo dấu request tới một VM trên Google Cloud, phân biệt VPC network, subnet, route, firewall rule và forwarding rule.",
+  "subject": "Google Cloud VPC network architecture for a complete beginner",
+  "slug": "02-cloud-network-architecture",
+  "source": {
+    "label": "Google Cloud — Virtual Private Cloud overview, VPC networks, routes and firewall rules",
+    "revision": "Official Google Cloud documentation; accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://docs.cloud.google.com/vpc/docs/overview"
+  },
+  "station1": {
+    "learn_first": [
+      "Trong Google Cloud, VPC network là resource toàn cục gồm các subnet theo region.",
+      "Subnet giữ dải IP theo region; zone của VM nằm trong region đó.",
+      "Route chọn next hop cho đích CIDR, còn firewall rule quyết định packet được phép hay bị chặn.",
+      "Forwarding rule định tuyến lưu lượng tới Google Cloud resource theo IP address, protocol và port."
+    ],
+    "skip": [
+      "Không tạo project, VPC, VM hoặc firewall rule thật trong bài này.",
+      "Không đi vào Shared VPC, VPC Peering, Cloud VPN hoặc Kubernetes NetworkPolicy.",
+      "Không coi ví dụ GCP là quy tắc chung cho mọi cloud provider."
+    ],
+    "exercise": "Vẽ một external request tới forwarding rule, backend VM ở `us-central1-a`, subnet regional và một route. Thêm firewall rule cho cổng ứng dụng, rồi đánh dấu điểm nào sẽ làm request bị drop."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "VPC cung cấp kết nối cho VM, GKE cluster và serverless workload bằng một mạng ảo toàn cục, có subnet và policy rõ ràng.",
+      "analogy": "Giống một khu đô thị toàn vùng có các khu phố theo địa bàn, đường đi và cổng kiểm soát.",
+      "scenario": "Một developer đặt mọi VM vào một network mặc định vì nghĩ network chỉ là tên nhóm tài nguyên.",
+      "question": "VPC network giải quyết vấn đề gì cho các workload Google Cloud? Vì sao ranh giới network và subnet có giá trị vận hành?",
+      "fallback": "Hãy bắt đầu từ việc workload cần liên lạc với nhau, với Internet và với các service khác qua các đường được kiểm soát.",
+      "points": [
+        {"t": "Google Cloud VPC cung cấp networking cho Compute Engine VM, GKE cluster và serverless workload.", "src": "https://docs.cloud.google.com/vpc/docs/overview"},
+        {"t": "VPC network là global resource, còn các subnet bên trong là regional resources.", "src": "https://docs.cloud.google.com/vpc/docs/subnets"}
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "VPC network trải qua nhiều region, subnet gắn với một region, và zone của VM nằm bên trong region đó.",
+      "analogy": "Một thành phố có nhiều quận; địa chỉ căn hộ thuộc một quận, nhưng quy hoạch giao thông có thể bao phủ cả thành phố.",
+      "scenario": "Một người nói subnet `10.20.0.0/24` là một zone và VM ở mọi region có thể dùng subnet đó.",
+      "question": "Hãy phân biệt VPC network, subnet, region và zone trong ví dụ VM ở `us-central1-a`. Phần nào là global, phần nào là regional?",
+      "fallback": "Zone `us-central1-a` có region cha nào, và subnet được tạo trong phạm vi nào?",
+      "points": [
+        {"t": "VPC network là global resource gồm các regional subnetworks được kết nối bằng global WAN.", "src": "https://docs.cloud.google.com/vpc/docs/overview"},
+        {"t": "Subnet là regional resource; khi tạo resource, bạn chọn network và subnet, còn VM còn chọn zone hoặc region phù hợp.", "src": "https://docs.cloud.google.com/vpc/docs/subnets"}
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Network, subnet, route, firewall rule và forwarding rule có trách nhiệm khác nhau trong cùng một request.",
+      "analogy": "Có khu vực, dải địa chỉ, bảng chỉ đường, cổng bảo vệ và quầy tiếp nhận. Không thành phần nào thay thế hoàn toàn thành phần khác.",
+      "scenario": "Một người sửa firewall rule để chữa lỗi route không có next hop.",
+      "question": "Trong request tới backend VM, thành phần nào cung cấp không gian IP, thành phần nào chọn path, thành phần nào allow/deny và thành phần nào trỏ tới resource?",
+      "fallback": "Hãy gán từng động từ: cấp địa chỉ, chọn đường, kiểm soát packet và chọn đích Google Cloud.",
+      "points": [
+        {"t": "Routes có destination prefix và next hop, nên mô tả đường đi của packet tới đích.", "src": "https://docs.cloud.google.com/vpc/docs/routes"},
+        {"t": "VPC firewall rules allow hoặc deny connections tới hoặc từ VM instances, còn forwarding rules hướng lưu lượng tới resource theo IP, protocol và port.", "src": "https://docs.cloud.google.com/vpc/docs/overview"}
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Một request tới Google Cloud cần đi qua đích forwarding hoặc route phù hợp và vượt qua firewall policy trước khi workload xử lý.",
+      "analogy": "Khách tới đúng quầy, được bảng chỉ đường đưa vào khu phù hợp, rồi qua cổng kiểm soát trước khi gặp nhân viên.",
+      "scenario": "Một HTTP request tới external load balancer có forwarding rule đúng nhưng backend VM không trả lời.",
+      "question": "Theo dấu request từ IP đích tới backend VM. Hãy nêu hai điểm cần kiểm tra sau khi forwarding rule đã nhận đúng port.",
+      "fallback": "Sau khi tìm đúng resource, packet còn cần đường tới subnet và quyền đi qua firewall hay không?",
+      "points": [
+        {"t": "Forwarding rules có thể hướng lưu lượng tới load balancer target, target proxy hoặc target instance dựa trên IP, protocol và port.", "src": "https://docs.cloud.google.com/vpc/docs/overview"},
+        {"t": "Routes xác định next hop cho destination range, còn firewall rules kiểm soát packet được phép đi tới đâu.", "src": "https://docs.cloud.google.com/vpc/docs/routes"},
+        {"t": "Firewall rules áp dụng ở VPC network và connection được allow hoặc deny trên từng instance.", "src": "https://docs.cloud.google.com/firewall/docs/firewalls"}
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Firewall logging, route inspection và health-check traffic tạo bằng chứng để sửa giả thuyết về đường đi.",
+      "analogy": "Người vận hành xem sổ cổng và bảng chỉ đường thực tế trước khi mở thêm cửa.",
+      "scenario": "VM backend không trả lời. Team mở `0.0.0.0/0` cho ingress nhưng chưa biết packet bị chặn ở đâu.",
+      "question": "Bạn cần quan sát những gì để phân biệt lỗi forwarding, route, firewall và workload? Vì sao mở rộng quyền trước khi có bằng chứng là rủi ro?",
+      "fallback": "Hãy tách từng giả thuyết bằng một dấu hiệu: rule match, route next hop, port lắng nghe và response từ VM.",
+      "points": [
+        {"t": "VPC firewall rules có thể allow hoặc deny traffic, và firewall rules logging giúp theo dõi rule nào cho phép hoặc từ chối connection.", "src": "https://docs.cloud.google.com/vpc/docs/vpc"},
+        {"t": "Google Cloud có các route và source range riêng cho health-check traffic tới backend VM của load balancer.", "src": "https://docs.cloud.google.com/vpc/docs/routes"}
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Chọn custom mode, thiết kế CIDR không chồng lấn và giới hạn firewall theo target tạo đòn bẩy lớn hơn mở toàn bộ network.",
+      "analogy": "Đánh số khu phố và cấp thẻ đúng cửa giúp cả thành phố dễ quản trị hơn việc mở mọi cổng.",
+      "scenario": "Để sửa một backend không truy cập được, một team cho phép mọi ingress vào mọi VM.",
+      "question": "Thay đổi nhỏ nào có thể cải thiện kiến trúc mà vẫn giữ ranh giới? Hãy chọn giữa CIDR rõ ràng, custom VPC và firewall target hẹp.",
+      "fallback": "Điểm đòn bẩy nên giảm phạm vi thay đổi và làm cho đường đi dễ quan sát hơn, không chỉ làm request chạy được một lần.",
+      "points": [
+        {"t": "Custom mode VPC cho phép tự chọn subnet và dải IP, trong khi auto mode tự tạo subnet ở mỗi region.", "src": "https://docs.cloud.google.com/vpc/docs/vpc"},
+        {"t": "Mỗi IPv4 range của subnet trong một VPC phải là CIDR hợp lệ và duy nhất.", "src": "https://docs.cloud.google.com/vpc/docs/vpc"},
+        {"t": "Firewall rule có thể áp dụng theo target thay vì mở không giới hạn cho mọi instance.", "src": "https://docs.cloud.google.com/firewall/docs/firewalls"}
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "VM `api-1` nằm ở zone `us-central1-a`. Subnet của VM phải được hiểu thế nào?",
+      "src": "https://docs.cloud.google.com/vpc/docs/subnets",
+      "opts": [
+        ["Subnet là regional resource trong region `us-central1`, còn zone là vị trí cụ thể của VM.", ""],
+        ["Subnet là global resource giống VPC network.", "Bạn đang gộp phạm vi của VPC network với subnet."],
+        ["Subnet chỉ tồn tại trong zone `us-central1-a`.", "Bạn đang coi subnet và zone là cùng một phạm vi."],
+        ["Subnet chỉ cần khi VM có external IP.", "Subnet vẫn cần cho resource dùng internal IP."]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Một packet từ VM đi tới `10.30.0.0/16`. Thành phần nào quyết định next hop dựa trên destination prefix?",
+      "src": "https://docs.cloud.google.com/vpc/docs/routes",
+      "opts": [
+        ["Firewall rule", "Firewall quyết định allow hoặc deny, không chọn next hop theo mô tả này."],
+        ["Subnet name", "Tên subnet không phải route decision."],
+        ["Route", ""],
+        ["VM service account", "Identity không thay thế routing table trong câu hỏi này."]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Forwarding rule của external load balancer đã nhận TCP port `443`, nhưng backend không phản hồi. Kiểm tra nào phù hợp tiếp theo?",
+      "src": "https://docs.cloud.google.com/vpc/docs/overview",
+      "opts": [
+        ["Đổi region của VPC network vì VPC không thể global.", "VPC network của Google Cloud là global resource."],
+        ["Kiểm tra route tới backend, firewall rule cho traffic cần thiết và workload đang lắng nghe.", ""],
+        ["Xóa subnet để forwarding rule tự chọn backend.", "Forwarding rule cần target rõ ràng; xóa subnet làm mất boundary."],
+        ["Đổi mọi request sang UDP.", "Đổi transport không phải bước chẩn đoán có bằng chứng."]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Vì sao VM trong cùng VPC vẫn có thể không kết nối được với nhau?",
+      "src": "https://docs.cloud.google.com/vpc/docs/vpc",
+      "opts": [
+        ["VPC không có subnet route nào.", "VPC có system-generated subnet routes theo tài liệu."],
+        ["Google Cloud không hỗ trợ internal IP giữa VM.", "Internal IP là cách VM giao tiếp trong network."],
+        ["Mọi VM mặc định ở những VPC khác nhau.", "VM được tạo trong network đã chọn."],
+        ["Firewall rule có thể deny ingress dù route nội bộ tồn tại.", ""]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Team muốn thêm region mới mà vẫn kiểm soát dải IP. Lựa chọn kiến trúc nào phù hợp hơn cho nền tảng production?",
+      "src": "https://docs.cloud.google.com/vpc/docs/vpc",
+      "opts": [
+        ["Auto mode và để provider tự tạo mọi subnet.", "Auto mode tiện lợi nhưng giảm quyền tự chọn subnet range."],
+        ["Xóa firewall để subnet mới tự liên lạc.", "Firewall là boundary bảo vệ, không phải thứ cần xóa để tạo subnet."],
+        ["Custom mode, tự chọn subnet theo region và giữ CIDR không chồng lấn.", ""],
+        ["Đặt tất cả workload vào một zone duy nhất.", "Một zone không giải quyết thiết kế subnet theo region."]
+      ],
+      "right": 2
+    }
+  ],
+  "plan": {
+    "context": "Google Cloud VPC network, subnet, route, firewall và forwarding rule; mọi bài tập chỉ mô phỏng.",
+    "goal": "Sau 7 ngày, bạn tự vẽ và chẩn đoán được một request tới VM trong Google Cloud, phân biệt phạm vi global, regional và zonal.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn đã biết IPv4, CIDR, routing, firewall, HTTP và load balancer ở mức nhập môn.",
+    "sample": [
+      {"task":"Vẽ VPC global với subnet `us-central1` và VM `us-central1-a`.","criterion":"Bạn gắn đúng VPC là global, subnet là regional và zone là vị trí của VM.","avoid":"Đừng coi VPC, subnet và zone là ba tên của cùng một resource."},
+      {"task":"Gán CIDR `10.20.0.0/24` cho subnet và đặt hai VM vào đó.","criterion":"Bạn chỉ ra được IP nội bộ lấy từ subnet range.","avoid":"Đừng tạo hai subnet cùng CIDR trong một VPC."},
+      {"task":"Theo dấu packet tới `10.30.0.0/16` qua route table.","criterion":"Bạn nêu được destination prefix và next hop của route.","avoid":"Đừng dùng firewall rule để giải thích lựa chọn next hop."},
+      {"task":"Vẽ forwarding rule `443` tới external load balancer và backend VM.","criterion":"Bạn phân biệt được forwarding rule với route và firewall rule.","avoid":"Đừng gán toàn bộ quyết định traffic cho forwarding rule."},
+      {"task":"Tạo case firewall deny khiến backend không trả lời.","criterion":"Bạn đề xuất kiểm tra rule match và port trước khi mở rộng quyền.","avoid":"Đừng mở `0.0.0.0/0` như bước chẩn đoán đầu tiên."},
+      {"task":"So sánh auto mode và custom mode cho một platform có nhiều region.","criterion":"Bạn giải thích được trade-off giữa subnet tự tạo và quyền kiểm soát CIDR.","avoid":"Đừng kết luận auto mode luôn phù hợp production."},
+      {"task":"Trả lời sáu câu Level 1 và làm Level 2 bằng sơ đồ request tới `api-1`.","criterion":"Bạn nối được purpose, boundary, parts, flow, feedback và leverage với các resource GCP cụ thể.","avoid":"Đừng coi bài mô phỏng là bằng chứng triển khai thật."}
+    ]
+  }
+}

@@ -1,0 +1,295 @@
+{
+  "title": "CDN: đưa nội dung tới gần người dùng",
+  "heading": "Edge cache, origin và freshness",
+  "lead": "Bạn sẽ lần theo một request từ client tới edge và origin, rồi tự phân biệt cache hit, cache miss và revalidation.",
+  "subject": "content delivery networks for a complete beginner",
+  "slug": "cdn",
+  "source": {
+    "label": "Cloudflare Learning Center — What is a CDN?; MDN — HTTP caching",
+    "revision": "Documentation pages accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://www.cloudflare.com/learning/cdn/what-is-a-cdn/"
+  },
+  "station1": {
+    "learn_first": [
+      "CDN là nhóm server phân tán theo địa lý để cache và phân phối nội dung gần người dùng.",
+      "Edge có thể trả bản sao cache, còn origin giữ hoặc tạo nội dung nguồn.",
+      "Freshness và revalidation quyết định khi nào cache có thể dùng lại response."
+    ],
+    "skip": [
+      "Bỏ qua cấu hình CDN của nhà cung cấp và chiến lược purge production.",
+      "Bỏ qua tối ưu video, image transformation và WAF."
+    ],
+    "exercise": "Vẽ client, edge và origin cho một file JavaScript. Đánh dấu cache miss lần đầu, cache hit lần sau, rồi thêm trường hợp response stale cần revalidation."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "CDN đưa nội dung gần end user để giảm quãng đường truyền, latency và tải mà origin phải phục vụ.",
+      "analogy": "Giống đặt kho hàng ở nhiều thành phố để khách không phải chờ hàng từ một kho rất xa.",
+      "scenario": "Một người nói CDN chỉ là một web host khác có tên marketing.",
+      "question": "CDN giải quyết vấn đề khoảng cách và tải origin như thế nào? Nêu hai lợi ích được nguồn mô tả.",
+      "fallback": "Nếu bản sao nội dung nằm gần client hơn, request phải đi qua ít khoảng cách hoặc công việc nào hơn?",
+      "points": [
+        {
+          "t": "CDN là nhóm server phân tán theo địa lý, cache nội dung gần end user.",
+          "src": "https://www.cloudflare.com/learning/cdn/what-is-a-cdn/"
+        },
+        {
+          "t": "CDN có thể cải thiện load time, giảm bandwidth origin và tăng availability nhờ phân tán.",
+          "src": "https://www.cloudflare.com/learning/cdn/what-is-a-cdn/"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Edge cache đứng giữa client và origin; CDN phân phối nội dung nhưng không thay thế origin hoặc ứng dụng.",
+      "analogy": "Kho gần khách giữ bản sao hàng bán chạy, còn nhà máy vẫn là nơi tạo hàng gốc.",
+      "scenario": "Một bạn nghĩ có CDN nghĩa là origin không còn tồn tại và dữ liệu cá nhân đều có thể cache chung.",
+      "question": "Phân biệt edge server với origin server. Vì sao response cá nhân hóa cần ranh giới cache cẩn thận?",
+      "fallback": "Ai giữ nội dung nguồn, ai giữ bản sao, và response nào không nên dùng chung cho nhiều người?",
+      "points": [
+        {
+          "t": "CDN cache nội dung ở server gần người dùng, còn web host hoặc origin vẫn cung cấp nội dung nguồn.",
+          "src": "https://www.cloudflare.com/learning/cdn/what-is-a-cdn/"
+        },
+        {
+          "t": "Shared cache cần tránh lưu và dùng lại nội dung cá nhân hóa cho người dùng khác.",
+          "src": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Luồng CDN có client, edge server, cache entry và origin server, cùng các metadata freshness như max-age.",
+      "analogy": "Có khách, kho gần, bản ghi ngày hết hạn và nhà máy nguồn.",
+      "scenario": "Một người gọi mọi response từ edge là response mới được tạo bởi origin.",
+      "question": "Hãy chỉ ra vai trò của client, edge, cache entry và origin trong một request có CDN.",
+      "fallback": "Thành phần nào phục vụ bản sao, thành phần nào tạo hoặc giữ nội dung gốc?",
+      "points": [
+        {
+          "t": "Edge server có thể trả nội dung đã cache gần end user.",
+          "src": "https://www.cloudflare.com/learning/cdn/what-is-a-cdn/"
+        },
+        {
+          "t": "HTTP cache lưu response để tái sử dụng và có thể là private cache hoặc shared cache.",
+          "src": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Request tới edge có thể được trả từ cache hoặc đi tới origin khi không có response phù hợp; response quay lại theo luồng đó.",
+      "analogy": "Khách hỏi kho gần trước, kho chỉ gọi nhà máy khi chưa có hàng phù hợp.",
+      "scenario": "Một bạn nói cache miss và cache hit có cùng số lần gọi origin.",
+      "question": "Mô tả request đầu tiên và request kế tiếp khi file chưa có rồi đã có ở edge. Thêm trường hợp response stale.",
+      "fallback": "Nếu edge không có bản sao phù hợp hoặc bản sao đã cũ, bước nào cần xảy ra trước khi trả response?",
+      "points": [
+        {
+          "t": "Khi content chưa cached, CDN có thể lấy content từ origin rồi lưu ở edge.",
+          "src": "https://www.cloudflare.com/learning/cdn/performance/"
+        },
+        {
+          "t": "Response stale cần được revalidate để hỏi origin liệu bản lưu còn hợp lệ.",
+          "src": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Cache age, freshness và revalidation là tín hiệu để quyết định response lưu trữ có được dùng lại hay cần kiểm tra.",
+      "analogy": "Kho kiểm tra hạn sử dụng trước khi giao bản sao, rồi hỏi nhà máy khi hàng quá hạn.",
+      "scenario": "Một người nói cache sẽ dùng bản sao vô thời hạn nếu URL không đổi.",
+      "question": "`max-age` và revalidation đóng vai trò gì trong vòng phản hồi giữa cache và origin?",
+      "fallback": "Điều gì khiến response chuyển từ fresh sang stale, và ai có thể xác nhận bản mới?",
+      "points": [
+        {
+          "t": "`max-age` biểu thị thời gian response được coi là fresh trong Cache-Control.",
+          "src": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+        },
+        {
+          "t": "Revalidation dùng request điều kiện để hỏi origin về response stale.",
+          "src": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Đặt cache gần người dùng và chọn chính sách freshness đúng có thể giảm tải origin mà vẫn giữ nội dung đúng thời điểm.",
+      "analogy": "Đặt kho gần khách giúp giao nhanh, nhưng phải có quy tắc đổi hàng khi nhà máy cập nhật.",
+      "scenario": "Một team đặt max-age rất dài cho mọi response để đạt cache hit cao nhất.",
+      "question": "Điểm đòn bẩy nào giúp CDN giảm latency và bandwidth? Vì sao một cache hit cao vẫn có thể gây lỗi nếu nội dung cá nhân hóa hoặc stale?",
+      "fallback": "Bạn cần thay đổi vị trí bản sao và quy tắc freshness nào để vừa nhanh vừa tránh dùng response sai người?",
+      "points": [
+        {
+          "t": "CDN đặt server ở nhiều vị trí để nội dung gần visitor hơn và giảm travel time.",
+          "src": "https://www.cloudflare.com/learning/cdn/what-is-a-cdn/"
+        },
+        {
+          "t": "Cache phải cân bằng khả năng tái sử dụng với freshness, validation và tính riêng tư của response.",
+          "src": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "CDN khác origin server ở điểm nào trong luồng phân phối nội dung?",
+      "src": "https://www.cloudflare.com/learning/cdn/what-is-a-cdn/",
+      "opts": [
+        [
+          "CDN có thể cache bản sao gần user, origin giữ hoặc tạo nội dung nguồn.",
+          ""
+        ],
+        [
+          "CDN luôn là database chính của ứng dụng.",
+          "Bạn đang nhầm bản sao phân phối với nơi giữ nội dung nguồn."
+        ],
+        [
+          "Origin chỉ tồn tại khi cache hit.",
+          "Origin vẫn là nguồn nội dung khi edge cần lấy dữ liệu."
+        ],
+        [
+          "CDN bỏ qua mọi request HTTP.",
+          "CDN vẫn nhận và xử lý request để phục vụ nội dung."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Cache hit có nghĩa là gì?",
+      "src": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching",
+      "opts": [
+        [
+          "Origin vừa tạo response mới trong mọi trường hợp.",
+          "Bạn đang mô tả origin fetch, không phải cache hit."
+        ],
+        [
+          "Response phù hợp còn dùng được được trả từ cache.",
+          ""
+        ],
+        [
+          "Cache đã xóa response vì stale.",
+          "Đó là trạng thái cần xử lý khác, không phải hit."
+        ],
+        [
+          "Client đổi DNS record.",
+          "DNS change không định nghĩa cache hit."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Khi response ở cache đã stale, bước nào giúp xác nhận nó còn hợp lệ?",
+      "src": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching",
+      "opts": [
+        [
+          "Luôn trả bản sao cũ không kiểm tra",
+          "Bạn đang bỏ qua giới hạn của stale response."
+        ],
+        [
+          "Đổi địa chỉ IP client",
+          "Bạn đang nhầm định tuyến với kiểm tra freshness."
+        ],
+        [
+          "Revalidation với origin",
+          ""
+        ],
+        [
+          "Tăng bandwidth của origin",
+          "Bandwidth không tự xác nhận response."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Vì sao CDN có thể giảm bandwidth mà origin phải phục vụ?",
+      "src": "https://www.cloudflare.com/learning/cdn/what-is-a-cdn/",
+      "opts": [
+        [
+          "CDN làm file nhỏ hơn trong mọi trường hợp.",
+          "Compression có thể là tối ưu riêng, không phải cơ chế cốt lõi duy nhất."
+        ],
+        [
+          "CDN biến request thành UDP.",
+          "Giao thức vận chuyển không giải thích việc giảm origin request."
+        ],
+        [
+          "CDN xóa origin sau lần tải đầu tiên.",
+          "Origin vẫn cần tồn tại để cung cấp nội dung nguồn."
+        ],
+        [
+          "Edge có thể trả những response đã cache cho request sau.",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Vì sao không nên cache chung mọi response có thông tin cá nhân?",
+      "src": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching",
+      "opts": [
+        [
+          "`max-age` luôn bằng 0.",
+          "Freshness setting không tự giải thích rủi ro dữ liệu cá nhân."
+        ],
+        [
+          "Cache hit luôn chậm hơn origin.",
+          "Cache thường nhằm tái sử dụng nhanh hơn, không phải nguyên nhân này."
+        ],
+        [
+          "Origin không có bandwidth.",
+          "Đây không phải lý do về privacy của shared cache."
+        ],
+        [
+          "Shared cache có thể tái sử dụng một response cho người dùng khác.",
+          ""
+        ]
+      ],
+      "right": 3
+    }
+  ],
+  "plan": {
+    "context": "CDN, edge cache, origin và HTTP freshness trong một website có người dùng phân tán.",
+    "goal": "Sau 7 ngày, tự vẽ được request qua edge và origin, phân biệt hit/miss/stale/revalidation và chọn chính sách cache theo loại nội dung.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn đã biết DNS, HTTP request/response, reverse proxy và caching cơ bản.",
+    "sample": [
+      {
+        "task": "Vẽ origin và ba edge server ở các khu vực khác nhau.",
+        "criterion": "Bạn giải thích được vì sao edge gần user có thể giảm travel time.",
+        "avoid": "Đừng coi edge là nguồn dữ liệu gốc."
+      },
+      {
+        "task": "Theo dấu cache miss của một file JavaScript.",
+        "criterion": "Sơ đồ có request edge-origin và response được lưu ở edge.",
+        "avoid": "Đừng gọi lần đầu là cache hit."
+      },
+      {
+        "task": "Theo dấu cache hit của cùng file.",
+        "criterion": "Bạn chỉ ra request sau không cần origin cho response còn fresh.",
+        "avoid": "Đừng kết luận mọi request đều luôn hit."
+      },
+      {
+        "task": "Đặt `max-age` và đánh dấu fresh/stale theo thời gian.",
+        "criterion": "Bạn giải thích được khi nào response cần kiểm tra lại.",
+        "avoid": "Đừng dùng freshness như cam kết nội dung luôn đúng bất kể update."
+      },
+      {
+        "task": "Vẽ revalidation với origin.",
+        "criterion": "Bạn phân biệt revalidation với tải mới vô điều kiện.",
+        "avoid": "Đừng bỏ qua metadata freshness."
+      },
+      {
+        "task": "So sánh static asset với response cá nhân hóa.",
+        "criterion": "Bạn nêu được vì sao shared cache cần chính sách riêng tư.",
+        "avoid": "Đừng cache chung dữ liệu user chỉ vì URL giống nhau."
+      },
+      {
+        "task": "Giải thích sáu lăng kính bằng một CDN.",
+        "criterion": "Bạn nối được mục đích, ranh giới, thành phần, luồng, phản hồi và điểm đòn bẩy.",
+        "avoid": "Đừng chỉ đo cache hit mà bỏ qua correctness và freshness."
+      }
+    ]
+  }
+}

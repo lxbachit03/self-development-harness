@@ -1,0 +1,294 @@
+{
+  "title": "Firewall và firewall policy",
+  "heading": "Một firewall rule chỉ có ý nghĩa trong một boundary rõ ràng",
+  "lead": "Bạn sẽ thiết kế policy theo source, destination, flow, default action và evidence thay vì chỉ mở port.",
+  "subject": "computer networking foundation for firewalls",
+  "slug": "05-firewall",
+  "source": {
+    "label": "NIST SP 800-41 Rev. 1 — Guidelines on Firewalls and Firewall Policy",
+    "revision": "NIST publication September 2009, read 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+  },
+  "station1": {
+    "learn_first": [
+      "Firewall kiểm soát flow giữa các host/network có security posture khác nhau.",
+      "Policy cần boundary, allow/deny, logging, testing và change management.",
+      "Firewall không thay thế application authentication hoặc authorization."
+    ],
+    "skip": [
+      "Bỏ qua syntax của từng vendor và thiết kế appliance production."
+    ],
+    "exercise": "Vẽ Internet, load balancer, backend và database; viết policy table có default deny, owner, log và test cho từng rule."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Firewall kiểm soát traffic giữa các vùng có security posture khác nhau.",
+      "analogy": "Một cổng kiểm soát người và hàng đi giữa hai khu vực có mức bảo vệ khác nhau.",
+      "scenario": "Một team dùng firewall như bằng chứng user đã được xác thực.",
+      "question": "Firewall giải quyết boundary nào và điều gì nằm ngoài purpose của nó?",
+      "fallback": "Rule mạng có biết user vừa đăng nhập không nếu packet không mang identity đó?",
+      "points": [
+        {
+          "t": "Firewall là device hoặc program kiểm soát flow traffic giữa networks hoặc hosts có security posture khác nhau.",
+          "src": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+        },
+        {
+          "t": "Firewall không thay thế các kiểm soát ứng dụng khác trong security architecture.",
+          "src": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Policy phải xác định rõ vùng, source, destination và traffic boundary.",
+      "analogy": "Cổng phải biết khu nào vào khu nào, ai đến từ đâu và được mang gì.",
+      "scenario": "Rule allow TCP 443 from any tới database vì muốn sửa lỗi nhanh.",
+      "question": "Ranh giới nào bị mơ hồ và bạn sẽ thu hẹp rule ra sao?",
+      "fallback": "Nếu source là any và destination là database, boundary bảo vệ còn ý nghĩa gì?",
+      "points": [
+        {
+          "t": "Firewall policy cần phản ánh network/host security posture và traffic flows.",
+          "src": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+        },
+        {
+          "t": "NIST coi firewall policy là nền tảng để chọn, cấu hình, test và quản lý firewall.",
+          "src": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Packet filter, stateful inspection, proxy và host-based firewall có capability khác nhau.",
+      "analogy": "Có cổng chỉ nhìn vé, cổng nhớ lịch sử ra vào, và cổng có nhân viên nói chuyện thay người bên trong.",
+      "scenario": "Developer gọi mọi firewall là packet filter và bỏ qua state hoặc host boundary.",
+      "question": "Phân biệt bốn kiểu capability và chọn một kiểu cho boundary cụ thể.",
+      "fallback": "Firewall đang nhìn packet, connection state hay ứng dụng đại diện?",
+      "points": [
+        {
+          "t": "NIST liệt kê network firewall, host-based firewall, packet filtering và proxies.",
+          "src": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+        },
+        {
+          "t": "Các công nghệ firewall có security capabilities và trade-offs khác nhau.",
+          "src": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Policy biến traffic flow thành quyết định permit, deny hoặc log.",
+      "analogy": "Mỗi đoàn hàng được đối chiếu với rule rồi cho qua, giữ lại hoặc ghi sổ.",
+      "scenario": "Rule được viết mà không mô tả expected flow hoặc cách test.",
+      "question": "Mô tả flow từ packet đến policy decision và evidence cần ghi lại.",
+      "fallback": "Sau decision, ai biết rule có hoạt động đúng và không chặn nhầm?",
+      "points": [
+        {
+          "t": "Firewall kiểm soát flow traffic dựa trên policy.",
+          "src": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+        },
+        {
+          "t": "NIST khuyến nghị policy selection, configuration, testing, deployment và management.",
+          "src": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Logging, testing và change management tạo feedback để sửa policy an toàn.",
+      "analogy": "Cổng ghi nhật ký, thử diễn tập và xem lại thay đổi sau mỗi sự cố.",
+      "scenario": "Team bật deny nhưng không log nên không biết service nào bị hỏng.",
+      "question": "Feedback loop nào giúp phân biệt deny đúng với deny nhầm?",
+      "fallback": "Không có log và test thì bạn dựa vào evidence nào để sửa rule?",
+      "points": [
+        {
+          "t": "Firewall policy cần testing và quản lý trong suốt vòng đời.",
+          "src": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+        },
+        {
+          "t": "Logging hỗ trợ audit và accountability trong firewall operations.",
+          "src": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Default deny cùng rule tối thiểu và policy ownership tạo đòn bẩy ở nhiều flow.",
+      "analogy": "Một quy tắc cửa đóng mặc định giảm rủi ro cho mọi phòng mới xây.",
+      "scenario": "Mỗi nhóm tự thêm allow-any để tránh ticket chậm.",
+      "question": "Điểm đòn bẩy nào giảm blast radius khi có service mới hoặc rule lỗi?",
+      "fallback": "Khi không có rule rõ ràng, hệ thống nên permit hay deny và ai chịu trách nhiệm?",
+      "points": [
+        {
+          "t": "Firewall policy cần được lập kế hoạch, chọn, cấu hình, test và quản lý có chủ đích.",
+          "src": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+        },
+        {
+          "t": "Firewall controls flow nhưng cần kết hợp các security controls khác.",
+          "src": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Firewall là gì?",
+      "src": "https://csrc.nist.gov/pubs/sp/800/41/r1/final",
+      "opts": [
+        [
+          "Cơ chế xác minh password.",
+          "Bạn đang nhầm network boundary với authentication."
+        ],
+        [
+          "Device hoặc program kiểm soát flow giữa các host/network có security posture khác nhau.",
+          ""
+        ],
+        [
+          "Công cụ tạo certificate.",
+          "Bạn đang nhầm traffic policy với PKI."
+        ],
+        [
+          "Database lưu session.",
+          "Bạn đang gán state ứng dụng cho firewall."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Firewall policy nên bao gồm gì?",
+      "src": "https://csrc.nist.gov/pubs/sp/800/41/r1/final",
+      "opts": [
+        [
+          "Chỉ tên vendor.",
+          "Bạn đang nhầm implementation với policy."
+        ],
+        [
+          "Chỉ password của admin.",
+          "Bạn đang nhầm identity control với traffic control."
+        ],
+        [
+          "Boundary, traffic decisions, logging, testing và quản lý thay đổi.",
+          ""
+        ],
+        [
+          "Chỉ một danh sách port mở.",
+          "Bạn chưa biết policy cần lifecycle và context."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Host-based firewall khác network firewall ở đâu?",
+      "src": "https://csrc.nist.gov/pubs/sp/800/41/r1/final",
+      "opts": [
+        [
+          "Nó thay thế authorization.",
+          "Bạn đang mở rộng sai purpose."
+        ],
+        [
+          "Nó chỉ kiểm tra certificate.",
+          "Bạn đang gán PKI vào firewall."
+        ],
+        [
+          "Host-based firewall chạy trên host và kiểm soát traffic của host đó.",
+          ""
+        ],
+        [
+          "Nó luôn kiểm soát mọi network.",
+          "Bạn đang bỏ qua boundary của host-based control."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Vì sao cần logging và testing cho firewall rule?",
+      "src": "https://csrc.nist.gov/pubs/sp/800/41/r1/final",
+      "opts": [
+        [
+          "Để biết decision có đúng flow và tìm deny nhầm hoặc allow ngoài ý muốn.",
+          ""
+        ],
+        [
+          "Để firewall tự cấp quyền user.",
+          "Bạn đang nhầm evidence với authorization."
+        ],
+        [
+          "Để mã hóa packet.",
+          "Bạn đang nhầm logging với encryption."
+        ],
+        [
+          "Để không cần policy.",
+          "Bạn đang bỏ qua change management."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Firewall có thể thay thế application authentication không?",
+      "src": "https://csrc.nist.gov/pubs/sp/800/41/r1/final",
+      "opts": [
+        [
+          "Có, nếu dùng proxy.",
+          "Bạn đang mở rộng capability của proxy firewall."
+        ],
+        [
+          "Có, nếu log đủ.",
+          "Bạn đang nhầm audit với authentication."
+        ],
+        [
+          "Có, nếu mở đúng port.",
+          "Bạn đang nhầm reachability với identity."
+        ],
+        [
+          "Không; firewall kiểm soát flow mạng và cần kết hợp các control khác.",
+          ""
+        ]
+      ],
+      "right": 3
+    }
+  ],
+  "plan": {
+    "context": "NIST SP 800-41 Rev. 1: firewall types, policy, configuration, testing, deployment và management.",
+    "goal": "Sau 7 ngày, bạn có thể viết và phản biện policy firewall cho một web system.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn biết port và routing nhưng chưa thiết kế policy firewall.",
+    "sample": [
+      {
+        "task": "Đọc định nghĩa firewall và vẽ hai security posture.",
+        "criterion": "Bạn xác định được boundary cần kiểm soát.",
+        "avoid": "Đừng bắt đầu bằng vendor syntax."
+      },
+      {
+        "task": "Viết source/destination/protocol/port cho backend tới database.",
+        "criterion": "Rule có scope cụ thể.",
+        "avoid": "Đừng dùng allow-any để tiện."
+      },
+      {
+        "task": "So sánh packet filtering, stateful và proxy.",
+        "criterion": "Bạn nêu capability và trade-off.",
+        "avoid": "Đừng gọi mọi firewall là một loại."
+      },
+      {
+        "task": "Thêm logging và test cho từng rule.",
+        "criterion": "Bạn có evidence để xác nhận decision.",
+        "avoid": "Đừng chỉ kiểm tra happy path."
+      },
+      {
+        "task": "Thiết kế default deny và quy trình exception.",
+        "criterion": "Service mới không tự mở rộng boundary.",
+        "avoid": "Đừng bỏ owner của rule."
+      },
+      {
+        "task": "Phân tích một incident 502 do firewall deny.",
+        "criterion": "Bạn phân biệt network deny với app failure.",
+        "avoid": "Đừng kết luận chỉ từ status code."
+      },
+      {
+        "task": "Tự trả lời sáu lens và năm câu Level 2.",
+        "criterion": "Bạn giải thích được firewall policy end-to-end.",
+        "avoid": "Đừng coi firewall là control duy nhất."
+      }
+    ]
+  }
+}

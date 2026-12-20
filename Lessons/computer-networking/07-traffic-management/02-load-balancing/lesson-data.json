@@ -1,0 +1,295 @@
+{
+  "title": "Load Balancing: phân phối request giữa nhiều instance",
+  "heading": "Một điểm vào, nhiều backend instance",
+  "lead": "Bạn sẽ nhìn load balancing như một quyết định chọn upstream trong luồng request, rồi tự so sánh ba phương pháp chọn phổ biến.",
+  "subject": "load balancing for a complete beginner",
+  "slug": "load-balancing",
+  "source": {
+    "label": "NGINX — Using nginx as HTTP load balancer",
+    "revision": "Documentation page accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://nginx.org/en/docs/http/load_balancing.html"
+  },
+  "station1": {
+    "learn_first": [
+      "Load balancing phân phối lưu lượng tới nhiều application instance.",
+      "Round-robin, least-connected và IP-hash chọn upstream theo các tín hiệu khác nhau.",
+      "Phương pháp chọn không tự giải quyết session, dữ liệu hay mọi lỗi backend."
+    ],
+    "skip": [
+      "Bỏ qua cấu hình NGINX production và thuật toán health check của nhà cung cấp.",
+      "Bỏ qua benchmark giữa các sản phẩm load balancer."
+    ],
+    "exercise": "Vẽ client, load balancer và ba upstream server. Phân phối 12 request bằng round-robin, rồi lặp lại khi app-1 có nhiều kết nối bằng least-connected. Ghi rõ giả định."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Load balancing phân phối request tới nhiều instance để tối ưu sử dụng tài nguyên, throughput, latency và khả năng chịu lỗi.",
+      "analogy": "Giống quầy tiếp nhận có nhiều nhân viên: khách mới được đưa tới một quầy thay vì dồn vào một người.",
+      "scenario": "Một người nói thêm server không giúp ích vì mọi request vẫn phải đi qua một địa chỉ.",
+      "question": "Load balancer tạo giá trị gì nếu client chỉ thấy một điểm vào? Nêu hai mục tiêu mà nguồn gắn với load balancing.",
+      "fallback": "Nếu một điểm vào có thể chọn nhiều instance phía sau, việc xử lý có thể được chia như thế nào?",
+      "points": [
+        {
+          "t": "Load balancing phân phối tải giữa nhiều application instance.",
+          "src": "https://nginx.org/en/docs/http/load_balancing.html"
+        },
+        {
+          "t": "Kỹ thuật này có thể tối ưu sử dụng tài nguyên, tăng throughput, giảm latency và hỗ trợ cấu hình fault-tolerant.",
+          "src": "https://nginx.org/en/docs/http/load_balancing.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Load balancer chọn upstream trong đoạn giữa client và application instance; nó không đại diện cho toàn bộ dữ liệu hoặc logic ứng dụng.",
+      "analogy": "Người điều phối chọn cửa phục vụ, nhưng không quyết định nội dung hồ sơ mà cửa đó xử lý.",
+      "scenario": "Một đồng nghiệp nói load balancer tự làm mọi backend stateless và tự đồng bộ database.",
+      "question": "Trong sơ đồ client, load balancer và upstream, thành phần nào chọn server? Việc nào vẫn thuộc application hoặc data layer?",
+      "fallback": "Hãy tách quyết định chọn đường xử lý khỏi việc xử lý nghiệp vụ và lưu dữ liệu.",
+      "points": [
+        {
+          "t": "NGINX mô tả load balancer phân phối request tới application server trong nhóm upstream.",
+          "src": "https://nginx.org/en/docs/http/load_balancing.html"
+        },
+        {
+          "t": "Tài liệu về các phương pháp chọn upstream không nói load balancing tự thay thế session hoặc data consistency.",
+          "src": "https://nginx.org/en/docs/http/load_balancing.html"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Một luồng tối thiểu gồm client, load balancer và nhóm upstream server.",
+      "analogy": "Có khách, người phân luồng và nhiều quầy phục vụ.",
+      "scenario": "Một người gọi mọi backend là load balancer vì tất cả đều trả HTTP response.",
+      "question": "Hãy chỉ ra vai trò của client, load balancer và upstream server trong một request.",
+      "fallback": "Ai tạo request, ai chọn đích xử lý, và ai thực thi application logic?",
+      "points": [
+        {
+          "t": "Load balancer phân phối tới several application servers.",
+          "src": "https://nginx.org/en/docs/http/load_balancing.html"
+        },
+        {
+          "t": "Upstream server là application instance được chọn để nhận request.",
+          "src": "https://nginx.org/en/docs/http/load_balancing.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Request đi vào load balancer, phương pháp chọn quyết định một upstream, rồi response quay về qua điểm vào.",
+      "analogy": "Người điều phối nhận khách, chọn quầy, rồi khách nhận kết quả từ quầy đó.",
+      "scenario": "Một bạn nghĩ round-robin chọn server một lần cho cả hệ thống và không thay đổi theo request.",
+      "question": "Mô tả từng bước của ba request liên tiếp với round-robin. Sau đó mô tả điều gì thay đổi khi dùng least-connected.",
+      "fallback": "Round-robin dựa vào thứ tự nào, còn least-connected quan sát tín hiệu nào?",
+      "points": [
+        {
+          "t": "Round-robin phân phối request tới application servers theo vòng lần lượt.",
+          "src": "https://nginx.org/en/docs/http/load_balancing.html"
+        },
+        {
+          "t": "Least-connected gán request tiếp theo cho server có ít active connections nhất.",
+          "src": "https://nginx.org/en/docs/http/load_balancing.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Least-connected dùng số kết nối hoạt động như tín hiệu hiện tại để điều chỉnh lựa chọn tiếp theo.",
+      "analogy": "Người điều phối nhìn số khách đang chờ ở mỗi quầy trước khi mời khách mới.",
+      "scenario": "Một người nói least-connected biết backend nào đang trả lỗi và sửa được lỗi đó.",
+      "question": "Tín hiệu nào giúp least-connected chọn server? Tín hiệu này cho biết điều gì và không cho biết điều gì?",
+      "fallback": "Ít kết nối có đồng nghĩa với response đúng hoặc server khỏe trong mọi trường hợp không?",
+      "points": [
+        {
+          "t": "Least-connected chọn server có số active connections thấp nhất.",
+          "src": "https://nginx.org/en/docs/http/load_balancing.html"
+        },
+        {
+          "t": "Một phương pháp chọn upstream không tự chứng minh rằng application response đúng hoặc dữ liệu backend đồng nhất.",
+          "src": "https://nginx.org/en/docs/http/load_balancing.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Chọn phương pháp theo hình dạng tải có thể thay đổi kết quả mà không cần thay đổi client.",
+      "analogy": "Đổi quy tắc xếp hàng có thể làm các quầy bận đều hơn mà không xây thêm quầy.",
+      "scenario": "Một API có request ngắn và dài lẫn nhau nhưng luôn dùng round-robin vì tên nghe đơn giản.",
+      "question": "Khi thời lượng request không đều, vì sao least-connected có thể là điểm đòn bẩy? Khi client cần tính ổn định theo IP, IP-hash đưa vào quyết định gì?",
+      "fallback": "Phương pháp nào quan sát kết nối đang mở, và phương pháp nào dùng địa chỉ client để chọn?",
+      "points": [
+        {
+          "t": "Least-connected chọn theo số kết nối hoạt động, nên phản ánh một phần tình trạng bận tại thời điểm chọn.",
+          "src": "https://nginx.org/en/docs/http/load_balancing.html"
+        },
+        {
+          "t": "IP-hash dùng hàm băm để xác định server dựa trên địa chỉ IP client.",
+          "src": "https://nginx.org/en/docs/http/load_balancing.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Phương pháp nào phân phối request lần lượt qua các upstream server?",
+      "src": "https://nginx.org/en/docs/http/load_balancing.html",
+      "opts": [
+        [
+          "IP-hash",
+          "Bạn đang chọn theo địa chỉ client thay vì vòng lần lượt."
+        ],
+        [
+          "Round-robin",
+          ""
+        ],
+        [
+          "Least-connected",
+          "Bạn đang chọn theo số kết nối thay vì thứ tự vòng."
+        ],
+        [
+          "Origin cache",
+          "Đây không phải phương pháp load balancing trong nguồn."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Một server đang có ít active connections nhất. Phương pháp nào dùng tín hiệu đó để chọn request kế tiếp?",
+      "src": "https://nginx.org/en/docs/http/load_balancing.html",
+      "opts": [
+        [
+          "Least-connected",
+          ""
+        ],
+        [
+          "Round-robin",
+          "Bạn chưa dùng thông tin về kết nối đang hoạt động."
+        ],
+        [
+          "Cache revalidation",
+          "Đây là hoạt động của cache, không phải phương pháp chọn upstream."
+        ],
+        [
+          "IP-hash",
+          "Bạn đang dùng địa chỉ IP client thay vì active connections."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "IP-hash dùng dữ liệu nào để xác định upstream server?",
+      "src": "https://nginx.org/en/docs/http/load_balancing.html",
+      "opts": [
+        [
+          "Số byte của response",
+          "Bạn đang nhầm dữ liệu response với input của phương pháp chọn."
+        ],
+        [
+          "Thời gian sống của cache",
+          "Bạn đang nhầm load balancing với caching."
+        ],
+        [
+          "Địa chỉ IP client",
+          ""
+        ],
+        [
+          "Tên database",
+          "Load balancer không được nguồn mô tả chọn bằng tên database."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Vì sao load balancing có thể giúp giảm latency theo tài liệu NGINX?",
+      "src": "https://nginx.org/en/docs/http/load_balancing.html",
+      "opts": [
+        [
+          "Nó loại bỏ toàn bộ logic application.",
+          "Load balancer vẫn chuyển request tới application server."
+        ],
+        [
+          "Nó biến mọi request thành cache hit.",
+          "Bạn đang nhầm load balancing với caching."
+        ],
+        [
+          "Nó làm đường truyền vật lý có thêm bandwidth.",
+          "Bạn đang nhầm phân phối request với việc tăng dung lượng link."
+        ],
+        [
+          "Nó có thể phân phối công việc tới nhiều application instance thay vì dồn vào một instance.",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Điều nào nằm ngoài kết luận trực tiếp của ba phương pháp chọn upstream trong nguồn?",
+      "src": "https://nginx.org/en/docs/http/load_balancing.html",
+      "opts": [
+        [
+          "Round-robin có thể là phương pháp mặc định của NGINX.",
+          "Tài liệu có mô tả round-robin là mặc định khi không cấu hình phương pháp khác."
+        ],
+        [
+          "Chúng là các cách phân phối request.",
+          "Đây là chức năng được nguồn mô tả."
+        ],
+        [
+          "Least-connected quan sát active connections.",
+          "Đây là mô tả trực tiếp trong nguồn."
+        ],
+        [
+          "Chúng tự bảo đảm database nhất quán.",
+          ""
+        ]
+      ],
+      "right": 3
+    }
+  ],
+  "plan": {
+    "context": "Load balancing trong luồng HTTP giữa client, một điểm vào và nhiều application instance.",
+    "goal": "Sau 7 ngày, tự vẽ được luồng request qua load balancer và chọn round-robin, least-connected hoặc IP-hash theo tình huống.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn đã biết client, server, HTTP request và reverse proxy ở các chương trước.",
+    "sample": [
+      {
+        "task": "Vẽ client, load balancer và ba upstream server.",
+        "criterion": "Sơ đồ có đúng vai trò và hướng request/response.",
+        "avoid": "Đừng gắn logic database vào load balancer."
+      },
+      {
+        "task": "Phân phối 12 request bằng round-robin.",
+        "criterion": "Bạn đánh dấu đúng vòng chọn giữa các server.",
+        "avoid": "Đừng coi round-robin là cân bằng theo thời gian xử lý."
+      },
+      {
+        "task": "Đặt app-1 có 8 active connections và thử least-connected.",
+        "criterion": "Bạn giải thích được vì sao request mới ưu tiên server ít kết nối hơn.",
+        "avoid": "Đừng kết luận server ít kết nối luôn khỏe hơn."
+      },
+      {
+        "task": "Cho ba client dùng IP-hash.",
+        "criterion": "Bạn mô tả được địa chỉ IP là input của hàm băm.",
+        "avoid": "Đừng gọi IP-hash là session store."
+      },
+      {
+        "task": "So sánh ba phương pháp với request ngắn và dài.",
+        "criterion": "Bạn nêu được trade-off của tín hiệu mỗi phương pháp.",
+        "avoid": "Đừng chọn phương pháp chỉ vì tên nghe quen."
+      },
+      {
+        "task": "Vẽ một lỗi ở một upstream và ghi câu hỏi cần kiểm tra.",
+        "criterion": "Bạn tách được phương pháp phân phối khỏi health và observability.",
+        "avoid": "Đừng tuyên bố load balancing tự sửa lỗi."
+      },
+      {
+        "task": "Giải thích lại sáu lăng kính bằng một API có ba instance.",
+        "criterion": "Bạn tự chỉ ra mục đích, ranh giới, thành phần, luồng, phản hồi và điểm đòn bẩy.",
+        "avoid": "Đừng học thuộc câu trả lời mà không vẽ luồng."
+      }
+    ]
+  }
+}

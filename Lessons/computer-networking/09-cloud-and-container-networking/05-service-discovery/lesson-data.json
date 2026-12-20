@@ -1,0 +1,171 @@
+{
+  "title": "Service discovery",
+  "heading": "Lần theo một request qua service discovery",
+  "lead": "Bạn sẽ vẽ consumer, catalog, health check và DNS để giải thích cách một request tìm instance khỏe khi địa chỉ thay đổi.",
+  "subject": "cloud and container networking: service discovery",
+  "slug": "05-service-discovery",
+  "source": {
+    "label": "HashiCorp Consul service discovery and catalog documentation",
+    "revision": "Official documentation; accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://developer.hashicorp.com/consul/docs/use-case/service-discovery"
+  },
+  "station1": {
+    "learn_first": [
+      "Service discovery đăng ký service, giữ catalog và theo dõi health để consumer tìm instance đang phục vụ thay vì hard-code IP.",
+      "DNS hoặc API là cách consumer tra tên service, còn catalog và health check quyết định endpoint nào được trả về.",
+      "Kết quả discovery có thể cũ. Cache, deregistration và thời điểm health check tạo ra trade-off giữa độ mới và độ sẵn sàng."
+    ],
+    "skip": [
+      "Bỏ qua triển khai Consul, Docker hoặc Kubernetes thật; chỉ mô phỏng các vai trò và luồng.",
+      "Bỏ qua service mesh, consensus và load-balancing algorithm chi tiết ngoài phạm vi bài."
+    ],
+    "exercise": "Vẽ consumer gọi `payments` với ba instance. Cho một instance fail health check, rồi chỉ ra catalog, DNS response, cache và bước retry của consumer."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Service discovery giúp discover, track và monitor health của service trong network, đồng thời duy trì catalog để service query và giao tiếp.",
+      "analogy": "Giống quầy lễ tân giữ danh sách phòng đang mở cửa, thay vì bắt khách nhớ số phòng cố định.",
+      "scenario": "Backend `checkout` gọi thẳng `10.0.4.17:8080`. Instance đó bị thay thế, nhưng nhóm cho rằng chỉ cần sửa một biến môi trường trên mọi consumer.",
+      "question": "Service discovery giải quyết vấn đề nào trong tình huống này? Hãy phân biệt service identity với địa chỉ của một instance.",
+      "fallback": "Nếu instance đổi địa chỉ, consumer cần hỏi nguồn thông tin nào để tiếp tục gọi đúng service?",
+      "points": [
+        {"t": "Service discovery giúp discover, track và monitor health của services trong network.", "src": "https://developer.hashicorp.com/consul/docs/use-case/service-discovery"},
+        {"t": "Service catalog là nguồn thông tin để các service query và communicate với nhau.", "src": "https://developer.hashicorp.com/consul/docs/use-case/service-discovery"}
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Catalog ghi nhận service đã đăng ký và health check, còn consumer dùng discovery result để tạo kết nối ứng dụng.",
+      "analogy": "Quầy lễ tân biết phòng nào đang mở, nhưng không chịu trách nhiệm cho cuộc trò chuyện bên trong phòng.",
+      "scenario": "Một đội coi DNS là nơi quyết định quyền truy cập database và coi catalog là firewall.",
+      "question": "Trong service discovery, DNS, catalog, health check và application connection nằm ở boundary nào? Ai sở hữu từng quyết định?",
+      "fallback": "Hãy tách việc tìm endpoint khỏi việc cho phép request và khỏi việc xử lý business data.",
+      "points": [
+        {"t": "Consul catalog tracks registered services và locations của chúng cho service discovery.", "src": "https://developer.hashicorp.com/consul/docs/concept/catalog"},
+        {"t": "DNS overview mô tả việc lookup nodes và services, không biến DNS thành authorization layer.", "src": "https://developer.hashicorp.com/consul/docs/discover/dns"}
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Một flow tối thiểu có service registration, catalog entry, health check, discovery query và consumer.",
+      "analogy": "Một thư viện có thẻ sách, trạng thái còn trên kệ, mục lục và người mượn.",
+      "scenario": "Consumer nhận tên `payments` nhưng không biết endpoint nào, còn catalog chỉ lưu tên service mà không có location.",
+      "question": "Hãy gán trách nhiệm cho consumer, registration, catalog, health check và DNS/API. Thành phần nào không nên bị gộp?",
+      "fallback": "Hãy hỏi mỗi thành phần giữ dữ liệu gì và thành phần nào chỉ truy vấn dữ liệu đó.",
+      "points": [
+        {"t": "Catalog records registered services, their locations và required health checks.", "src": "https://developer.hashicorp.com/consul/docs/concept/catalog"},
+        {"t": "Service discovery dùng catalog như source of truth để service query và communicate.", "src": "https://developer.hashicorp.com/consul/docs/use-case/service-discovery"}
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Instance đăng ký, health check được đánh giá, consumer lookup service name qua DNS/API rồi mở connection tới endpoint được trả về.",
+      "analogy": "Sách được nhập kho, thủ thư kiểm tra tình trạng, người đọc tra mục lục rồi đi tới kệ.",
+      "scenario": "`orders` có ba instance. Consumer vẫn nhận instance đã fail vì lookup xảy ra trước health update và kết quả DNS đang nằm trong cache.",
+      "question": "Lần theo flow từ registration tới request đầu tiên và chỉ ra chỗ stale result có thể xuất hiện.",
+      "fallback": "Đặt các bước theo thứ tự thời gian: đăng ký, kiểm tra, lookup, cache và kết nối.",
+      "points": [
+        {"t": "Consul DNS cung cấp cách lookup nodes và services.", "src": "https://developer.hashicorp.com/consul/docs/discover/dns"},
+        {"t": "Health information được catalog ghi nhận cùng service registration để discovery có dữ liệu trạng thái.", "src": "https://developer.hashicorp.com/consul/docs/concept/catalog"}
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Health check và catalog update là feedback loop để discovery loại instance không còn khỏe, nhưng cache có thể làm consumer thấy trạng thái cũ.",
+      "analogy": "Bảng chuyến tàu được cập nhật khi chuyến bị hủy, nhưng tờ lịch photo trong tay khách vẫn có thể cũ.",
+      "scenario": "Instance `payments-2` trả lỗi. Health check đánh dấu unhealthy, nhưng một consumer tiếp tục dùng địa chỉ cũ trong TTL cache.",
+      "question": "State nào thay đổi, tín hiệu nào cập nhật catalog và consumer nên phản ứng ra sao khi cache còn stale?",
+      "fallback": "Hãy phân biệt trạng thái thật của instance, trạng thái trong catalog và bản sao trong cache.",
+      "points": [
+        {"t": "Service discovery theo dõi health của services và duy trì record trong catalog.", "src": "https://developer.hashicorp.com/consul/docs/use-case/service-discovery"},
+        {"t": "DNS lookup tạo một kết quả mà consumer có thể cache, nên thời điểm cập nhật và TTL ảnh hưởng discovery behavior.", "src": "https://developer.hashicorp.com/consul/docs/discover/dns"}
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Health-aware discovery và một retry policy có giới hạn thường giảm lỗi lớn hơn việc hard-code thêm địa chỉ dự phòng.",
+      "analogy": "Dán bảng 'phòng đang mở' và có quy tắc hỏi lại hữu hạn hiệu quả hơn ghi thêm hàng chục số phòng cũ.",
+      "scenario": "Nhóm vận hành chữa lỗi bằng cách thêm tám IP vào config, trong khi catalog vẫn trả instance unhealthy.",
+      "question": "Điểm đòn bẩy nào nên sửa trước để mọi consumer cùng tránh endpoint unhealthy? Nêu một guardrail để retry không tạo storm.",
+      "fallback": "Tìm thay đổi ở nguồn discovery chung và giới hạn hành vi consumer sau khi lookup thất bại.",
+      "points": [
+        {"t": "Catalog là single source of truth cho service discovery trong tài liệu Consul.", "src": "https://developer.hashicorp.com/consul/docs/use-case/service-discovery"},
+        {"t": "Discovery result không thay thế application policy, nên retry và timeout vẫn cần được thiết kế ở consumer.", "src": "https://developer.hashicorp.com/consul/docs/use-case/service-discovery"}
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Consumer nên làm gì khi ba instance của `payments` có một instance fail health check?",
+      "src": "https://developer.hashicorp.com/consul/docs/use-case/service-discovery",
+      "opts": [
+        ["Giữ IP cũ vì service name không thay đổi.", "Bạn đang nhầm service identity với instance location."],
+        ["Tra discovery result khỏe, bỏ instance unhealthy và giới hạn retry khi kết nối lỗi.", ""],
+        ["Gọi cả ba instance vô hạn để chắc chắn một cái trả lời.", "Bạn đang tạo retry storm và bỏ qua health state."],
+        ["Mở toàn bộ port giữa các subnet.", "Bạn đang chữa discovery bằng thay đổi network boundary không liên quan."]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Catalog có vai trò nào trong flow này?",
+      "src": "https://developer.hashicorp.com/consul/docs/concept/catalog",
+      "opts": [
+        ["Catalog mã hóa mọi business payload giữa hai service.", "Bạn đang nhầm registry metadata với data-plane encryption."],
+        ["Catalog chỉ là một label không ảnh hưởng request.", "Bạn đang bỏ qua vai trò source of truth của catalog."],
+        ["Catalog ghi nhận service, location và thông tin health để discovery query.", ""],
+        ["Catalog thay thế authorization của API.", "Bạn đang gộp service lookup với access control."]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Vì sao DNS cache có thể làm consumer gọi instance đã unhealthy?",
+      "src": "https://developer.hashicorp.com/consul/docs/discover/dns",
+      "opts": [
+        ["DNS tự tạo instance mới khi cache hết hạn.", "Bạn đang gán lifecycle responsibility cho DNS."],
+        ["Health check chỉ chạy sau khi application response hoàn tất.", "Bạn đang đảo thứ tự feedback và request."],
+        ["Catalog không bao giờ nhận health update.", "Bạn đang phủ nhận vai trò catalog health data."],
+        ["Consumer có thể giữ discovery result cũ lâu hơn thời điểm health state đổi.", ""]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Khi so sánh client-side và server-side discovery, điều gì cần được đặt đúng boundary?",
+      "src": "https://kubernetes.io/docs/concepts/services-networking/service/",
+      "opts": [
+        ["Chỉ tên DNS, vì mọi lựa chọn còn lại giống nhau.", "Bạn đang bỏ qua ownership của routing decision."],
+        ["Nơi chọn endpoint, nơi giữ health knowledge và nơi thực hiện load balancing.", ""],
+        ["Chỉ port của container, vì service identity không quan trọng.", "Bạn đang gộp endpoint với identity."],
+        ["Chỉ firewall, vì discovery không liên quan request path.", "Bạn đang đặt discovery ngoài flow."]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Biện pháp nào giảm rủi ro retry storm sau một lần discovery thất bại?",
+      "src": "https://developer.hashicorp.com/consul/docs/use-case/service-discovery",
+      "opts": [
+        ["Retry ngay lập tức không giới hạn tới mọi IP trong catalog.", "Bạn đang khuếch đại sự cố thay vì tạo feedback có kiểm soát."],
+        ["Hard-code thêm địa chỉ vào từng consumer.", "Bạn đang làm discovery phân tán và khó cập nhật."],
+        ["Giới hạn retry, dùng backoff và đặt timeout cùng với health-aware endpoint selection.", ""],
+        ["Tắt health check để lookup luôn trả đủ instance.", "Bạn đang bỏ tín hiệu dùng để loại endpoint lỗi."]
+      ],
+      "right": 2
+    }
+  ],
+  "plan": {
+    "context": "HashiCorp Consul service discovery, catalog, DNS và Kubernetes Service documentation được dẫn trong chương.",
+    "goal": "Sau 7 ngày, bạn vẽ được service discovery flow, phân biệt catalog với DNS, xử lý health state và giải thích trade-off cache.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn đã biết HTTP, DNS, IP, container và request/response.",
+    "sample": [
+      {"task":"Vẽ consumer, service identity và ba instance của `payments`.","criterion":"Sơ đồ tách identity khỏi từng endpoint.","avoid":"Đừng dùng IP làm service identity."},
+      {"task":"Tạo catalog table gồm service, instance, address, port và health.","criterion":"Mỗi instance có trạng thái và location riêng.","avoid":"Đừng gộp catalog với business database."},
+      {"task":"Lần theo registration và DNS/API lookup.","criterion":"Bạn ghi đúng thứ tự từ registration tới connection.","avoid":"Đừng bỏ qua consumer cache."},
+      {"task":"Cho một instance fail health check và cập nhật flow.","criterion":"Instance lỗi bị loại khỏi discovery result theo điều kiện đã nêu.","avoid":"Đừng coi health check là application authorization."},
+      {"task":"Vẽ case DNS cache stale và một retry có backoff.","criterion":"Bạn chỉ ra thời điểm stale và giới hạn retry.","avoid":"Đừng retry vô hạn."},
+      {"task":"So sánh client-side với server-side discovery trong cùng sơ đồ.","criterion":"Bạn nêu được nơi chọn endpoint và nơi thực hiện load balancing.","avoid":"Đừng đổi topology thật."},
+      {"task":"Giải một outage khi catalog khỏe nhưng consumer vẫn timeout.","criterion":"Bạn kiểm tra discovery, cache, network và application theo thứ tự.","avoid":"Đừng kết luận chỉ từ DNS response."}
+    ]
+  }
+}

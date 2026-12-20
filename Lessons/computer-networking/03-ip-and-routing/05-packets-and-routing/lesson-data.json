@@ -1,0 +1,171 @@
+{
+  "title": "Packets và routing",
+  "heading": "Lần theo một packet qua nhiều router",
+  "lead": "Bạn sẽ phân biệt destination address với next hop, đọc forwarding table và chẩn đoán black hole hoặc forwarding loop.",
+  "subject": "computer networking: packets and routing",
+  "slug": "05-packets-and-routing",
+  "source": {
+    "label": "CNP3 — Building a network",
+    "revision": "Computer Networking: Principles, Protocols and Practice, online third edition; accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://beta.computer-networking.info/syllabus/default/principles/network.html"
+  },
+  "station1": {
+    "learn_first": [
+      "Network layer cho host ở các network khác nhau trao đổi dữ liệu qua router; packet là đơn vị thông tin của lớp này.",
+      "Datagram giữ source address, destination address và data. Router dùng destination address để tra forwarding table rồi chọn outgoing interface.",
+      "Forwarding là hop-by-hop. Path hợp lệ cần tránh black hole và forwarding loop."
+    ],
+    "skip": [
+      "Bỏ qua thuật toán routing protocol chi tiết; tập trung vào packet, forwarding table và path.",
+      "Bỏ qua fragmentation và các datalink technology riêng ở chương này."
+    ],
+    "exercise": "Vẽ `A -> R1 -> R2 -> R5 -> J`. Ghi source, destination, next hop và outgoing interface ở mỗi router, rồi thêm một route lỗi để nhận diện black hole hoặc loop."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Network layer cho host ở các network khác nhau trao đổi thông tin thông qua intermediate systems gọi là router.",
+      "analogy": "Bưu điện nối các thành phố khác nhau bằng các trạm trung chuyển.",
+      "scenario": "Host A chỉ có link tới R1 nhưng cần gửi dữ liệu tới J ở một network khác. Một bạn nói datalink frame tự đi xuyên tất cả router.",
+      "question": "Network layer giải quyết vấn đề gì mà một direct link không giải quyết được? Packet đóng vai trò nào?",
+      "fallback": "Hãy hỏi dữ liệu rời network của A bằng thành phần nào và ai chuyển tiếp giữa các network.",
+      "points": [
+        {"t": "Network layer cho các host ở những network khác nhau trao đổi qua router.", "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"},
+        {"t": "Packet là unit of information của network layer.", "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"}
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Host thường gửi frame tới router gần nhất; router xử lý packet để forward về final destination, còn datalink chỉ vận chuyển frame trên link hiện tại.",
+      "analogy": "Một kiện hàng có nhãn đích cuối, nhưng mỗi trạm chỉ chịu trách nhiệm chặng kế tiếp.",
+      "scenario": "R1 đã nhận frame từ A. Người vận hành sửa destination address của packet thành địa chỉ R2 vì nghĩ next hop là đích cuối.",
+      "question": "Ranh giới trách nhiệm giữa source host, router và datalink frame nằm ở đâu? Vì sao destination address không đổi thành next hop?",
+      "fallback": "Tách nhãn đích cuối của kiện hàng khỏi trạm đang nhận kiện.",
+      "points": [
+        {"t": "Router phần lớn forward data về final destination, trong khi host gửi/nhận data cho chính nó.", "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"},
+        {"t": "Packet có source và destination network-layer address; router dùng destination để forward.", "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"}
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Packet chứa data và control information; forwarding table map destination address hoặc destination set tới outgoing interface.",
+      "analogy": "Phiếu gửi có nội dung, địa chỉ cuối và bảng tại mỗi trạm chỉ cổng ra.",
+      "scenario": "Một bảng chỉ ghi `R2` mà không có destination set hoặc outgoing interface. Router không thể quyết định packet nào dùng entry đó.",
+      "question": "Hãy liệt kê các phần cần có của packet và forwarding table để router thực hiện quyết định.",
+      "fallback": "Hỏi router cần đọc trường nào và cần biết cổng nào để gửi packet đi.",
+      "points": [
+        {"t": "Packet chứa user data và control information.", "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"},
+        {"t": "Forwarding table map destination address hoặc set of destinations tới outgoing interface.", "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"}
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Datagram forwarding là hop-by-hop: mỗi router tra cùng destination address trong forwarding table rồi chọn bước kế tiếp.",
+      "analogy": "Mỗi trạm đọc cùng địa chỉ thành phố cuối, rồi đưa kiện sang trạm kế trên tuyến của mình.",
+      "scenario": "A gửi tới J. R1 chọn R2, R2 chọn R5, nhưng người học ghi path là A -> R1 -> J vì nghĩ R1 biết toàn bộ link.",
+      "question": "Lần theo packet từ A tới J. Ở mỗi hop, router đọc gì và quyết định gì?",
+      "fallback": "Viết một dòng quyết định riêng cho R1, R2 và R5 thay vì nhảy thẳng từ source tới destination.",
+      "points": [
+        {"t": "Routers use hop-by-hop forwarding và lookup destination address trong forwarding table.", "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"},
+        {"t": "Ví dụ CNP3 lần theo A -> R1 -> R2 -> R5 -> J.", "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"}
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Forwarding tables có thể được cập nhật khi topology đổi; table sai tạo black hole hoặc forwarding loop.",
+      "analogy": "Bản đồ trạm phải được sửa khi cầu bị đóng; bản đồ cũ có thể đưa xe vào đường cụt hoặc vòng tròn.",
+      "scenario": "Link R2-R5 hỏng nhưng R2 vẫn giữ next hop cũ. Một case khác làm R3 trỏ về R1, tạo vòng R1-R2-R3.",
+      "question": "Hai lỗi này tạo state và triệu chứng gì? Hệ thống cần feedback nào để tránh chúng?",
+      "fallback": "So sánh packet bị discard ngay với packet tiêu tốn bandwidth vì lặp mãi.",
+      "points": [
+        {"t": "Black hole xảy ra khi router nhận packet nhưng không có forwarding entry tới destination và phải discard.", "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"},
+        {"t": "Forwarding loop làm packet đi qua cycle và tiêu thụ bandwidth không cần thiết.", "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"}
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Kiểm tra destination, next hop và outgoing interface tại từng router là điểm đòn bẩy để khoanh vùng lỗi path.",
+      "analogy": "Kiểm tra từng trạm trên vé chuyển hàng nhanh hơn việc đổi toàn bộ tuyến.",
+      "scenario": "Một request timeout. Đội vận hành đổi DNS và restart app trước khi xem forwarding table của R1.",
+      "question": "Bạn sẽ đặt phép kiểm tra nhỏ nào trước để phân biệt lỗi packet path với lỗi application?",
+      "fallback": "Bắt đầu ở hop đầu tiên và kiểm chứng entry cho đúng destination trước khi đổi tầng khác.",
+      "points": [
+        {"t": "Path có thể được suy ra bằng cách query forwarding table của từng router theo cùng destination.", "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"},
+        {"t": "Forwarding tables là một phần của data plane dùng để process packets chứa user data.", "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html"}
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "R1 nhận packet có destination J và forwarding table chỉ tới R2. R1 nên làm gì?",
+      "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html",
+      "opts": [
+        ["Đổi destination thành R2 rồi gửi packet.", "Bạn đang nhầm next hop với final destination."],
+        ["Tra destination J và gửi qua outgoing interface tới R2.", ""],
+        ["Gửi packet tới mọi interface để chắc chắn.", "Bạn đang nhầm forwarding có table với broadcast."],
+        ["Discard vì R1 không phải J.", "Router có trách nhiệm forward packet không dành cho nó."]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Forwarding table map điều gì?",
+      "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html",
+      "opts": [
+        ["User identity tới TLS certificate.", "Bạn đang nhầm network forwarding với authentication."],
+        ["TCP port tới process.", "Bạn đang nhầm network layer với socket lookup."],
+        ["Destination address hoặc destination set tới outgoing interface.", ""],
+        ["DNS name tới HTML document.", "Bạn đang nhầm name resolution với packet forwarding."]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Black hole khác forwarding loop ở điểm nào?",
+      "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html",
+      "opts": [
+        ["Black hole discard packet vì thiếu entry; loop làm packet chạy qua cycle.", ""],
+        ["Black hole luôn nhanh hơn vì packet được giao.", "Bạn đang nhầm discard với delivery."],
+        ["Loop chỉ xảy ra ở DNS cache.", "Bạn đang đặt lỗi ở sai layer."],
+        ["Hai khái niệm đều là encryption failure.", "Bạn đang gộp routing failure với security failure."]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Đặc điểm nào mô tả datagram organization?",
+      "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html",
+      "opts": [
+        ["Mọi packet phải giữ một circuit cố định trước khi gửi.", "Bạn đang nhầm datagram với virtual circuit."],
+        ["Packet có source, destination và data; router forward từng hop.", ""],
+        ["Chỉ router đầu tiên đọc destination.", "Bạn đang bỏ qua hop-by-hop forwarding."],
+        ["Frame có thể đi tới mọi network mà không cần router.", "Bạn đang nhầm datalink với network layer."]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Vì sao cần cập nhật forwarding table khi link hoặc router failure xảy ra?",
+      "src": "https://beta.computer-networking.info/syllabus/default/principles/network.html",
+      "opts": [
+        ["Để path vẫn tránh destination unreachable, black hole và forwarding loop.", ""],
+        ["Để thay đổi data trong packet thành control message.", "Bạn đang nhầm data plane với control plane."],
+        ["Để bỏ source address khỏi mọi packet.", "Bạn đang bỏ qua datagram addressing."],
+        ["Để làm application tự retry không giới hạn.", "Bạn đang đẩy routing responsibility sang application."]
+      ],
+      "right": 0
+    }
+  ],
+  "plan": {
+    "context": "CNP3, mục Building a network, được dẫn trong chương.",
+    "goal": "Sau 7 ngày, bạn vẽ và chẩn đoán được packet path qua nhiều router bằng destination, next hop và forwarding table.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn đã biết host, link, frame, IP address và router.",
+    "sample": [
+      {"task":"Vẽ network layer giữa hai network khác nhau.","criterion":"Sơ đồ có hai host, một router và packet.","avoid":"Đừng coi frame là packet end-to-end."},
+      {"task":"Ghi source, destination và data vào một datagram.","criterion":"Bạn phân biệt được đích cuối với hop hiện tại.","avoid":"Đừng thay destination bằng next hop."},
+      {"task":"Tạo forwarding table cho R1, R2 và R5.","criterion":"Mỗi destination có outgoing interface.","avoid":"Đừng chỉ ghi tên router mà bỏ cổng ra."},
+      {"task":"Lần theo A -> R1 -> R2 -> R5 -> J.","criterion":"Bạn giải thích quyết định tại từng hop.","avoid":"Đừng giả định R1 biết toàn bộ path trong một lookup."},
+      {"task":"Tạo một black hole và một forwarding loop trên giấy.","criterion":"Bạn mô tả triệu chứng và packet behavior của mỗi lỗi.","avoid":"Đừng gọi hai lỗi là cùng một failure."},
+      {"task":"Thêm link failure và cập nhật bảng.","criterion":"Path mới không dùng next hop hỏng.","avoid":"Đừng sửa application trước khi kiểm tra route."},
+      {"task":"Giải một timeout bằng sáu lăng kính.","criterion":"Bạn chỉ ra evidence ở packet, table, path và feedback.","avoid":"Đừng suy diễn từ một triệu chứng duy nhất."}
+    ]
+  }
+}

@@ -1,0 +1,296 @@
+{
+  "slug": "03-connection-pooling",
+  "title": "Connection pooling",
+  "heading": "Tái sử dụng kết nối để giảm chi phí thiết lập",
+  "lead": "Bạn sẽ nhìn connection pool như một nguồn tài nguyên có giới hạn, liên hệ persistent connections của HTTP và multiplexing của HTTP/2.",
+  "subject": "network connection pooling for a complete beginner",
+  "source": {
+    "label": "RFC 9112 — HTTP/1.1; RFC 9113 — HTTP/2",
+    "revision": "RFC 9112 and RFC 9113 (June 2022); accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://www.rfc-editor.org/rfc/rfc9112.html"
+  },
+  "station1": {
+    "learn_first": [
+      "Connection pooling giữ một nhóm connection đã mở để request có thể mượn và trả lại.",
+      "HTTP/1.1 mặc định hỗ trợ persistent connection, nên nhiều request có thể dùng lại một connection.",
+      "HTTP/2 multiplexes nhiều stream trong một connection TCP; stream và connection là hai lớp khái niệm khác nhau.",
+      "Pool phải có giới hạn, timeout và quy tắc khi không còn connection rảnh."
+    ],
+    "skip": [
+      "Bỏ qua cấu hình thư viện cụ thể và benchmark vendor.",
+      "Bỏ qua HTTP/3/QUIC trong bài đầu; tập trung vào connection và stream."
+    ],
+    "exercise": "Vẽ pool có 3 connection, 5 request và trạng thái idle/in-use. Thêm trường hợp request thứ tư phải chờ, rồi so sánh với HTTP/2 có nhiều stream trên một connection."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Tái sử dụng connection tránh chi phí mở mới cho từng request, nhưng pool không làm tài nguyên vô hạn.",
+      "analogy": "Giống bến xe có số xe giới hạn: hành khách dùng xe xong phải trả, người đến khi hết xe phải chờ.",
+      "scenario": "Một đồng nghiệp nói: “Tạo connection mới cho mọi request luôn đơn giản và nhanh hơn pool.”",
+      "question": "Hãy nêu chi phí và trade-off khiến pool hữu ích.",
+      "fallback": "Nếu mỗi request phải thiết lập lại connection, phần công việc nào lặp lại và điều gì xảy ra khi tải tăng?",
+      "points": [
+        {
+          "t": "HTTP/1.1 persistent connections cho phép nhiều request/response đi trên một connection.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9112.html"
+        },
+        {
+          "t": "Pool vẫn cần giới hạn và quản lý lifecycle; reuse không loại bỏ cạnh tranh tài nguyên.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9112.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Pool là lớp quản lý resource ở client hoặc service; nó không thay thế transport connection và không quyết định toàn bộ server capacity.",
+      "analogy": "Giống quầy cho thuê quản lý chìa khóa, còn đường đi và điểm đến vẫn thuộc hệ thống giao thông.",
+      "scenario": "Một bạn nói pool size chính là số request server xử lý được.",
+      "question": "Bạn sẽ tách pool, connection, stream và server worker như thế nào?",
+      "fallback": "Pool điều phối connection nào rảnh; server vẫn có giới hạn riêng và HTTP/2 stream có lifecycle riêng.",
+      "points": [
+        {
+          "t": "HTTP/1.1 mô tả persistent connection và việc client/server có thể đóng connection.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9112.html"
+        },
+        {
+          "t": "HTTP/2 định nghĩa stream là luồng hai chiều độc lập trong một connection.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9113.html"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Pool gồm connection idle, connection in-use, hàng chờ và chính sách timeout/close; HTTP/2 thêm stream trên connection.",
+      "analogy": "Giống thư viện có sách đang cho mượn, sách trên kệ, danh sách chờ và hạn trả.",
+      "scenario": "Một hệ thống chỉ có biến max=100 nhưng không biết connection nào đang idle hay hết hạn.",
+      "question": "Hãy liệt kê trạng thái cần theo dõi để pool không rò rỉ resource.",
+      "fallback": "Bạn cần biết trạng thái sử dụng, thời gian idle, lỗi connection và request đang chờ.",
+      "points": [
+        {
+          "t": "RFC 9112 yêu cầu triển khai quản lý trạng thái connection, reuse, phát hiện failure và đóng connection.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9112.html"
+        },
+        {
+          "t": "RFC 9113 mô tả stream states và nhiều stream trên một connection.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9113.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Request acquire connection, gửi dữ liệu, nhận response rồi release hoặc đóng connection; khi pool đầy request chờ hoặc fail theo policy.",
+      "analogy": "Giống mượn xe: lấy xe, đi, trả xe; nếu hết xe thì xếp hàng hoặc hủy chuyến.",
+      "scenario": "Request giữ connection mãi sau khi nhận response.",
+      "question": "Hãy mô tả vòng đời bình thường và điểm nào cần timeout.",
+      "fallback": "Sau response, resource phải được trả về pool hoặc đóng khi không còn hợp lệ.",
+      "points": [
+        {
+          "t": "HTTP/1.1 persistent connection có thể phục vụ nhiều request và connection có thể bị đóng bởi client, server hoặc proxy.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9112.html"
+        },
+        {
+          "t": "HTTP/2 stream được mở, sử dụng và đóng độc lập trong connection.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9113.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Pool size, wait time, reuse rate và connection errors là feedback để điều chỉnh giới hạn; tăng pool vô hạn có thể làm upstream quá tải.",
+      "analogy": "Giống mở thêm quầy: hàng chờ giảm lúc đầu nhưng quá nhiều quầy làm kho và nhân viên cạn tài nguyên.",
+      "scenario": "Dashboard thấy wait time cao nên nhóm tăng max connection lên vô hạn.",
+      "question": "Bạn sẽ thêm metric nào để kiểm tra liệu tăng pool có thực sự giúp không?",
+      "fallback": "Hãy nhìn cả wait time, active count, error rate, upstream saturation và latency.",
+      "points": [
+        {
+          "t": "RFC 9112 cảnh báo retry hoặc đóng connection trong overload có thể làm congestion/server load nặng hơn.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9112.html"
+        },
+        {
+          "t": "RFC 9113 nêu flow control giới hạn dữ liệu theo khả năng receiver xử lý.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9113.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Giới hạn pool, reuse đúng và timeout rõ thường có đòn bẩy lớn hơn mở thêm connection không kiểm soát.",
+      "analogy": "Giống điều phối số xe vừa đủ: thêm xe khi bến đích đã tắc không làm hành khách đến nhanh hơn.",
+      "scenario": "Một nhóm xử lý timeout bằng cách tăng pool gấp mười mà không đo upstream.",
+      "question": "Điểm đòn bẩy nào nên kiểm tra trước?",
+      "fallback": "Đầu tiên xác định connection đang thiếu, upstream chậm hay request giữ resource quá lâu.",
+      "points": [
+        {
+          "t": "HTTP/1.1 cho phép reuse persistent connections, nhưng lifecycle và close vẫn cần được quản lý.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9112.html"
+        },
+        {
+          "t": "HTTP/2 multiplexing cho phép nhiều stream trên một connection, nên số connection không phải số request.",
+          "src": "https://www.rfc-editor.org/rfc/rfc9113.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Persistent connection của HTTP/1.1 giúp gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9112.html",
+      "opts": [
+        [
+          "Mỗi request bắt buộc tạo một TCP connection mới.",
+          "Bạn đang đảo ngược ý nghĩa persistence."
+        ],
+        [
+          "Nhiều request/response có thể đi trên cùng connection.",
+          ""
+        ],
+        [
+          "Nó biến bandwidth thành latency.",
+          "Bạn đang nhầm hai metric."
+        ],
+        [
+          "Nó loại bỏ mọi timeout.",
+          "Bạn đang bỏ qua lifecycle connection."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Trong HTTP/2, stream là gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9113.html",
+      "opts": [
+        [
+          "Một physical cable.",
+          "Bạn đang nhầm abstraction với phần cứng."
+        ],
+        [
+          "Một pool client.",
+          "Bạn đang nhầm stream với bộ quản lý resource."
+        ],
+        [
+          "Luồng hai chiều độc lập trong một connection.",
+          ""
+        ],
+        [
+          "Một DNS record.",
+          "Bạn đang nhầm transport/application flow với naming."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Khi pool hết connection rảnh, hệ thống cần làm gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9112.html",
+      "opts": [
+        [
+          "Đóng mọi connection ngay lập tức.",
+          "Bạn đang biến thiếu resource thành mất dịch vụ."
+        ],
+        [
+          "Mở vô hạn connection.",
+          "Bạn đang bỏ qua giới hạn upstream."
+        ],
+        [
+          "Đổi tên host.",
+          "Bạn đang nhầm resource exhaustion với DNS."
+        ],
+        [
+          "Chờ theo timeout hoặc từ chối theo policy đã định.",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Pool size có phải số request tối đa server xử lý được không?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9113.html",
+      "opts": [
+        [
+          "Không; pool chỉ quản lý một nguồn connection phía caller.",
+          ""
+        ],
+        [
+          "Có, luôn luôn.",
+          "Bạn đang gộp client pool với capacity server."
+        ],
+        [
+          "Có, nếu dùng HTTP/2.",
+          "Bạn đang nhầm stream với worker server."
+        ],
+        [
+          "Không, vì server không có giới hạn.",
+          "Bạn đang bỏ qua flow control và resource limit."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Metric nào giúp phát hiện pool quá nhỏ hoặc upstream quá chậm?",
+      "src": "https://www.rfc-editor.org/rfc/rfc9112.html",
+      "opts": [
+        [
+          "Chỉ kích thước HTML.",
+          "Bạn đang nhầm payload với connection state."
+        ],
+        [
+          "Wait time kết hợp active connections và error/latency.",
+          ""
+        ],
+        [
+          "Chỉ số DNS record.",
+          "Bạn chưa đo resource pool."
+        ],
+        [
+          "Chỉ số CPU của laptop.",
+          "Bạn đang bỏ qua boundary của request path."
+        ]
+      ],
+      "right": 1
+    }
+  ],
+  "plan": {
+    "context": "RFC 9112 về persistent connection và RFC 9113 về stream/multiplexing.",
+    "goal": "Sau 7 ngày, bạn vẽ được lifecycle của connection pool, phân biệt connection với stream và chọn metric để đặt giới hạn hợp lý.",
+    "time": "45 phút mỗi ngày trong 7 ngày; có thể sửa mục tiêu và thời lượng trước khi tạo lộ trình riêng.",
+    "known": "Bạn đã biết mô hình lớp, packet, TCP và HTTP ở mức nhập môn.",
+    "sample": [
+      {
+        "task": "Vẽ pool 3 connection với 5 request và các trạng thái idle/in-use/waiting.",
+        "criterion": "Bạn chỉ ra request nào chờ và khi nào release.",
+        "avoid": "Đừng cho rằng pool tạo resource vô hạn."
+      },
+      {
+        "task": "Đọc mục Persistence của RFC 9112.",
+        "criterion": "Bạn giải thích được reuse và điều kiện close.",
+        "avoid": "Đừng coi persistent là never-close."
+      },
+      {
+        "task": "Đọc mục Streams and Multiplexing của RFC 9113.",
+        "criterion": "Bạn phân biệt stream với TCP connection.",
+        "avoid": "Đừng đếm stream như connection."
+      },
+      {
+        "task": "Thiết kế metric pool gồm active, idle, wait, timeout, error.",
+        "criterion": "Bạn giải thích mỗi metric phát hiện vấn đề nào.",
+        "avoid": "Đừng chỉ theo dõi max size."
+      },
+      {
+        "task": "Phân tích tình huống wait time tăng nhưng upstream latency không đổi.",
+        "criterion": "Bạn đưa ra một giả thuyết pool quá nhỏ và cách kiểm tra.",
+        "avoid": "Đừng tăng pool vô hạn ngay."
+      },
+      {
+        "task": "Phân tích tình huống upstream bão hòa khi pool tăng.",
+        "criterion": "Bạn mô tả trade-off client và server.",
+        "avoid": "Đừng coi latency giảm ngắn hạn là đủ."
+      },
+      {
+        "task": "Tự trả lời sáu câu Level 1 và làm Level 2.",
+        "criterion": "Bạn mô tả được acquire–use–release–close.",
+        "avoid": "Đừng học thuộc thuật ngữ mà không vẽ lifecycle."
+      }
+    ]
+  }
+}

@@ -1,0 +1,296 @@
+{
+  "title": "Wi‑Fi và IEEE 802.11",
+  "heading": "Khi LAN đi qua radio",
+  "lead": "Bạn sẽ theo dấu client, access point và wired backbone để hiểu Wi‑Fi là access layer, không phải toàn bộ Internet.",
+  "subject": "Wi-Fi and IEEE 802.11 for a complete beginner",
+  "slug": "wifi",
+  "source": {
+    "label": "IEEE Technology Navigator — Wireless Fidelity",
+    "revision": "IEEE 802.11 family overview; accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://technav.ieee.org/topic/wireless-fidelity/"
+  },
+  "station1": {
+    "learn_first": [
+      "Wi‑Fi là WLAN technology dựa trên IEEE 802.11 và dùng radio.",
+      "AP nối wireless client với wired Ethernet backbone.",
+      "Client chia sẻ medium bằng contention và chịu ảnh hưởng của nhiễu, khoảng cách và hidden node.",
+      "Wi‑Fi đưa client vào LAN; IP, DNS và routing tiếp tục ở lớp trên."
+    ],
+    "skip": [
+      "Bỏ qua điều chế OFDM, channel width và khảo sát từng thế hệ Wi‑Fi.",
+      "Bỏ qua thiết kế RF doanh nghiệp và cấu hình vendor."
+    ],
+    "exercise": "Vẽ laptop kết nối AP rồi đi qua Ethernet tới router. Đánh dấu phần radio, phần LAN và một điểm contention."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Wi‑Fi cung cấp kết nối LAN không dây cho thiết bị ở khoảng cách ngắn hoặc trung bình.",
+      "analogy": "Giống cây cầu vô hình nối người đi tới hành lang có dây.",
+      "scenario": "Một bạn nói: “Wi‑Fi chính là Internet; mất Wi‑Fi nghĩa là DNS hỏng.”",
+      "question": "Wi‑Fi giải quyết phần nào trong đường đi của request, và phần nào vẫn thuộc IP hoặc DNS?",
+      "fallback": "AP làm cầu nối giữa thiết bị với mạng nào, còn DNS trả lời câu hỏi gì?",
+      "points": [
+        {
+          "t": "Wi‑Fi là họ công nghệ WLAN dùng radio để trao đổi dữ liệu.",
+          "src": "https://technav.ieee.org/topic/wireless-fidelity/"
+        },
+        {
+          "t": "Wi‑Fi client vẫn cần các lớp mạng phía trên để truy cập dịch vụ và Internet.",
+          "src": "https://www.ieee802.org/11/"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Radio link và wired backbone là hai phần khác nhau của access path.",
+      "analogy": "Một bến phà nối sang đường bộ; phà không phải toàn bộ hành trình.",
+      "scenario": "Một đồng nghiệp nói AP thay router nên mọi packet dừng ở AP.",
+      "question": "Phân biệt vai trò AP, switch và router trong một laptop truy cập web qua Wi‑Fi.",
+      "fallback": "Thiết bị nào nối radio với LAN, và thiết bị nào chuyển packet giữa các mạng?",
+      "points": [
+        {
+          "t": "Infrastructure-mode Wi‑Fi tổ chức client quanh AP làm radio bridge với wired Ethernet backbone.",
+          "src": "https://technav.ieee.org/topic/wireless-fidelity/"
+        },
+        {
+          "t": "Wi‑Fi là access technology, còn routing tới mạng khác là chức năng lớp mạng.",
+          "src": "https://www.ieee802.org/11/"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Client, AP, SSID, channel và MAC layer phối hợp để tạo wireless LAN.",
+      "analogy": "Người đi, cổng vào, tên khu và tần số hành lang là các phần riêng.",
+      "scenario": "Một người mới nghĩ SSID là địa chỉ IP của AP.",
+      "question": "Nêu vai trò của client, AP và SSID, rồi phân biệt SSID với IP address.",
+      "fallback": "SSID giúp chọn mạng nào, còn IP giúp định danh và định tuyến điều gì?",
+      "points": [
+        {
+          "t": "Wi‑Fi devices trao đổi qua IEEE 802.11 radio và AP trong infrastructure mode.",
+          "src": "https://technav.ieee.org/topic/wireless-fidelity/"
+        },
+        {
+          "t": "SSID là tên lựa chọn mạng ở access layer, không phải địa chỉ lớp mạng.",
+          "src": "https://www.ieee802.org/11/"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Client tranh quyền trên radio, gửi frame đến AP, rồi AP chuyển traffic vào wired backbone.",
+      "analogy": "Nhiều người lần lượt nói vào bộ đàm, người trực tổng đài chuyển lời sang điện thoại bàn.",
+      "scenario": "Hai client truyền cùng lúc và bạn cho rằng radio giống switch full-duplex nên collision không thể xảy ra.",
+      "question": "Mô tả một frame đi từ client tới AP và vì sao contention ảnh hưởng thời điểm truyền.",
+      "fallback": "Medium radio có được chia riêng cho mọi client như cáp point-to-point không?",
+      "points": [
+        {
+          "t": "AP điều phối client traffic và làm radio bridge với wired Ethernet backbone.",
+          "src": "https://technav.ieee.org/topic/wireless-fidelity/"
+        },
+        {
+          "t": "Wi‑Fi dùng contention-based access và các cơ chế như DCF, RTS/CTS để giảm vấn đề hidden node.",
+          "src": "https://technav.ieee.org/topic/wireless-fidelity/"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Client và AP dùng quan sát medium, retry và telemetry để thích nghi với môi trường radio biến động.",
+      "analogy": "Người nói nghe tiếng ồn và chờ khoảng lặng trước khi nói lại.",
+      "scenario": "Tín hiệu mạnh nhưng request vẫn chậm vì nhiều client và retry.",
+      "question": "Nhiễu, contention và hidden node tạo phản hồi nào lên throughput hoặc latency?",
+      "fallback": "Nếu frame bị retry nhiều, ứng dụng sẽ thấy điều gì dù IP route không đổi?",
+      "points": [
+        {
+          "t": "Wi‑Fi performance phụ thuộc mật độ client, channel và cơ chế tránh collision.",
+          "src": "https://technav.ieee.org/topic/wireless-fidelity/"
+        },
+        {
+          "t": "RTS/CTS và virtual carrier sensing giúp xử lý hidden-node problem trong deployment lớn.",
+          "src": "https://technav.ieee.org/topic/wireless-fidelity/"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Đặt AP và quản lý channel đúng có thể cải thiện access link mà không đổi ứng dụng.",
+      "analogy": "Đổi vị trí trạm trung chuyển và giờ dùng đường có tác dụng lớn hơn bắt người chạy nhanh hơn.",
+      "scenario": "Một team tăng HTTP timeout để chữa Wi‑Fi chập chờn.",
+      "question": "Vì sao kiểm tra RSSI, channel và retry có thể là đòn bẩy tốt hơn sửa application timeout?",
+      "fallback": "Nếu delay phát sinh trước khi packet vào wired backbone, timeout ở HTTP có giải quyết nguyên nhân không?",
+      "points": [
+        {
+          "t": "Wi‑Fi có thể bị ảnh hưởng bởi radio range, interference, contention và deployment density.",
+          "src": "https://technav.ieee.org/topic/wireless-fidelity/"
+        },
+        {
+          "t": "AP placement và channel coordination ảnh hưởng hiệu quả kết nối client.",
+          "src": "https://www.ieee802.org/11/"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Access point làm gì trong infrastructure-mode Wi‑Fi?",
+      "src": "https://technav.ieee.org/topic/wireless-fidelity/",
+      "opts": [
+        [
+          "Làm radio bridge giữa client và wired Ethernet backbone.",
+          ""
+        ],
+        [
+          "Mã hóa toàn bộ HTTP response.",
+          "Bạn đang nhầm AP với application security."
+        ],
+        [
+          "Thay DNS resolver.",
+          "Bạn đang nhầm access layer với name resolution."
+        ],
+        [
+          "Luôn là default gateway duy nhất.",
+          "Bạn đang nhầm bridge với router."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "SSID là gì?",
+      "src": "https://www.ieee802.org/11/",
+      "opts": [
+        [
+          "Tên logic để client chọn wireless network.",
+          ""
+        ],
+        [
+          "MAC address của AP.",
+          "Bạn đang nhầm tên mạng với interface address."
+        ],
+        [
+          "TCP port của ứng dụng.",
+          "Bạn đang nhầm Wi‑Fi metadata với transport."
+        ],
+        [
+          "IP route tới Internet.",
+          "Bạn đang nhầm access selection với routing."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Vì sao nhiều client Wi‑Fi có thể làm tăng latency?",
+      "src": "https://technav.ieee.org/topic/wireless-fidelity/",
+      "opts": [
+        [
+          "DNS tự đổi record.",
+          "Bạn đang nhầm radio contention với name service."
+        ],
+        [
+          "MAC address biến thành IP.",
+          "Bạn đang nhầm không gian địa chỉ."
+        ],
+        [
+          "Router bỏ qua mọi packet.",
+          "Bạn chưa tách access-layer delay khỏi routing."
+        ],
+        [
+          "Chúng cùng tranh medium và có thể phải chờ hoặc retry.",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Hidden node là tình huống nào?",
+      "src": "https://technav.ieee.org/topic/wireless-fidelity/",
+      "opts": [
+        [
+          "Switch không học MAC.",
+          "Bạn đang nhầm Wi‑Fi với Ethernet switching."
+        ],
+        [
+          "DNS không có authoritative server.",
+          "Bạn đang nhầm wireless contention với DNS."
+        ],
+        [
+          "Hai client không nghe nhau nhưng cùng truyền tới AP.",
+          ""
+        ],
+        [
+          "AP không có IP public.",
+          "Bạn đang nhầm visibility radio với addressing."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Wi‑Fi khác Internet ở điểm nào?",
+      "src": "https://technav.ieee.org/topic/wireless-fidelity/",
+      "opts": [
+        [
+          "Wi‑Fi là router không dây duy nhất.",
+          "Bạn đang gộp AP, router và Internet thành một khái niệm."
+        ],
+        [
+          "Wi‑Fi là công nghệ access WLAN; Internet là hệ thống nhiều mạng liên kết.",
+          ""
+        ],
+        [
+          "Wi‑Fi luôn dùng TCP còn Internet luôn dùng UDP.",
+          "Bạn đang nhầm access technology với transport choice."
+        ],
+        [
+          "Wi‑Fi chứa DNS còn Internet không có DNS.",
+          "Bạn đang nhầm lớp dịch vụ."
+        ]
+      ],
+      "right": 1
+    }
+  ],
+  "plan": {
+    "context": "Wi‑Fi, IEEE 802.11, AP, contention, CSMA/CA và hidden node theo IEEE sources.",
+    "goal": "Sau 7 ngày, bạn giải thích được đường đi client–AP–LAN và chẩn đoán delay ở access layer.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn đã biết Ethernet frame, switch và mô hình lớp.",
+    "sample": [
+      {
+        "task": "Đọc IEEE Wi‑Fi overview và định nghĩa Wi‑Fi.",
+        "criterion": "Bạn phân biệt Wi‑Fi với Internet.",
+        "avoid": "Đừng coi AP là toàn bộ mạng."
+      },
+      {
+        "task": "Vẽ client và AP.",
+        "criterion": "Bạn đánh dấu radio link và wired backbone.",
+        "avoid": "Đừng bỏ qua switch phía sau AP."
+      },
+      {
+        "task": "Mô tả SSID và chọn network.",
+        "criterion": "Bạn phân biệt SSID với IP.",
+        "avoid": "Đừng dùng SSID để giải thích routing."
+      },
+      {
+        "task": "Theo dấu frame qua AP.",
+        "criterion": "Bạn nêu nơi contention xảy ra.",
+        "avoid": "Đừng coi radio là cáp full-duplex riêng cho từng client."
+      },
+      {
+        "task": "Phân tích hidden node.",
+        "criterion": "Bạn giải thích được retry và latency.",
+        "avoid": "Đừng tăng HTTP timeout trước khi kiểm tra access link."
+      },
+      {
+        "task": "Vẽ checklist Wi‑Fi chậm.",
+        "criterion": "Checklist có channel, signal, density và retry.",
+        "avoid": "Đừng chỉ nhìn speed quảng cáo."
+      },
+      {
+        "task": "Tự giải thích toàn bộ access path.",
+        "criterion": "Bạn nối đúng Wi‑Fi, Ethernet, IP và routing.",
+        "avoid": "Đừng gộp các lớp thành một thiết bị."
+      }
+    ]
+  }
+}

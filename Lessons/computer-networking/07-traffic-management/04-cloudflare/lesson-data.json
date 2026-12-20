@@ -1,0 +1,296 @@
+{
+  "title": "Cloudflare: DNS, CDN và reverse proxy",
+  "heading": "Lần theo Proxied và DNS-only tới origin",
+  "lead": "Bạn sẽ dùng một website giả lập để phân biệt authoritative DNS, proxy status, anycast edge, CDN cache và origin server.",
+  "subject": "Cloudflare networking for a beginner",
+  "slug": "04-cloudflare",
+  "source": {
+    "label": "Cloudflare Fundamentals, DNS proxy status, CDN and SSL/TLS Learning Center",
+    "revision": "Official documentation; accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://developers.cloudflare.com/fundamentals/concepts/how-cloudflare-works/"
+  },
+  "station1": {
+    "learn_first": [
+      "Cloudflare DNS provider trả lời record, nhưng không phải record nào cũng proxy HTTP/HTTPS.",
+      "Proxied record trả anycast IP và route web traffic qua Cloudflare; DNS-only trả origin IP.",
+      "CDN cache gần người dùng; origin vẫn là nơi host nội dung gốc.",
+      "TTL, cache và firewall tạo feedback khác nhau trong flow."
+    ],
+    "skip": [
+      "Không cấu hình zone, WAF, cache rule hoặc origin thật.",
+      "Không suy diễn rằng bật Cloudflare bảo vệ mọi protocol ngoài phạm vi record và HTTP/HTTPS."
+    ],
+    "exercise": "Vẽ hai luồng cạnh nhau cho `blog.example` Proxied và `shop.example` DNS-only. Ghi DNS response, HTTP destination, edge, cache và origin."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Cloudflare nối authoritative DNS, anycast edge và reverse proxy để request web có một điểm vào phân tán.",
+      "analogy": "Giống một mạng bưu cục gần người nhận, vừa trả lời địa chỉ vừa chuyển bưu kiện tới kho gốc.",
+      "scenario": "Một đồng nghiệp nói: “Chỉ cần đổi nameserver sang Cloudflare là origin đã được cache và bảo vệ khỏi mọi request.”",
+      "question": "Hãy tách ba việc DNS provider, reverse proxy và CDN làm trong flow `https://shop.example`.",
+      "fallback": "Bắt đầu bằng câu hỏi DNS trả về địa chỉ nào và HTTP sau đó đi qua đâu.",
+      "points": [
+        {
+          "t": "Cloudflare chỉ thành authoritative DNS provider khi domain dùng full DNS setup và nameserver trỏ đúng.",
+          "src": "https://developers.cloudflare.com/fundamentals/concepts/how-cloudflare-works/"
+        },
+        {
+          "t": "Proxied record làm HTTP/HTTPS đi qua Cloudflare, nơi reverse proxy có thể cache và bảo vệ traffic.",
+          "src": "https://developers.cloudflare.com/dns/proxy-status/"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Proxy status quyết định record nào chỉ trả lời DNS và record nào đưa HTTP/HTTPS qua Cloudflare.",
+      "analogy": "Giống bảng chỉ đường có một biển cho khách tìm địa chỉ và một cổng thật cho khách đi qua.",
+      "scenario": "Bạn thấy `MX` và `TXT` có biểu tượng proxy màu cam rồi cố bật proxy cho email.",
+      "question": "Record nào có thể proxied, record nào phải DNS-only, và ranh giới này ảnh hưởng request web ra sao?",
+      "fallback": "Phân loại record dùng để phân giải IP với record phục vụ email hoặc xác minh.",
+      "points": [
+        {
+          "t": "Chỉ A, AAAA và CNAME dùng cho IP resolution có thể proxied; MX và TXT luôn DNS-only.",
+          "src": "https://developers.cloudflare.com/dns/proxy-status/"
+        },
+        {
+          "t": "DNS-only trả origin IP và HTTP/HTTPS đi thẳng tới origin, nên Cloudflare không xử lý request web đó.",
+          "src": "https://developers.cloudflare.com/dns/proxy-status/"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Một flow Cloudflare có DNS record, proxy status, anycast IP, edge/reverse proxy, cache và origin server.",
+      "analogy": "Giống tổng đài có danh bạ, các chi nhánh gần khách, kho lưu hàng và kho gốc.",
+      "scenario": "Một sơ đồ chỉ ghi `browser → Cloudflare` rồi kết luận Cloudflare đang host toàn bộ website.",
+      "question": "Hãy đặt origin server, anycast IP, edge và cache vào sơ đồ Proxied; phần nào vẫn là nơi host nội dung?",
+      "fallback": "Xác định nơi lưu nội dung gốc trước khi đặt các điểm trung gian.",
+      "points": [
+        {
+          "t": "Anycast IP được trả về cho proxied record thay cho origin IP.",
+          "src": "https://developers.cloudflare.com/fundamentals/concepts/how-cloudflare-works/"
+        },
+        {
+          "t": "CDN cache nội dung gần người dùng nhưng không thay thế origin hosting.",
+          "src": "https://www.cloudflare.com/learning/cdn/what-is-a-cdn/"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Proxied flow trả anycast IP rồi chuyển HTTP/HTTPS qua Cloudflare tới origin; DNS-only bỏ qua reverse proxy.",
+      "analogy": "Giống khách gọi số của chi nhánh gần nhất, chi nhánh chuyển yêu cầu đến kho trung tâm khi cần.",
+      "scenario": "`blog.example` trả Cloudflare IP nhưng request vẫn lỗi vì origin firewall chỉ cho phép một nguồn cũ.",
+      "question": "Theo dấu request Proxied từ DNS query tới origin và chỉ ra nơi origin firewall có thể chặn.",
+      "fallback": "Tách DNS response khỏi HTTP request và vẽ hai mũi tên khác nhau.",
+      "points": [
+        {
+          "t": "Proxied DNS response dùng Cloudflare anycast IP, rồi HTTP/HTTPS route qua Cloudflare tới origin.",
+          "src": "https://developers.cloudflare.com/fundamentals/concepts/how-cloudflare-works/"
+        },
+        {
+          "t": "Reverse proxy đứng trước web server và forward hoặc xử lý request thay mặt web server.",
+          "src": "https://developers.cloudflare.com/fundamentals/concepts/how-cloudflare-works/"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Proxy status, TTL, cache hit/miss và origin response tạo feedback để biết edge đang phục vụ hay phải quay về origin.",
+      "analogy": "Giống kho gần nhà kiểm tra hàng tồn; thiếu hàng thì hỏi kho trung tâm rồi cập nhật lần sau.",
+      "scenario": "Bạn đổi origin IP nhưng trình duyệt vẫn nhận địa chỉ cũ sau đúng năm phút.",
+      "question": "Hãy phân biệt TTL DNS, cache content và local resolver cache khi giải thích độ trễ thay đổi.",
+      "fallback": "Xác định dữ liệu nào đang được cache và ở lớp nào.",
+      "points": [
+        {
+          "t": "Proxied record mặc định có TTL Auto 300 giây, nhưng local DNS cache có thể giữ lâu hơn.",
+          "src": "https://developers.cloudflare.com/dns/proxy-status/"
+        },
+        {
+          "t": "CDN có thể trả nội dung đã cache ở edge và giảm số lần origin phải phục vụ.",
+          "src": "https://www.cloudflare.com/learning/cdn/what-is-a-cdn/"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Bật Proxied cho web record và giữ origin IP không lộ có thể thay đổi security, performance và observability cùng lúc.",
+      "analogy": "Giống chuyển cổng chính qua trạm kiểm soát có nhiều làn, thay vì mở thẳng cửa kho cho mọi người.",
+      "scenario": "Một team bật DNS-only cho `shop.example` để debug rồi quên rằng origin IP đã công khai.",
+      "question": "Điểm đòn bẩy nào giúp debug mà vẫn giữ ranh giới origin, và trade-off nào cần ghi lại?",
+      "fallback": "Nêu sự khác nhau giữa visibility trực tiếp tới origin và traffic qua edge.",
+      "points": [
+        {
+          "t": "DNS-only trả origin IP cho người truy vấn và bỏ một lớp bảo vệ khỏi targeted attack.",
+          "src": "https://developers.cloudflare.com/dns/proxy-status/"
+        },
+        {
+          "t": "Reverse proxy có thể cung cấp caching, load balancing và TLS termination ở phía edge.",
+          "src": "https://developers.cloudflare.com/fundamentals/concepts/how-cloudflare-works/"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Khi `blog.example` là A record Proxied và domain active, DNS query thường trả gì?",
+      "opts": [
+        [
+          "Origin IP `192.0.2.10`",
+          "Bạn đang mô tả DNS-only."
+        ],
+        [
+          "Cloudflare anycast IP",
+          ""
+        ],
+        [
+          "Một MX record",
+          "Bạn đang trộn web lookup với mail routing."
+        ],
+        [
+          "IP của mọi client",
+          "DNS response không liệt kê địa chỉ của client."
+        ]
+      ],
+      "right": 1,
+      "src": "https://developers.cloudflare.com/fundamentals/concepts/how-cloudflare-works/"
+    },
+    {
+      "q": "Record nào phải DNS-only theo proxy-status docs?",
+      "opts": [
+        [
+          "A record phục vụ web",
+          "A record web có thể proxied."
+        ],
+        [
+          "AAAA record phục vụ web",
+          "AAAA record web có thể proxied."
+        ],
+        [
+          "CNAME record phục vụ web",
+          "CNAME record web có thể proxied."
+        ],
+        [
+          "MX record dùng cho email",
+          ""
+        ]
+      ],
+      "right": 3,
+      "src": "https://developers.cloudflare.com/dns/proxy-status/"
+    },
+    {
+      "q": "CDN khác origin server ở điểm nào?",
+      "opts": [
+        [
+          "CDN là mạng edge cache nội dung gần người dùng; origin vẫn host nội dung gốc",
+          ""
+        ],
+        [
+          "CDN luôn là database chính",
+          "Bạn đang nhầm cache edge với nơi lưu nguồn."
+        ],
+        [
+          "Origin chỉ trả DNS record",
+          "Origin là web server hoặc nơi phục vụ nội dung."
+        ],
+        [
+          "CDN làm DNS-only cho mọi record",
+          "CDN và proxy status là các khái niệm khác."
+        ]
+      ],
+      "right": 0,
+      "src": "https://www.cloudflare.com/learning/cdn/what-is-a-cdn/"
+    },
+    {
+      "q": "Luồng nào đúng cho một record DNS-only?",
+      "opts": [
+        [
+          "Browser → anycast IP → Cloudflare → origin",
+          "Đây là flow Proxied."
+        ],
+        [
+          "Browser → origin IP → origin server",
+          ""
+        ],
+        [
+          "Browser → MX → CDN cache",
+          "MX phục vụ mail, không phải flow web này."
+        ],
+        [
+          "Browser → local cache → không gửi HTTP",
+          "DNS cache không thay thế HTTP request."
+        ]
+      ],
+      "right": 1,
+      "src": "https://developers.cloudflare.com/dns/proxy-status/"
+    },
+    {
+      "q": "Vì sao đổi DNS record Proxied có thể chưa thấy ngay sau 300 giây?",
+      "opts": [
+        [
+          "Vì Cloudflare không có TTL",
+          "Proxied record có TTL Auto."
+        ],
+        [
+          "Vì local DNS cache có thể giữ dữ liệu lâu hơn TTL hiển thị",
+          ""
+        ],
+        [
+          "Vì origin luôn cache DNS vô hạn",
+          "Origin không phải nơi duy nhất cache DNS."
+        ],
+        [
+          "Vì CDN không dùng anycast",
+          "Anycast vẫn là địa chỉ edge được trả về."
+        ]
+      ],
+      "right": 1,
+      "src": "https://developers.cloudflare.com/dns/proxy-status/"
+    }
+  ],
+  "plan": {
+    "context": "Cloudflare Fundamentals, DNS proxy status, CDN and SSL/TLS Learning Center; chỉ dùng website giả lập.",
+    "goal": "Sau 7 ngày, bạn giải thích được Proxied/DNS-only và theo dấu một request qua anycast edge, cache và origin.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn đã biết DNS, HTTP, HTTPS, reverse proxy và origin server ở mức nhập môn.",
+    "sample": [
+      {
+        "task": "Vẽ hai flow Proxied và DNS-only từ browser đến origin.",
+        "criterion": "Sơ đồ có DNS response và HTTP path tách riêng.",
+        "avoid": "Đừng gộp DNS provider với reverse proxy."
+      },
+      {
+        "task": "Đọc proxy status và phân loại A, AAAA, CNAME, MX, TXT.",
+        "criterion": "Bạn giải thích được record nào có thể proxy và vì sao.",
+        "avoid": "Đừng bật proxy cho email hoặc ownership validation."
+      },
+      {
+        "task": "Vẽ edge, cache và origin cho một ảnh tĩnh.",
+        "criterion": "Bạn chỉ ra khi nào edge trả cache và khi nào gọi origin.",
+        "avoid": "Đừng gọi CDN là nơi host duy nhất."
+      },
+      {
+        "task": "Phân tích lỗi origin firewall sau khi bật Proxied.",
+        "criterion": "Bạn nêu được Cloudflare edge và origin là hai peer khác nhau.",
+        "avoid": "Đừng kết luận DNS sai chỉ vì HTTP timeout."
+      },
+      {
+        "task": "So sánh TTL DNS với cache content.",
+        "criterion": "Bạn phân biệt local resolver cache, record TTL và CDN cache.",
+        "avoid": "Đừng dùng một con số TTL để giải thích mọi độ trễ."
+      },
+      {
+        "task": "Trả lời sáu câu Level 1 bằng lời của bạn.",
+        "criterion": "Bạn sửa được ít nhất một nhầm lẫn về anycast hoặc DNS-only.",
+        "avoid": "Đừng xem đáp án trước khi viết."
+      },
+      {
+        "task": "Vẽ case hoàn chỉnh và làm Level 2.",
+        "criterion": "Bạn giải thích được purpose, boundary, parts, flow, feedback và leverage.",
+        "avoid": "Đừng coi sơ đồ mô phỏng là cấu hình production."
+      }
+    ]
+  }
+}

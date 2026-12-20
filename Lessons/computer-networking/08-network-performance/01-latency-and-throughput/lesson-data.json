@@ -1,0 +1,296 @@
+{
+  "slug": "01-latency-and-throughput",
+  "title": "Độ trễ và thông lượng",
+  "heading": "Đo thời gian chờ và lượng dữ liệu đi qua đường mạng",
+  "lead": "Bạn sẽ phân biệt latency, RTT, bandwidth và throughput để đọc đúng một kết quả đo mạng.",
+  "subject": "network latency and throughput for a complete beginner",
+  "source": {
+    "label": "RFC 2679 — A One-way Delay Metric for IPPM; RFC 6349 — Framework for TCP Throughput Testing",
+    "revision": "RFC 2679 (1999) and RFC 6349 (2011); accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://www.rfc-editor.org/rfc/rfc2679.html"
+  },
+  "station1": {
+    "learn_first": [
+      "Latency là thời gian dữ liệu đi từ điểm đo này đến điểm đo kia; RTT là thời gian đi và quay lại.",
+      "Bandwidth là năng lực danh nghĩa của đường truyền, còn throughput là tốc độ thực tế đạt được trong phép đo.",
+      "Một đường có bandwidth cao vẫn có thể có latency cao hoặc throughput thấp khi có mất gói, cửa sổ TCP hay hàng đợi giới hạn.",
+      "Kết quả đo chỉ có ý nghĩa khi biết điểm đầu, điểm cuối, thời gian và điều kiện tải."
+    ],
+    "skip": [
+      "Bỏ qua mô hình xác suất chi tiết của các phép đo IPPM.",
+      "Bỏ qua tối ưu kernel hoặc chọn công cụ benchmark cụ thể trong bài đầu."
+    ],
+    "exercise": "Vẽ một đường đi gồm client, hai router và server. Ghi latency một chiều, RTT, bandwidth danh nghĩa và throughput đo được vào các vị trí khác nhau. Viết hai lý do khiến throughput thấp hơn bandwidth."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "Latency trả lời câu hỏi mất bao lâu; throughput trả lời mỗi giây chuyển được bao nhiêu dữ liệu.",
+      "analogy": "Giống giao hàng: thời gian chuyến đầu đến nơi khác với số kiện hàng giao được mỗi giờ.",
+      "scenario": "Đồng nghiệp nói: “Đường truyền 1 Gbps thì mọi request đều phản hồi trong 1 ms.”",
+      "question": "Hãy chỉ ra vì sao bandwidth cao không tự bảo đảm latency thấp và throughput thực tế cao.",
+      "fallback": "Nếu chỉ biết tốc độ tối đa của con đường, bạn còn thiếu thông tin nào về thời gian một xe đến nơi?",
+      "points": [
+        {
+          "t": "Latency là thời gian truyền, còn throughput là tốc độ dữ liệu thực tế trong một khoảng đo.",
+          "src": "https://www.rfc-editor.org/rfc/rfc2679.html"
+        },
+        {
+          "t": "Bandwidth cao luôn loại bỏ hàng đợi và mất gói.",
+          "src": "https://www.rfc-editor.org/rfc/rfc6349.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Phép đo phải nêu rõ hai endpoint và metric; latency của một hop không phải latency end-to-end.",
+      "analogy": "Giống bấm giờ một chặng xe: cần biết bắt đầu và kết thúc ở đâu.",
+      "scenario": "Một báo cáo ghi “latency = 20 ms” nhưng không nói đo giữa thiết bị nào.",
+      "question": "Bạn sẽ yêu cầu thêm thông tin gì trước khi dùng con số đó để kết luận mạng chậm?",
+      "fallback": "Con số được đo giữa hai mốc nào, và nó là one-way delay hay round-trip time?",
+      "points": [
+        {
+          "t": "One-way delay được định nghĩa giữa nguồn và đích cụ thể; RTT gồm đường đi và đường về.",
+          "src": "https://www.rfc-editor.org/rfc/rfc2679.html"
+        },
+        {
+          "t": "Chỉ cần biết nhà cung cấp Internet là đủ để suy ra metric.",
+          "src": "https://www.rfc-editor.org/rfc/rfc6349.html"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "Bandwidth, RTT, packet loss và TCP window tác động khác nhau đến throughput.",
+      "analogy": "Giống một dây chuyền có băng chuyền rộng, thời gian vận chuyển, hàng hỏng và số kiện đang được phép nằm trên đường.",
+      "scenario": "Một người thấy bandwidth 100 Mbps rồi bỏ qua RTT và packet loss khi giải thích throughput 20 Mbps.",
+      "question": "Hãy phân biệt ít nhất ba thành phần cần xem xét khi throughput thấp hơn kỳ vọng.",
+      "fallback": "Thành phần nào mô tả khả năng danh nghĩa, thành phần nào mô tả thời gian, và thành phần nào làm phải truyền lại?",
+      "points": [
+        {
+          "t": "RFC 6349 nêu bandwidth, latency, packet loss, delay variation và TCP window là các điều kiện liên quan đến throughput.",
+          "src": "https://www.rfc-editor.org/rfc/rfc6349.html"
+        },
+        {
+          "t": "Bandwidth và throughput là cùng một metric trong mọi phép đo.",
+          "src": "https://www.rfc-editor.org/rfc/rfc6349.html"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "RTT cho biết thời gian một trao đổi đi-về; throughput cần quan sát lượng byte thành công theo thời gian.",
+      "analogy": "Giống theo dõi một kiện hàng và đồng thời đếm số kiện hoàn tất trong một phút.",
+      "scenario": "Bạn đo ping rất thấp rồi kết luận tải file lớn chắc chắn nhanh.",
+      "question": "Hãy giải thích vì sao ping và throughput có thể cho hai hình ảnh khác nhau về cùng một path.",
+      "fallback": "Ping cung cấp thông tin đi-về, còn tải dữ liệu còn chịu giới hạn cửa sổ, loss và năng lực path.",
+      "points": [
+        {
+          "t": "RFC 2679 định nghĩa phép đo delay một chiều, còn RFC 6349 dùng nhiều điều kiện để đánh giá TCP throughput.",
+          "src": "https://www.rfc-editor.org/rfc/rfc6349.html"
+        },
+        {
+          "t": "Một mẫu RTT thấp chứng minh throughput luôn đạt bandwidth danh nghĩa.",
+          "src": "https://www.rfc-editor.org/rfc/rfc6349.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Lặp lại phép đo trong điều kiện được ghi lại giúp phân biệt biến động tạm thời với đặc tính của path.",
+      "analogy": "Giống cân hàng nhiều lần trong cùng ca để biết sai lệch là thật hay do một lần cân.",
+      "scenario": "Một lần đo 10 giây cho kết quả tốt nên nhóm bỏ qua cảnh báo từ các lần đo khác.",
+      "question": "Bạn sẽ ghi lại điều kiện nào và lặp phép đo ra sao để tránh kết luận từ một mẫu?",
+      "fallback": "Kết quả nào thay đổi theo thời gian: delay, loss, window hay tải cạnh tranh?",
+      "points": [
+        {
+          "t": "RFC 6349 yêu cầu điều kiện test như link speed, RTT, MTU và socket buffer được xem xét khi đo TCP throughput.",
+          "src": "https://www.rfc-editor.org/rfc/rfc6349.html"
+        },
+        {
+          "t": "Một phép đo đơn lẻ không cần ghi điều kiện vì path luôn ổn định.",
+          "src": "https://www.rfc-editor.org/rfc/rfc6349.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Giảm latency hoặc loại một điểm giới hạn có thể cải thiện trải nghiệm khác nhau; cần chọn đúng metric đang gây đau.",
+      "analogy": "Giống nhà hàng: thêm bàn không giúp nếu khách phải chờ cửa, còn mở thêm cửa không tăng số món bếp nấu được.",
+      "scenario": "Đội ngũ định nâng bandwidth nhưng người dùng vẫn phàn nàn thao tác nhỏ bị chậm.",
+      "question": "Bạn sẽ dùng latency, throughput hay cả hai để chọn can thiệp đầu tiên?",
+      "fallback": "Tác vụ chờ phản hồi ngắn khác với tải luồng lớn ở metric nào?",
+      "points": [
+        {
+          "t": "RFC 6349 phân biệt các tiêu chí bandwidth, latency, packet loss và delay variation trong đánh giá path.",
+          "src": "https://www.rfc-editor.org/rfc/rfc6349.html"
+        },
+        {
+          "t": "Một metric duy nhất đủ mô tả mọi trải nghiệm mạng.",
+          "src": "https://www.rfc-editor.org/rfc/rfc6349.html"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Metric nào mô tả thời gian một packet đi từ nguồn đến đích?",
+      "src": "https://www.rfc-editor.org/rfc/rfc2679.html",
+      "opts": [
+        [
+          "One-way delay.",
+          ""
+        ],
+        [
+          "Throughput.",
+          "Bạn đang nhầm tốc độ dữ liệu đạt được với thời gian một packet đi qua path."
+        ],
+        [
+          "Packet loss.",
+          "Bạn chưa phân biệt sự không đến nơi với thời gian đến nơi."
+        ],
+        [
+          "Bandwidth.",
+          "Bạn đang nhầm thời gian với năng lực truyền danh nghĩa."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "RTT khác one-way delay ở điểm nào?",
+      "src": "https://www.rfc-editor.org/rfc/rfc2679.html",
+      "opts": [
+        [
+          "RTT luôn bằng một hop.",
+          "Bạn đang nhầm path end-to-end với một đoạn mạng."
+        ],
+        [
+          "RTT là bandwidth của link.",
+          "Bạn đang nhầm thời gian với dung lượng."
+        ],
+        [
+          "RTT đo cả lượt đi và lượt về.",
+          ""
+        ],
+        [
+          "RTT chỉ đếm packet bị mất.",
+          "Bạn đang nhầm delay với loss."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Throughput thực tế có thể thấp hơn bandwidth vì lý do nào?",
+      "src": "https://www.rfc-editor.org/rfc/rfc6349.html",
+      "opts": [
+        [
+          "Latency, loss, TCP window hoặc điều kiện path giới hạn phiên truyền.",
+          ""
+        ],
+        [
+          "Tăng số router luôn làm throughput tăng.",
+          "Bạn đang bỏ qua hàng đợi và link hẹp."
+        ],
+        [
+          "Tên miền quá dài.",
+          "Bạn đang nhầm định danh ứng dụng với điều kiện truyền."
+        ],
+        [
+          "Đổi HTTP thành HTTPS luôn làm bandwidth bằng 0.",
+          "Bạn đang suy diễn từ lớp ứng dụng sang năng lực path."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Khi báo cáo latency, thông tin nào quan trọng?",
+      "src": "https://www.rfc-editor.org/rfc/rfc2679.html",
+      "opts": [
+        [
+          "Chỉ tên nhà cung cấp.",
+          "Bạn đang bỏ qua điểm đầu và điểm cuối."
+        ],
+        [
+          "Chỉ bandwidth quảng cáo.",
+          "Bạn đang nhầm capacity với delay."
+        ],
+        [
+          "Chỉ kích thước màn hình.",
+          "Bạn đang nhầm trải nghiệm UI với phép đo path."
+        ],
+        [
+          "Endpoint và định nghĩa metric được đo.",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Một phép đo throughput đáng tin cần làm gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc6349.html",
+      "opts": [
+        [
+          "Chỉ nhìn bandwidth danh nghĩa.",
+          "Bạn đang nhầm upper capacity với achieved rate."
+        ],
+        [
+          "Ghi điều kiện test và metric liên quan rồi so sánh các lần đo.",
+          ""
+        ],
+        [
+          "Bỏ qua packet loss vì TCP tự sửa.",
+          "Bạn đang bỏ qua retransmission và chi phí của loss."
+        ],
+        [
+          "Chạy một lần không cần biết RTT.",
+          "Bạn chưa biết điều kiện path ảnh hưởng kết quả."
+        ]
+      ],
+      "right": 1
+    }
+  ],
+  "plan": {
+    "context": "RFC 2679 về one-way delay và RFC 6349 về điều kiện đo TCP throughput.",
+    "goal": "Sau 7 ngày, bạn giải thích được latency, RTT, bandwidth và throughput bằng một sơ đồ path, đồng thời đọc được một báo cáo đo mạng.",
+    "time": "45 phút mỗi ngày trong 7 ngày; có thể sửa mục tiêu và thời lượng trước khi tạo lộ trình riêng.",
+    "known": "Bạn đã biết mô hình lớp, packet, TCP và HTTP ở mức nhập môn.",
+    "sample": [
+      {
+        "task": "Vẽ path client–router–server và đánh dấu one-way delay, RTT, bandwidth, throughput.",
+        "criterion": "Bạn đặt đúng metric vào đúng câu hỏi.",
+        "avoid": "Đừng dùng bandwidth để trả lời thời gian phản hồi."
+      },
+      {
+        "task": "Đọc phần định nghĩa delay trong RFC 2679 và viết lại bằng ví dụ request web.",
+        "criterion": "Bạn nêu đúng endpoint và hướng đo.",
+        "avoid": "Đừng tự gọi RTT là one-way delay."
+      },
+      {
+        "task": "Đọc RFC 6349 và lập bảng bandwidth, latency, loss, jitter, TCP window.",
+        "criterion": "Bạn nói được mỗi metric có thể tác động throughput thế nào.",
+        "avoid": "Đừng gộp mọi metric thành 'mạng nhanh'."
+      },
+      {
+        "task": "Phân tích một kết quả giả định latency thấp nhưng throughput thấp.",
+        "criterion": "Bạn đưa ra ít nhất hai giả thuyết có căn cứ.",
+        "avoid": "Đừng kết luận do DNS nếu chưa đo path dữ liệu."
+      },
+      {
+        "task": "Vẽ hai workload: request nhỏ và tải file lớn.",
+        "criterion": "Bạn chọn metric ưu tiên khác nhau cho hai workload.",
+        "avoid": "Đừng dùng một con số cho mọi trải nghiệm."
+      },
+      {
+        "task": "Thiết kế mẫu đo lặp lại với endpoint và điều kiện rõ ràng.",
+        "criterion": "Người khác có thể lặp phép đo từ mô tả của bạn.",
+        "avoid": "Đừng bỏ qua thời gian hoặc điều kiện tải."
+      },
+      {
+        "task": "Tự trả lời sáu câu Level 1 và làm Level 2.",
+        "criterion": "Bạn sửa được nhầm lẫn bandwidth/throughput và delay/RTT.",
+        "avoid": "Đừng học thuộc đáp án mà không vẽ lại path."
+      }
+    ]
+  }
+}

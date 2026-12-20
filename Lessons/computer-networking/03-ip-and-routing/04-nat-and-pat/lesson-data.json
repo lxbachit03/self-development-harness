@@ -1,0 +1,295 @@
+{
+  "title": "NAT và PAT",
+  "heading": "Hiểu NAT và PAT qua một luồng outbound",
+  "lead": "Bạn sẽ lần theo cách nhiều host private dùng chung public address, tự giải thích mapping và tìm giới hạn của NAT.",
+  "subject": "computer networking: NAT and PAT",
+  "slug": "04-nat-and-pat",
+  "source": {
+    "label": "RFC 3022 — Traditional NAT",
+    "revision": "RFC 3022 và RFC 3235, đọc ngày 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://www.rfc-editor.org/rfc/rfc3022.html"
+  },
+  "station1": {
+    "learn_first": [
+      "Basic NAT dịch địa chỉ IP giữa hai realm; NAPT dịch thêm TCP/UDP port hoặc ICMP query ID. RFC 3022",
+      "Một mapping phải giữ đủ thông tin để response quay lại đúng host và đúng kết nối private. RFC 3022",
+      "NAT không phải firewall và không tự tạo ra policy cho inbound traffic. RFC 3022"
+    ],
+    "skip": [
+      "Bỏ qua cấu hình của từng nhà cung cấp; tập trung vào mapping và luồng packet.",
+      "Bỏ qua các biến thể NAT ngoài Basic NAT và NAPT trong nguồn chính."
+    ],
+    "exercise": "Vẽ ba host private dùng chung một public address. Ghi mapping cho request và response, rồi thêm một static mapping inbound."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "NAT ánh xạ địa chỉ giữa các realm để private addresses giao tiếp với external realm.",
+      "analogy": "Hãy hình dung một quầy trung chuyển đổi mã phòng nội bộ thành mã cửa ngoài.",
+      "scenario": "Một bạn nói NAT chỉ là lớp bảo mật cho mạng LAN.",
+      "question": "NAT tồn tại để giải quyết bài toán gì, và vì sao không nên gọi nó là firewall?",
+      "fallback": "Bạn đang gộp việc đổi địa chỉ với quyết định cho phép. Hãy tách hai trách nhiệm.",
+      "points": [
+        {
+          "t": "NAT ánh xạ IP addresses giữa các realm.",
+          "src": "https://www.rfc-editor.org/rfc/rfc3022.html"
+        },
+        {
+          "t": "NAT không tự thay thế chính sách lọc traffic.",
+          "src": "https://www.rfc-editor.org/rfc/rfc3235.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Basic NAT và NAPT nằm ở boundary router giữa private realm và external realm.",
+      "analogy": "Một cổng có người giữ sổ mã vào và mã ra.",
+      "scenario": "Một nhóm đặt NAT trong từng ứng dụng và cho rằng mọi host Internet có thể tự mở kết nối vào.",
+      "question": "Boundary của NAT nằm giữa những realm nào, và kết nối inbound cần điều kiện gì?",
+      "fallback": "Hãy chỉ ra ai sở hữu mapping và ai chịu trách nhiệm cho inbound policy.",
+      "points": [
+        {
+          "t": "NAT thường được triển khai ở stub border router.",
+          "src": "https://www.rfc-editor.org/rfc/rfc3022.html#section-2"
+        },
+        {
+          "t": "Inbound có thể cần static address map cho host được chọn trước.",
+          "src": "https://www.rfc-editor.org/rfc/rfc3022.html#section-2.1"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "NAPT phân biệt kết nối bằng IP address và transport identifier như TCP/UDP port.",
+      "analogy": "Mỗi kiện hàng có mã kho và số ngăn riêng.",
+      "scenario": "Ba client cùng public IP được trả response lẫn cho nhau vì bảng chỉ lưu public IP.",
+      "question": "Mapping cần những thành phần nào để phân biệt các kết nối đồng thời?",
+      "fallback": "Bạn đã bỏ sót transport identifier. Hãy so sánh hai client có cùng public address.",
+      "points": [
+        {
+          "t": "NAPT dịch cả IP address và TCP/UDP port.",
+          "src": "https://www.rfc-editor.org/rfc/rfc3022.html"
+        },
+        {
+          "t": "ICMP query ID cũng có thể là transport identifier được dịch.",
+          "src": "https://www.rfc-editor.org/rfc/rfc3022.html#section-2"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Outbound request tạo mapping, NAT đổi trường liên quan và dùng mapping đó khi response quay về.",
+      "analogy": "Một bưu cục ghi mã gửi và mã nhận để trả thư đúng người.",
+      "scenario": "Người học chỉ vẽ đổi source IP mà không vẽ response lookup.",
+      "question": "Hãy mô tả request và response đi qua NAT theo đúng thứ tự.",
+      "fallback": "Hãy tìm bước mà gateway dùng để biết response thuộc host private nào.",
+      "points": [
+        {
+          "t": "NAT maps local addresses to globally valid addresses.",
+          "src": "https://www.rfc-editor.org/rfc/rfc3022.html#section-2.1"
+        },
+        {
+          "t": "NAPT phải gắn mapping với port hoặc identifier khi cần.",
+          "src": "https://www.rfc-editor.org/rfc/rfc3022.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Mapping state tồn tại theo phiên và quyết định cách xử lý các packet sau đó.",
+      "analogy": "Sổ theo dõi một chuyến hàng được cập nhật cho đến khi giao xong.",
+      "scenario": "Một gateway quên mapping nhưng vẫn cố dịch response.",
+      "question": "State nào tích lũy trong NAT, và điều gì xảy ra khi state không còn hợp lệ?",
+      "fallback": "Hãy mô tả dữ liệu mà NAT cần tra trước khi dịch packet chiều về.",
+      "points": [
+        {
+          "t": "Traditional NAT dùng mapping giữa local và global addresses.",
+          "src": "https://www.rfc-editor.org/rfc/rfc3022.html#section-2"
+        },
+        {
+          "t": "Static map có thể giữ ánh xạ cố định cho host được chọn.",
+          "src": "https://www.rfc-editor.org/rfc/rfc3022.html#section-2.1"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Tách rõ mapping khỏi firewall policy giúp giảm lỗi thiết kế và chẩn đoán.",
+      "analogy": "Một người ghi địa chỉ và một người quyết định ai được qua cổng.",
+      "scenario": "Đội vận hành mở inbound vì nghĩ NAT đã che chắn dịch vụ.",
+      "question": "Một thay đổi nhỏ nào giúp tránh việc dùng NAT như cơ chế authorization?",
+      "fallback": "Hãy đặt một kiểm tra riêng cho mapping và một kiểm tra riêng cho policy.",
+      "points": [
+        {
+          "t": "NAT thay đổi address hoặc identifier, không phải quyết định quyền ứng dụng.",
+          "src": "https://www.rfc-editor.org/rfc/rfc3235.html"
+        },
+        {
+          "t": "Inbound static mapping phải được cấu hình có chủ đích.",
+          "src": "https://www.rfc-editor.org/rfc/rfc3022.html#section-2.1"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "NAPT khác Basic NAT ở điểm nào?",
+      "src": "https://www.rfc-editor.org/rfc/rfc3022.html",
+      "opts": [
+        [
+          "NAPT chỉ đổi DNS name.",
+          "Bạn đang nhầm lớp tên với transport identifier."
+        ],
+        [
+          "NAPT dịch thêm TCP/UDP port hoặc ICMP query ID.",
+          ""
+        ],
+        [
+          "NAPT tự mã hóa payload.",
+          "Bạn đang gộp translation với encryption."
+        ],
+        [
+          "NAPT luôn cho inbound tự do.",
+          "Bạn chưa xét inbound policy và mapping."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Vì sao nhiều host có thể dùng chung một public IPv4 với PAT?",
+      "src": "https://www.rfc-editor.org/rfc/rfc3022.html",
+      "opts": [
+        [
+          "NAT dùng MAC address thay cho port.",
+          "Bạn đang nhầm link-layer address với transport identifier."
+        ],
+        [
+          "Server đích tự đoán host private.",
+          "Bạn bỏ qua trách nhiệm của NAT gateway."
+        ],
+        [
+          "Tất cả response được broadcast cho mọi host.",
+          "Bạn chưa biết mapping state."
+        ],
+        [
+          "Các kết nối được phân biệt bằng public ports trong mapping.",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "NAT có đồng nghĩa với firewall không?",
+      "src": "https://www.rfc-editor.org/rfc/rfc3235.html",
+      "opts": [
+        [
+          "Không, NAT translation và firewall policy là hai trách nhiệm khác nhau.",
+          ""
+        ],
+        [
+          "Có, mọi NAT đều chặn mọi inbound.",
+          "Bạn đang suy ra policy từ cơ chế translation."
+        ],
+        [
+          "Không, vì NAT là giao thức ứng dụng.",
+          "Bạn chưa đặt NAT ở đúng boundary."
+        ],
+        [
+          "Có, NAT xác thực user.",
+          "Bạn đang gộp network translation với identity."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Static mapping hữu ích nhất trong tình huống nào?",
+      "src": "https://www.rfc-editor.org/rfc/rfc3022.html#section-2.1",
+      "opts": [
+        [
+          "Mã hóa request trước khi gửi.",
+          "Bạn đang gộp NAT với TLS."
+        ],
+        [
+          "Đổi mọi private address mỗi millisecond.",
+          "Bạn đang nhầm static với dynamic mapping."
+        ],
+        [
+          "Cho phép địa chỉ public cố định trỏ tới host private đã chọn.",
+          ""
+        ],
+        [
+          "Thay routing table của router.",
+          "Bạn đang nhầm translation với routing."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Kết luận nào đúng khi NAT mapping không còn?",
+      "src": "https://www.rfc-editor.org/rfc/rfc3022.html#section-2",
+      "opts": [
+        [
+          "Packet tự tìm được host nhờ DNS.",
+          "Bạn đang nhầm name resolution với mapping state."
+        ],
+        [
+          "Public server tự biết private address.",
+          "Bạn bỏ qua ranh giới private/public."
+        ],
+        [
+          "Firewall tự tạo lại mapping.",
+          "Bạn đang gộp policy với translation."
+        ],
+        [
+          "Gateway không còn đủ thông tin để dịch packet chiều về đúng host.",
+          ""
+        ]
+      ],
+      "right": 3
+    }
+  ],
+  "plan": {
+    "context": "RFC 3022 và RFC 3235 được dẫn trong chương.",
+    "goal": "Sau 7 ngày, bạn vẽ và giải thích được NAT/PAT mapping, inbound boundary và giới hạn của NAT.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn đã biết IP, port, router và request/response.",
+    "sample": [
+      {
+        "task": "Vẽ hai realm private/public và đặt NAT boundary.",
+        "criterion": "Sơ đồ có đúng hai realm và gateway.",
+        "avoid": "Đừng bắt đầu bằng cấu hình vendor."
+      },
+      {
+        "task": "Tạo bảng Basic NAT mapping.",
+        "criterion": "Mỗi local address có global mapping rõ.",
+        "avoid": "Đừng thêm port khi chưa phân biệt Basic NAT."
+      },
+      {
+        "task": "Tạo bảng NAPT cho ba client.",
+        "criterion": "Mỗi flow có port hoặc identifier riêng.",
+        "avoid": "Đừng coi public IP là đủ."
+      },
+      {
+        "task": "Lần theo outbound request.",
+        "criterion": "Bạn chỉ ra trường được dịch ở từng bước.",
+        "avoid": "Đừng bỏ qua response."
+      },
+      {
+        "task": "Lần theo response và mapping lookup.",
+        "criterion": "Response quay về đúng host private.",
+        "avoid": "Đừng dùng DNS để giải thích mapping."
+      },
+      {
+        "task": "Vẽ inbound static mapping và firewall policy riêng.",
+        "criterion": "Bạn tách translation khỏi authorization.",
+        "avoid": "Đừng gọi NAT là firewall."
+      },
+      {
+        "task": "Giải một tình huống NAT lỗi.",
+        "criterion": "Bạn nêu được state và boundary liên quan.",
+        "avoid": "Đừng kết luận từ một triệu chứng duy nhất."
+      }
+    ]
+  }
+}

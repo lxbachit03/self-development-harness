@@ -1,0 +1,295 @@
+{
+  "title": "ICMP và tín hiệu chẩn đoán",
+  "heading": "Hiểu ICMP qua các tín hiệu feedback của IP",
+  "lead": "Bạn sẽ phân biệt reachability với ứng dụng sẵn sàng, đọc type/code và dùng ICMP để đặt giả thuyết chẩn đoán.",
+  "subject": "computer networking: ICMP",
+  "slug": "06-icmp",
+  "source": {
+    "label": "RFC 792 — Internet Control Message Protocol",
+    "revision": "RFC 792 và RFC 1812, đọc ngày 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://www.rfc-editor.org/rfc/rfc792.html"
+  },
+  "station1": {
+    "learn_first": [
+      "ICMP dùng nền IP để báo feedback và lỗi, nhưng không làm IP đáng tin cậy.",
+      "Echo Request/Reply kiểm tra một dạng reachability.",
+      "Ping thành công không chứng minh TCP, DNS, TLS hoặc ứng dụng hoạt động."
+    ],
+    "skip": [
+      "Bỏ qua toàn bộ danh sách type/code ngoài các message cần cho bài.",
+      "Bỏ qua ICMPv6 và chi tiết triển khai công cụ vendor."
+    ],
+    "exercise": "Vẽ một request ping và một request web trên cùng đường đi. Đánh dấu điều ICMP chứng minh được và điều nó không chứng minh được."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "ICMP báo vấn đề trong môi trường liên lạc nhưng không cung cấp bảo đảm datagram được giao.",
+      "analogy": "Một người đưa phiếu báo sự cố cho người gửi, không phải người giao hàng thay thế.",
+      "scenario": "Một bạn nói ping là cơ chế reliability của IP.",
+      "question": "ICMP tồn tại để làm gì, và vì sao nó không làm IP reliable?",
+      "fallback": "Hãy tách feedback về lỗi khỏi cơ chế giao hàng đáng tin cậy.",
+      "points": [
+        {
+          "t": "ICMP báo lỗi và feedback cho việc xử lý datagram.",
+          "src": "https://www.rfc-editor.org/rfc/rfc792.html"
+        },
+        {
+          "t": "ICMP không bảo đảm datagram được giao hoặc message được trả về.",
+          "src": "https://www.rfc-editor.org/rfc/rfc792.html"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "Gateway hoặc destination host có thể gửi ICMP về source host khi xử lý datagram gặp tình huống cần báo.",
+      "analogy": "Người ở trạm gặp vấn đề gửi báo cáo về người gửi, không phải mọi người trong thành phố.",
+      "scenario": "Client coi mọi ICMP message là bằng chứng server ứng dụng đã xử lý request.",
+      "question": "Ai có thể phát sinh ICMP, và ranh giới nào khiến message không nói được về application?",
+      "fallback": "Hãy chỉ ra nơi ICMP nằm trong path và nơi application bắt đầu.",
+      "points": [
+        {
+          "t": "Gateway hoặc destination host có thể gửi message về source.",
+          "src": "https://www.rfc-editor.org/rfc/rfc792.html"
+        },
+        {
+          "t": "ICMP báo xử lý IP/datagram, không tự mô tả trạng thái ứng dụng.",
+          "src": "https://www.rfc-editor.org/rfc/rfc792.html"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "ICMP message dùng type và code, được đặt trên IP support.",
+      "analogy": "Một phiếu có loại sự cố và mã chi tiết.",
+      "scenario": "Người học đọc mọi ICMP packet như một loại lỗi giống nhau.",
+      "question": "Các trường type và code giúp phân loại tín hiệu như thế nào?",
+      "fallback": "Hãy xem message format và hỏi hai trường này khác trách nhiệm gì.",
+      "points": [
+        {
+          "t": "Octet đầu của data portion là type field.",
+          "src": "https://www.rfc-editor.org/rfc/rfc792.html#section-message-formats"
+        },
+        {
+          "t": "Type quyết định format của phần còn lại và code mô tả biến thể.",
+          "src": "https://www.rfc-editor.org/rfc/rfc792.html#section-message-formats"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Echo Request đi tới endpoint và Echo Reply quay lại source nếu endpoint tạo phản hồi.",
+      "analogy": "Gọi điện hỏi 'bạn nghe không?' rồi nhận câu trả lời.",
+      "scenario": "Một người thấy Echo Reply và kết luận HTTPS handshake cũng chắc chắn thành công.",
+      "question": "Hãy lần theo Echo Request/Reply và nêu bước nào chưa được kiểm tra.",
+      "fallback": "Bạn mới kiểm tra một message type. Hãy liệt kê các tầng sau IP.",
+      "points": [
+        {
+          "t": "Echo Request và Echo Reply là hai message type đối ứng.",
+          "src": "https://www.rfc-editor.org/rfc/rfc792.html#section-echo-message"
+        },
+        {
+          "t": "ICMP dùng IP support để truyền message.",
+          "src": "https://www.rfc-editor.org/rfc/rfc792.html"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "Destination Unreachable và các code cho biết một số nguyên nhân datagram không tới đích.",
+      "analogy": "Trạm giao hàng trả phiếu với lý do không giao được.",
+      "scenario": "Một đội bỏ qua ICMP Unreachable và chỉ tăng timeout ứng dụng.",
+      "question": "ICMP feedback thay đổi giả thuyết chẩn đoán như thế nào?",
+      "fallback": "Hãy đọc code như bằng chứng giới hạn, không như lời giải thích toàn bộ hệ thống.",
+      "points": [
+        {
+          "t": "Destination Unreachable có type và code cho nguyên nhân.",
+          "src": "https://www.rfc-editor.org/rfc/rfc792.html#section-destination-unreachable-message"
+        },
+        {
+          "t": "Higher-level protocol vẫn phải tự triển khai reliability nếu cần.",
+          "src": "https://www.rfc-editor.org/rfc/rfc792.html"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Dùng ICMP như một phép kiểm tra riêng từng đoạn giúp tránh kết luận quá rộng từ ping.",
+      "analogy": "Kiểm tra từng chặng của tuyến đường thay vì chỉ hỏi điểm cuối.",
+      "scenario": "Một runbook có duy nhất lệnh ping để chẩn đoán 502.",
+      "question": "Một thay đổi nhỏ nào làm runbook phân biệt network reachability với application health?",
+      "fallback": "Hãy thêm một phép kiểm tra ở transport hoặc application sau ping.",
+      "points": [
+        {
+          "t": "ICMP không bảo đảm application hoặc transport hoạt động.",
+          "src": "https://www.rfc-editor.org/rfc/rfc792.html"
+        },
+        {
+          "t": "Router có thể log hoặc đếm datagram bị discard để hỗ trợ chẩn đoán.",
+          "src": "https://www.rfc-editor.org/rfc/rfc1812.html#section-4.2"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "Phát biểu nào đúng về ICMP?",
+      "src": "https://www.rfc-editor.org/rfc/rfc792.html",
+      "opts": [
+        [
+          "ICMP mã hóa payload ứng dụng.",
+          "Bạn đang nhầm control message với encryption."
+        ],
+        [
+          "ICMP báo feedback/lỗi nhưng không bảo đảm datagram được giao.",
+          ""
+        ],
+        [
+          "ICMP retransmit mọi datagram mất.",
+          "Bạn đang gộp ICMP với reliability."
+        ],
+        [
+          "ICMP thay thế routing table.",
+          "Bạn đang nhầm feedback với forwarding."
+        ]
+      ],
+      "right": 1
+    },
+    {
+      "q": "Ping thành công chứng minh điều gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc792.html#section-echo-message",
+      "opts": [
+        [
+          "TLS certificate hợp lệ.",
+          "Bạn đang nhầm ICMP với TLS."
+        ],
+        [
+          "TCP port chắc chắn đang listen.",
+          "Bạn chưa kiểm tra transport."
+        ],
+        [
+          "Một loại Echo exchange đã đi qua theo điều kiện kiểm tra.",
+          ""
+        ],
+        [
+          "DNS record đúng.",
+          "Bạn đang nhầm name resolution với echo."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Type và code trong ICMP có vai trò gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc792.html#section-message-formats",
+      "opts": [
+        [
+          "Cả hai chỉ là dữ liệu ứng dụng.",
+          "Bạn chưa đặt ICMP ở network layer."
+        ],
+        [
+          "Type bật encryption, code tạo key.",
+          "Bạn đang nhầm control với cryptography."
+        ],
+        [
+          "Type là public IP, code là MAC address.",
+          "Bạn đang nhầm fields với addresses."
+        ],
+        [
+          "Type chọn loại message, code chi tiết hóa tình huống.",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "Destination Unreachable là gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc792.html#section-destination-unreachable-message",
+      "opts": [
+        [
+          "Một ICMP message báo datagram không thể đến đích theo một nguyên nhân cụ thể.",
+          ""
+        ],
+        [
+          "Một TCP reset luôn luôn.",
+          "Bạn đang gộp hai loại feedback."
+        ],
+        [
+          "Một DNS negative answer.",
+          "Bạn đang nhầm application protocol."
+        ],
+        [
+          "Một firewall rule tự động sửa lỗi.",
+          "Bạn đang nhầm message với policy."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Nếu ping được nhưng HTTPS timeout, bước tiếp theo hợp lý là gì?",
+      "src": "https://www.rfc-editor.org/rfc/rfc792.html",
+      "opts": [
+        [
+          "Kiểm tra transport, DNS/TLS và application path riêng.",
+          ""
+        ],
+        [
+          "Tắt mọi ICMP rồi thử lại.",
+          "Bạn đang bỏ feedback cần cho chẩn đoán."
+        ],
+        [
+          "Đổi MAC address của client.",
+          "Bạn chưa có bằng chứng cho link-layer lỗi."
+        ],
+        [
+          "Kết luận server đã healthy.",
+          "Bạn đang suy ra quá nhiều từ ICMP."
+        ]
+      ],
+      "right": 0
+    }
+  ],
+  "plan": {
+    "context": "RFC 792 và RFC 1812 được dẫn trong chương.",
+    "goal": "Sau 7 ngày, bạn sử dụng ICMP như feedback có giới hạn và phân biệt nó với transport/application health.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn đã biết packet, router, TCP và HTTP.",
+    "sample": [
+      {
+        "task": "Viết mục đích của ICMP.",
+        "criterion": "Bạn phân biệt feedback với reliability.",
+        "avoid": "Đừng gọi ICMP là TCP."
+      },
+      {
+        "task": "Đọc type/code của hai message.",
+        "criterion": "Bạn mô tả được loại và nguyên nhân.",
+        "avoid": "Đừng đoán code không có nguồn."
+      },
+      {
+        "task": "Vẽ Echo Request/Reply.",
+        "criterion": "Sơ đồ có source và destination.",
+        "avoid": "Đừng thêm TLS vào ping flow."
+      },
+      {
+        "task": "So sánh ping với curl.",
+        "criterion": "Bạn nêu được một điều mỗi lệnh kiểm tra.",
+        "avoid": "Đừng dùng ping làm health check duy nhất."
+      },
+      {
+        "task": "Vẽ Destination Unreachable.",
+        "criterion": "Bạn đặt message ở đúng đoạn path.",
+        "avoid": "Đừng coi mọi timeout là ICMP."
+      },
+      {
+        "task": "Thiết kế runbook ba tầng.",
+        "criterion": "Runbook có network, transport và application check.",
+        "avoid": "Đừng bỏ qua log hoặc counter của router."
+      },
+      {
+        "task": "Giải một lỗi ping được nhưng HTTPS hỏng.",
+        "criterion": "Bạn nêu giả thuyết và phép kiểm tra tiếp theo.",
+        "avoid": "Đừng kết luận chỉ từ một probe."
+      }
+    ]
+  }
+}

@@ -1,0 +1,296 @@
+{
+  "title": "ARP — ánh xạ IP sang MAC",
+  "heading": "Làm sao host tìm được next hop trên LAN?",
+  "lead": "Bạn sẽ theo dấu một ARP request và reply để hiểu packet lớp mạng được giao vào Ethernet frame như thế nào.",
+  "subject": "ARP for a complete beginner",
+  "slug": "arp",
+  "source": {
+    "label": "RFC 826 và RFC 5227",
+    "revision": "RFC 826; RFC 5227; accessed 2026-12-20",
+    "date": "2026-12-20",
+    "url": "https://www.rfc-editor.org/info/rfc826/"
+  },
+  "station1": {
+    "learn_first": [
+      "ARP ánh xạ protocol address sang Ethernet address trên liên kết cục bộ.",
+      "Request thường hỏi broadcast, còn reply trả lời mapping.",
+      "ARP cache giúp dùng lại kết quả nhưng có thể cũ.",
+      "ARP tìm next hop cục bộ, không tìm MAC end-to-end qua router."
+    ],
+    "skip": [
+      "Bỏ qua ARP proxy, Gratuitous ARP nâng cao và chi tiết kernel.",
+      "Bỏ qua IPv6 Neighbor Discovery trong chương này."
+    ],
+    "exercise": "Vẽ host A, gateway và host B. Cho A gửi packet ra ngoài subnet, đánh dấu A hỏi MAC của gateway, rồi đóng gói packet vào frame."
+  },
+  "level1": [
+    {
+      "lens": "purpose",
+      "keyline": "ARP chuyển protocol address thành Ethernet address để driver có thể truyền packet trên Ethernet.",
+      "analogy": "Giống tìm số phòng từ tên người trước khi đưa thư cho người gác tầng.",
+      "scenario": "Một bạn nói: “Biết IP đích là router có thể gửi frame ngay, không cần MAC.”",
+      "question": "ARP bổ sung thông tin gì cho việc truyền một IP packet trên LAN?",
+      "fallback": "Thiết bị ở liên kết hiện tại cần địa chỉ nào để đưa frame tới interface kế tiếp?",
+      "points": [
+        {
+          "t": "ARP chuyển protocol address thành 48-bit Ethernet address để phần cứng truyền packet.",
+          "src": "https://www.rfc-editor.org/info/rfc826/"
+        },
+        {
+          "t": "ARP được dùng khi routing đã xác định next hop nhưng chưa biết hardware address của nó.",
+          "src": "https://www.rfc-editor.org/info/rfc826/"
+        }
+      ]
+    },
+    {
+      "lens": "boundary",
+      "keyline": "ARP có phạm vi Ethernet cục bộ và không thay thế routing giữa các mạng.",
+      "analogy": "Bạn chỉ hỏi người trong tòa nhà hiện tại, không hỏi cả thành phố để tìm người nhận.",
+      "scenario": "Một đồng nghiệp nói: “ARP sẽ broadcast tới máy chủ ở Internet.”",
+      "question": "Vì sao host thường hỏi MAC của gateway thay vì MAC của web server ở mạng xa?",
+      "fallback": "ARP request broadcast dừng ở ranh giới nào?",
+      "points": [
+        {
+          "t": "ARP request được phát trong mạng Ethernet nơi protocol address cần được phân giải.",
+          "src": "https://www.rfc-editor.org/info/rfc826/"
+        },
+        {
+          "t": "Routing chọn next hop và ARP tìm hardware address của next hop đó trên liên kết hiện tại.",
+          "src": "https://www.rfc-editor.org/info/rfc826/"
+        }
+      ]
+    },
+    {
+      "lens": "parts",
+      "keyline": "ARP packet có hardware type, protocol type, địa chỉ nguồn/đích và opcode request hoặc reply.",
+      "analogy": "Phiếu hỏi có loại tòa nhà, loại phòng, người hỏi, người được hỏi và loại câu hỏi.",
+      "scenario": "Một người mới nghĩ ARP chỉ là một bảng không có request hay reply.",
+      "question": "Nêu các thành phần giúp ARP phân biệt loại địa chỉ và hướng của thông điệp.",
+      "fallback": "Thông điệp cần biết đang hỏi hay trả lời, và cần mang cặp địa chỉ nào?",
+      "points": [
+        {
+          "t": "RFC 826 định nghĩa hardware type, protocol type, độ dài địa chỉ và opcode.",
+          "src": "https://www.rfc-editor.org/info/rfc826/"
+        },
+        {
+          "t": "Request và reply mang địa chỉ hardware cùng protocol của sender và target.",
+          "src": "https://www.rfc-editor.org/info/rfc826/"
+        }
+      ]
+    },
+    {
+      "lens": "flow",
+      "keyline": "Host kiểm tra bảng, broadcast request khi thiếu mapping, rồi dùng reply để tạo frame tiếp theo.",
+      "analogy": "Tra sổ trước, hỏi cả tầng nếu chưa có số phòng, rồi ghi câu trả lời vào sổ.",
+      "scenario": "A vừa khởi động và gửi packet tới gateway nhưng chưa có ARP entry.",
+      "question": "Mô tả thứ tự các bước từ lúc A nhận thấy thiếu mapping đến lúc packet được truyền.",
+      "fallback": "Bước nào xảy ra trước: hỏi broadcast, nhận reply hay gửi frame chứa IP packet?",
+      "points": [
+        {
+          "t": "Nếu không có mapping, module tạo ARP request và gửi Ethernet packet để hỏi.",
+          "src": "https://www.rfc-editor.org/info/rfc826/"
+        },
+        {
+          "t": "Khi tìm được cặp địa chỉ, hardware driver dùng Ethernet address để truyền packet.",
+          "src": "https://www.rfc-editor.org/info/rfc826/"
+        }
+      ]
+    },
+    {
+      "lens": "feedback",
+      "keyline": "ARP entry được làm mới hoặc xóa để trạng thái phản ánh mapping hiện tại.",
+      "analogy": "Sổ phòng cần cập nhật khi người thuê chuyển nhà.",
+      "scenario": "Một host đổi card mạng nhưng các máy khác vẫn gửi tới MAC cũ.",
+      "question": "ARP cache có thể gây lỗi như thế nào, và cơ chế timeout hoặc request mới giúp gì?",
+      "fallback": "Nếu mapping cũ không bị quên, frame sẽ đi tới interface nào?",
+      "points": [
+        {
+          "t": "RFC 826 đề cập việc xóa thông tin mapping khi kết nối thất bại hoặc entry không còn hợp lệ.",
+          "src": "https://www.rfc-editor.org/info/rfc826/"
+        },
+        {
+          "t": "RFC 5227 xử lý phát hiện xung đột IPv4 address để giảm mapping sai trên liên kết.",
+          "src": "https://www.rfc-editor.org/info/rfc5227/"
+        }
+      ]
+    },
+    {
+      "lens": "leverage",
+      "keyline": "Kiểm tra ARP table là đòn bẩy chẩn đoán nhanh cho lỗi không tới được gateway trong LAN.",
+      "analogy": "Kiểm tra sổ phòng trước khi sửa cả hệ thống bưu điện.",
+      "scenario": "Ứng dụng timeout, nhưng DNS đã trả IP và route đã có.",
+      "question": "Quan sát ARP cache và request/reply giúp tách lỗi lớp liên kết khỏi lỗi HTTP ra sao?",
+      "fallback": "Nếu không resolve được MAC của gateway, có cần debug HTTP trước không?",
+      "points": [
+        {
+          "t": "ARP là bước nối routing decision với hardware transmission trên Ethernet.",
+          "src": "https://www.rfc-editor.org/info/rfc826/"
+        },
+        {
+          "t": "ARP request có thể được dùng để debug implementation không hoạt động.",
+          "src": "https://www.rfc-editor.org/info/rfc826/"
+        }
+      ]
+    }
+  ],
+  "level2": [
+    {
+      "q": "ARP thường tìm MAC của ai khi đích nằm ngoài subnet?",
+      "src": "https://www.rfc-editor.org/info/rfc826/",
+      "opts": [
+        [
+          "MAC của DNS root server.",
+          "Bạn đang trộn phân giải tên với ánh xạ hardware."
+        ],
+        [
+          "MAC của mọi router trên Internet.",
+          "Bạn chưa phân biệt request cục bộ với routing toàn mạng."
+        ],
+        [
+          "MAC của web server cuối cùng.",
+          "Bạn đang nhầm phạm vi ARP cục bộ với đường đi end-to-end."
+        ],
+        [
+          "MAC của next hop hoặc default gateway trên LAN.",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "ARP request dùng để làm gì?",
+      "src": "https://www.rfc-editor.org/info/rfc826/",
+      "opts": [
+        [
+          "Hỏi interface nào sở hữu protocol address cần tìm.",
+          ""
+        ],
+        [
+          "Mã hóa IP packet.",
+          "Bạn đang nhầm phân giải địa chỉ với bảo mật."
+        ],
+        [
+          "Chọn TCP port.",
+          "Bạn đang nhầm ARP với transport."
+        ],
+        [
+          "Đổi hostname thành URL.",
+          "Bạn đang nhầm ARP với DNS."
+        ]
+      ],
+      "right": 0
+    },
+    {
+      "q": "Vì sao ARP cache cần được làm mới?",
+      "src": "https://www.rfc-editor.org/info/rfc826/",
+      "opts": [
+        [
+          "Để tạo certificate mới.",
+          "Bạn đang nhầm ARP với TLS."
+        ],
+        [
+          "Để tăng băng thông vật lý.",
+          "Bạn đang nhầm trạng thái cache với capacity."
+        ],
+        [
+          "Để thay thế routing table.",
+          "Bạn đang nhầm mapping local với đường đi giữa mạng."
+        ],
+        [
+          "Mapping có thể thay đổi hoặc không còn hợp lệ.",
+          ""
+        ]
+      ],
+      "right": 3
+    },
+    {
+      "q": "ARP reply thường chứa gì?",
+      "src": "https://www.rfc-editor.org/info/rfc826/",
+      "opts": [
+        [
+          "Danh sách route toàn Internet.",
+          "Bạn đang nhầm ARP với routing protocol."
+        ],
+        [
+          "Khóa Wi-Fi của access point.",
+          "Bạn đang nhầm mapping với authentication."
+        ],
+        [
+          "Cặp protocol address và Ethernet address của target hoặc sender phù hợp.",
+          ""
+        ],
+        [
+          "Toàn bộ HTTP response.",
+          "Bạn đang nhầm control packet với application data."
+        ]
+      ],
+      "right": 2
+    },
+    {
+      "q": "Nếu ARP không resolve được gateway thì kiểm tra gì trước?",
+      "src": "https://www.rfc-editor.org/info/rfc826/",
+      "opts": [
+        [
+          "Cài lại ứng dụng web.",
+          "Bạn chưa khoanh vùng lỗi mạng cục bộ."
+        ],
+        [
+          "Liên kết LAN, request/reply và ARP cache.",
+          ""
+        ],
+        [
+          "Chỉ cần tăng HTTP timeout.",
+          "Bạn đang bỏ qua bước thấp hơn đang chặn packet."
+        ],
+        [
+          "Đổi DNS record công khai.",
+          "Bạn đang nhầm name resolution với hardware resolution."
+        ]
+      ],
+      "right": 1
+    }
+  ],
+  "plan": {
+    "context": "ARP request/reply, cache, next hop và address conflict theo RFC 826 và RFC 5227.",
+    "goal": "Sau 7 ngày, bạn giải thích được một packet tìm MAC của next hop và chẩn đoán cache cũ.",
+    "time": "45 phút mỗi ngày trong 7 ngày.",
+    "known": "Bạn đã biết IP packet, Ethernet frame và router.",
+    "sample": [
+      {
+        "task": "Đọc RFC 826 và vẽ cặp protocol address/Ethernet address.",
+        "criterion": "Bạn nói đúng mỗi địa chỉ thuộc lớp nào.",
+        "avoid": "Đừng nhầm ARP với DNS."
+      },
+      {
+        "task": "Vẽ ARP request broadcast.",
+        "criterion": "Bạn chỉ ra sender, target và phạm vi LAN.",
+        "avoid": "Đừng gửi broadcast qua router."
+      },
+      {
+        "task": "Vẽ ARP reply rồi frame IP tiếp theo.",
+        "criterion": "Bạn đặt đúng MAC đích của frame.",
+        "avoid": "Đừng đặt MAC của server xa."
+      },
+      {
+        "task": "Mô phỏng ARP cache cũ.",
+        "criterion": "Bạn nêu được timeout và request mới.",
+        "avoid": "Đừng coi cache là cấu hình vĩnh viễn."
+      },
+      {
+        "task": "Đọc RFC 5227 về address conflict.",
+        "criterion": "Bạn giải thích được vì sao hai host cùng IP gây lỗi.",
+        "avoid": "Đừng sửa bằng cách đổi HTTP port."
+      },
+      {
+        "task": "Viết checklist lỗi không tới gateway.",
+        "criterion": "Checklist bắt đầu bằng link, ARP và route.",
+        "avoid": "Đừng bắt đầu từ application log."
+      },
+      {
+        "task": "Tự kể lại luồng ARP trong một web request.",
+        "criterion": "Bạn phân biệt resolution local với routing end-to-end.",
+        "avoid": "Đừng học thuộc opcode mà quên luồng."
+      }
+    ]
+  }
+}
