@@ -121,6 +121,7 @@ They await approval and do not apply.
 | [harness-improvements](harness-improvements/general/) | Changing Harness guidance, tools, routing or workflows. |
 | [plans](plans/README.md) | Work spans sessions, contributors or dependencies, or needs recovery. |
 | [plans/active](plans/active/README.md) | Resuming or coordinating work. |
+| [Networking demonstrations](plans/active/1220-networking-interactive-lessons.md) | Deferred rollout across 50 chapters. |
 | [plans/completed](plans/completed/README.md) | Relevant execution history is required. |
 | [tickets](tickets/README.md) | A ticket or ticket-solving workflow is in scope. |
 | [layers](layers/README.md) | Model layers or hooks are in scope. |

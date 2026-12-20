@@ -37,6 +37,20 @@
     },
     {
       "lens": "boundary",
+      "visual": {
+        "kind": "compare",
+        "caption": "Trên cùng một đường truyền, “đã nhận” có hai nghĩa khác nhau.",
+        "items": [
+          [
+            "Physical · bit",
+            "Máy thu giải mã tín hiệu thành các bit. Chưa thể kết luận chúng tạo thành một frame hợp lệ."
+          ],
+          [
+            "Datalink · frame",
+            "Máy thu nhận diện một nhóm bit thành frame trên liên kết trực tiếp. Điều này chưa chứng minh ứng dụng đã nhận dữ liệu."
+          ]
+        ]
+      },
       "keyline": "Mỗi lớp có một service boundary và đơn vị dữ liệu riêng; application không cần biết physical layer truyền bit bằng tín hiệu nào.",
       "analogy": "Bộ phận nội dung không cần biết xe tải dùng động cơ nào, nhưng cần biết hợp đồng giao hàng của bộ phận vận chuyển.",
       "scenario": "Một bạn nói transport layer tạo packet và physical layer định tuyến packet tới server.",
@@ -55,24 +69,87 @@
       "question": "Phân loại HTTP, TCP, IP, Ethernet/frame và bits theo năm lớp. Mỗi phần giải quyết bài toán nào?",
       "fallback": "Protocol nào phục vụ application message, protocol nào phân biệt flow, và phần nào phục vụ một link trực tiếp?",
       "points": [
+        {"t": "IP dùng địa chỉ nguồn, địa chỉ đích và trường protocol trong header để chuyển dữ liệu đến đúng giao thức ở máy đích.", "src": "https://www.rfc-editor.org/rfc/rfc791.html#section-3.1"},
         {"t": "Transport layer phân biệt nhiều communication flows giữa cùng host và trao đổi segments; TCP và UDP là hai transport phổ biến.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"},
         {"t": "Network layer trao đổi packets qua routers, còn datalink layer trao đổi frames giữa thiết bị trực tiếp.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"}
       ]
     },
     {
       "lens": "flow",
+      "visual": {
+        "kind": "packet-journey",
+        "caption": "Một yêu cầu HTTP đi qua năm lớp. Hai máy nối trực tiếp bằng PPP (giao thức điểm nối điểm). Giả sử dữ liệu vừa một segment, một packet và một frame. Nếu một bit trong GET / bị đảo, dữ liệu sẽ dừng ở lớp nào? Chỉ xét một lần truyền, không mô phỏng TCP gửi lại.",
+        "items": [
+          [
+            "Gửi · Application",
+            "Trình duyệt tạo yêu cầu HTTP `GET /`. Khối xanh lá là dữ liệu cần chuyển đến máy chủ."
+          ],
+          [
+            "Gửi · Transport",
+            "TCP thêm header vào trước dữ liệu HTTP. Kết quả là một segment."
+          ],
+          [
+            "Gửi · Network",
+            "IP thêm header chứa địa chỉ IP nguồn và đích. Segment nằm bên trong packet."
+          ],
+          [
+            "Gửi · Datalink",
+            "Lớp liên kết thêm phần đầu L2 và phần kiểm tra lỗi FCS ở cuối. Packet nằm trong frame."
+          ],
+          [
+            "Gửi · Physical",
+            "Máy gửi biến các bit của frame thành tín hiệu. Thanh màu cho thấy nội dung được truyền, không có header mới."
+          ],
+          [
+            "Nhận · Physical",
+            "Máy nhận giải mã tín hiệu để khôi phục các bit. Giả sử đường truyền không có lỗi."
+          ],
+          [
+            "Nhận · Datalink",
+            "Máy nhận kiểm tra FCS, xử lý phần đầu L2 rồi giao packet IP cho lớp mạng."
+          ],
+          [
+            "Nhận · Network",
+            "IP kiểm tra địa chỉ đích, xử lý header IP và giao segment cho TCP."
+          ],
+          [
+            "Nhận · Transport",
+            "TCP xử lý header, sắp xếp dữ liệu theo thứ tự và giao luồng byte cho ứng dụng."
+          ],
+          [
+            "Nhận · Application",
+            "Máy chủ đọc được yêu cầu HTTP `GET /`. So với bước đầu, dữ liệu ứng dụng vẫn nguyên vẹn."
+          ]
+        ]
+      },
       "keyline": "Khi gửi, dữ liệu đi từ application xuống physical qua các lớp; khi nhận, các lớp xử lý theo chiều ngược lại để ứng dụng nhận SDU.",
       "analogy": "Đóng gói từ hộp nhỏ thành kiện lớn khi gửi và tháo từng lớp bao bì khi nhận.",
       "scenario": "Một người nghĩ server nhận bits rồi đưa thẳng bits cho HTTP handler.",
       "question": "Theo dấu một HTTP request từ application data đến bits và trở lại application data ở server. Mỗi lớp chuyển gì cho lớp kế tiếp?",
       "fallback": "Sau khi physical khôi phục bits, lớp nào gom bits thành frame và lớp nào lấy packet ra?",
       "points": [
+        {"t": "Trong ví dụ PPP này, L2 là phần đầu của lớp liên kết. Máy nhận kiểm tra Frame Check Sequence (FCS) ở cuối và loại frame nếu kết quả sai. Sơ đồ lược bỏ cờ phân cách.", "src": "https://www.rfc-editor.org/rfc/rfc1662.html#appendix-C"},
+        {"t": "TCP thêm header vào dữ liệu và chuyển segment cho IP. Bên nhận giao các byte theo thứ tự cho ứng dụng.", "src": "https://www.rfc-editor.org/rfc/rfc9293.html#section-3.1"},
         {"t": "Transport segment được vận chuyển bên trong một hoặc nhiều packets; packet được datalink vận chuyển bên trong một hoặc nhiều frames.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"},
         {"t": "Application layer trao đổi Application Data Unit hoặc Service Data Unit, là dữ liệu mà ứng dụng cần.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"}
       ]
     },
     {
       "lens": "feedback",
+      "visual": {
+        "kind": "simulate",
+        "caption": "Giả sử chỉ một đơn vị dữ liệu bị mất, đường truyền sau đó hoạt động và ứng dụng không tự gửi lại. Dự đoán kết quả khi đổi dịch vụ vận chuyển.",
+        "items": [
+          [
+            "UDP · mất dữ liệu",
+            "UDP không bảo đảm giao hàng. Bên nhận có thể thiếu dữ liệu dù những lần gửi sau vẫn đến."
+          ],
+          [
+            "TCP · mất dữ liệu",
+            "TCP truyền lại phần bị thiếu để ứng dụng nhận luồng byte đúng thứ tự. Ứng dụng có thể phải chờ. Giả sử kết nối vẫn hoạt động."
+          ]
+        ]
+      },
       "keyline": "Một lớp có thể cung cấp reliability hoặc không; mô hình giúp đặt feedback như retransmission và congestion control vào đúng lớp.",
       "analogy": "Một trạm có thể kiểm đếm kiện, trạm khác điều chỉnh nhịp xe; không phải trạm nào cũng chịu toàn bộ kết quả giao hàng.",
       "scenario": "Một bạn nói physical layer đã truyền bits nên TCP không cần theo dõi delivery.",
@@ -80,11 +157,34 @@
       "fallback": "Hãy đặt lỗi mất frame, mất packet và mất stream vào lớp có đủ thông tin để phản hồi.",
       "points": [
         {"t": "Datalink layers có thể cung cấp reliable delivery hoặc không; physical service thường unreliable.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"},
+        {"t": "Khi phát hiện mất dữ liệu, TCP có cơ chế truyền lại để khôi phục luồng byte.", "src": "https://www.rfc-editor.org/rfc/rfc9293.html#section-2.2"},
         {"t": "TCP cung cấp reliable connection-oriented bytestream, trong khi UDP cung cấp unreliable connection-less transport service.", "src": "https://beta.computer-networking.info/syllabus/default/principles/referencemodels.html"}
       ]
     },
     {
       "lens": "leverage",
+      "visual": {
+        "kind": "simulate",
+        "caption": "Cùng một yêu cầu HTTP qua TCP trên một liên kết. Kéo thanh để đổi bằng chứng mạnh nhất bạn có. Bạn đã chứng minh được gì?",
+        "items": [
+          [
+            "Thấy tín hiệu",
+            "Chỉ biết có tín hiệu. Hãy xem máy nhận có giải mã được bit và nhận diện frame không."
+          ],
+          [
+            "Nhận được frame",
+            "Đã có dữ liệu trên liên kết. Hãy kiểm tra packet bên trong có dành cho máy này không."
+          ],
+          [
+            "TCP đã giao byte",
+            "Dữ liệu đã qua lớp vận chuyển. Kiểm tra ứng dụng có đọc đủ byte để nhận diện yêu cầu HTTP không."
+          ],
+          [
+            "Ứng dụng đọc được GET /",
+            "Yêu cầu đã tới ứng dụng. Nếu trình duyệt vẫn chờ, hãy theo dõi phản hồi theo chiều ngược lại."
+          ]
+        ]
+      },
       "keyline": "Năm lớp là điểm đòn bẩy cho việc học và chẩn đoán: một thay đổi ở layer interface có thể giải thích nhiều protocol mà không cần học toàn bộ implementation.",
       "analogy": "Một sơ đồ điện có các tầng rõ ràng giúp đổi một module mà không phải tháo cả ngôi nhà.",
       "scenario": "Một team đổi Wi-Fi sang Ethernet và định sửa code HTTP vì nghĩ application phụ thuộc vào medium.",
