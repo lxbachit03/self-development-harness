@@ -38,11 +38,11 @@ Sơ đồ là mô hình tư duy, không phải mọi ứng dụng đều dùng c
 ## Phần trong chương
 
 1. [Authentication](Authentication/README.md): authenticator, digital identity, session, xác thực lại, MFA và phản hồi đăng nhập.
-   - [JWT-based Authentication](Authentication/01-jwt-based-authentication/README.md)
-   - [Session-based Authentication](Authentication/02-session-based-authentication/README.md)
-   - [Single Sign-On (SSO)](Authentication/03-single-sign-on/README.md)
-   - [OAuth 2.0](Authentication/04-oauth-2-0/README.md)
-   - [OpenID Connect (OIDC)](Authentication/05-openid-connect/README.md)
+   - [JWT-based Authentication](Authentication/01-session-and-token/01-jwt-based-authentication/README.md)
+   - [Session-based Authentication](Authentication/01-session-and-token/02-session-based-authentication/README.md)
+   - [Single Sign-On (SSO)](Authentication/02-sso-and-delegation/03-single-sign-on/README.md)
+   - [OAuth 2.0](Authentication/02-sso-and-delegation/04-oauth-2-0/README.md)
+   - [OpenID Connect (OIDC)](Authentication/02-sso-and-delegation/05-openid-connect/README.md)
    - [Certificate Authentication / mTLS](Authentication/06-certificate-mtls/README.md)
 2. [Authorization](Authorization/README.md): resource/action, least privilege, deny by default, kiểm tra object-level và xử lý từ chối.
 

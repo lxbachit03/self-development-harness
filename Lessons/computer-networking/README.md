@@ -16,24 +16,33 @@ Sau một tuần, bạn có thể vẽ và giải thích đường đi từ lúc
 
 Học các chương theo thứ tự dưới đây. Mỗi thư mục chương có một `README.md` với mục tiêu, ý chính, câu hỏi hồi tưởng, bài thực hành và tiêu chí hoàn tất. Bài HTML/JSON ở thư mục gốc cung cấp phần hỏi đáp tương tác và kế hoạch 7 ngày.
 
+## Tra cứu theo chủ đề
+
+- [Nền tảng và mô hình mạng](01-foundations/README.md) · 01, 02, 08
+- [Thiết bị mạng và định tuyến](02-routing/README.md) · 03, 14
+- [Giao vận, độ tin cậy và tắc nghẽn](03-transport/README.md) · 05, 06
+- [Từ DNS đến HTTP và HTTPS](04-web/README.md) · 04, 07, 13
+- [Kết nối an toàn với VPN, SSH và TLS](05-secure-connections/README.md) · 09, 12
+- [Proxy, reverse proxy và Cloudflare](06-proxies/README.md) · 10, 11
+
 ## Các chương
 
 | # | Chương | Trọng tâm |
 | --- | --- | --- |
-| 1 | [Mạng và kết nối vật lý](01-network-purpose-and-links/README.md) | Vì sao cần mạng; host, link, physical layer, datalink và frame. |
-| 2 | [Mô hình năm lớp](02-five-layer-model/README.md) | Ranh giới và đơn vị dữ liệu của năm lớp. |
-| 3 | [Packet và routing](03-packets-and-routing/README.md) | Địa chỉ nguồn/đích, router, forwarding table và đường đi từng chặng. |
-| 4 | [Tên miền và DNS](04-names-and-dns/README.md) | Ánh xạ tên người nhớ được sang địa chỉ mạng. |
-| 5 | [Transport và ứng dụng web](05-transport-and-web-applications/README.md) | Client-server, HTTP, port, TCP và UDP. |
-| 6 | [Độ tin cậy và tắc nghẽn](06-reliability-and-congestion/README.md) | ACK, retransmission, bandwidth, bottleneck và congestion control. |
-| 7 | [Theo dấu một yêu cầu web](07-end-to-end-web-request/README.md) | Nối các khái niệm thành một luồng end-to-end. |
-| 8 | [OSI model: bảy lớp và mô hình năm lớp](08-osi-model/README.md) | So sánh mô hình năm lớp CNP3 dùng với bảy lớp OSI, nhất là ba lớp phía trên. |
-| 9 | [VPN: đường hầm và ranh giới tin cậy](09-vpn/README.md) | VPN client, VPN server, phần kết nối được mã hóa và giới hạn về riêng tư. |
-| 10 | [Proxy và Reverse Proxy](10-proxy-reverse-proxy/README.md) | Phân biệt proxy đứng trước client với reverse proxy đứng trước origin server. |
-| 11 | [Cloudflare: DNS, CDN và reverse proxy](11-cloudflare/README.md) | So sánh record Proxied với DNS-only và lần theo đường tới origin. |
-| 12 | [SSH và SSL/TLS: hai kiểu kết nối an toàn](12-ssh-ssl-tls/README.md) | SSH cho remote login và port forwarding; TLS bảo vệ các kết nối ứng dụng như HTTPS. |
-| 13 | [HTTP/HTTPS: request, response và TLS](13-http-https/README.md) | Đọc URI và cấu trúc request/response; phân biệt HTTP với HTTPS. |
-| 14 | [Thiết bị mạng: switch, router và các thiết bị lân cận](14-network-devices/README.md) | Phân biệt switch, router, access point, modem và firewall theo chức năng. |
+| 1 | [Mạng và kết nối vật lý](01-foundations/01-network-purpose-and-links/README.md) | Vì sao cần mạng; host, link, physical layer, datalink và frame. |
+| 2 | [Mô hình năm lớp](01-foundations/02-five-layer-model/README.md) | Ranh giới và đơn vị dữ liệu của năm lớp. |
+| 3 | [Packet và routing](02-routing/03-packets-and-routing/README.md) | Địa chỉ nguồn/đích, router, forwarding table và đường đi từng chặng. |
+| 4 | [Tên miền và DNS](04-web/04-names-and-dns/README.md) | Ánh xạ tên người nhớ được sang địa chỉ mạng. |
+| 5 | [Transport và ứng dụng web](03-transport/05-transport-and-web-applications/README.md) | Client-server, HTTP, port, TCP và UDP. |
+| 6 | [Độ tin cậy và tắc nghẽn](03-transport/06-reliability-and-congestion/README.md) | ACK, retransmission, bandwidth, bottleneck và congestion control. |
+| 7 | [Theo dấu một yêu cầu web](04-web/07-end-to-end-web-request/README.md) | Nối các khái niệm thành một luồng end-to-end. |
+| 8 | [OSI model: bảy lớp và mô hình năm lớp](01-foundations/08-osi-model/README.md) | So sánh mô hình năm lớp CNP3 dùng với bảy lớp OSI, nhất là ba lớp phía trên. |
+| 9 | [VPN: đường hầm và ranh giới tin cậy](05-secure-connections/09-vpn/README.md) | VPN client, VPN server, phần kết nối được mã hóa và giới hạn về riêng tư. |
+| 10 | [Proxy và Reverse Proxy](06-proxies/10-proxy-reverse-proxy/README.md) | Phân biệt proxy đứng trước client với reverse proxy đứng trước origin server. |
+| 11 | [Cloudflare: DNS, CDN và reverse proxy](06-proxies/11-cloudflare/README.md) | So sánh record Proxied với DNS-only và lần theo đường tới origin. |
+| 12 | [SSH và SSL/TLS: hai kiểu kết nối an toàn](05-secure-connections/12-ssh-ssl-tls/README.md) | SSH cho remote login và port forwarding; TLS bảo vệ các kết nối ứng dụng như HTTPS. |
+| 13 | [HTTP/HTTPS: request, response và TLS](04-web/13-http-https/README.md) | Đọc URI và cấu trúc request/response; phân biệt HTTP với HTTPS. |
+| 14 | [Thiết bị mạng: switch, router và các thiết bị lân cận](02-routing/14-network-devices/README.md) | Phân biệt switch, router, access point, modem và firewall theo chức năng. |
 
 Các chương 8–14 là phần mở rộng sau lộ trình bảy ngày. Bài tương tác luyện nền tảng
 trong tuần đầu; những chương này giúp bạn đối chiếu mô hình mạng và lần theo các

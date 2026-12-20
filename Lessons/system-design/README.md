@@ -12,11 +12,11 @@ Mentor của course: [MENTOR.md](MENTOR.md).
 ## Phần trong chương
 
 - [Authentication](01-auth/Authentication/README.md): kiểm tra một người dùng hoặc entity có đúng là điều họ khai báo không, rồi duy trì session giữa các request.
-  - [JWT-based Authentication](01-auth/Authentication/01-jwt-based-authentication/README.md)
-  - [Session-based Authentication](01-auth/Authentication/02-session-based-authentication/README.md)
-  - [Single Sign-On (SSO)](01-auth/Authentication/03-single-sign-on/README.md)
-  - [OAuth 2.0](01-auth/Authentication/04-oauth-2-0/README.md)
-  - [OpenID Connect (OIDC)](01-auth/Authentication/05-openid-connect/README.md)
+  - [JWT-based Authentication](01-auth/Authentication/01-session-and-token/01-jwt-based-authentication/README.md)
+  - [Session-based Authentication](01-auth/Authentication/01-session-and-token/02-session-based-authentication/README.md)
+  - [Single Sign-On (SSO)](01-auth/Authentication/02-sso-and-delegation/03-single-sign-on/README.md)
+  - [OAuth 2.0](01-auth/Authentication/02-sso-and-delegation/04-oauth-2-0/README.md)
+  - [OpenID Connect (OIDC)](01-auth/Authentication/02-sso-and-delegation/05-openid-connect/README.md)
   - [Certificate Authentication / mTLS](01-auth/Authentication/06-certificate-mtls/README.md)
 - [Authorization](01-auth/Authorization/README.md): quyết định một entity được làm thao tác nào trên resource cụ thể; áp dụng quyền tối thiểu, từ chối mặc định và kiểm tra từng request.
 

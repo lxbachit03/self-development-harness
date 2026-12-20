@@ -17,13 +17,18 @@ Giải thích được Authentication (AuthN) xác minh điều gì, authenticat
 - MFA và login throttling giúp chống tấn công tự động dựa trên password. Một kiểm soát riêng lẻ không bảo đảm bảo vệ hoàn toàn; nguồn khuyến nghị cách tiếp cận defense-in-depth.
 - Phản hồi login/recovery nên tránh tiết lộ account có tồn tại hay không. Logging và monitoring các lần thất bại giúp phát hiện và điều tra vấn đề.
 
+## Tra cứu theo chủ đề
+
+- [Duy trì đăng nhập bằng JWT và session](01-session-and-token/README.md) · 01, 02
+- [Đăng nhập liên kết và ủy quyền truy cập](02-sso-and-delegation/README.md) · 03, 04, 05
+
 ## Chuyên đề
 
-- [JWT-based Authentication](01-jwt-based-authentication/README.md): token claims, chữ ký, kiểm tra và vòng đời JWT.
-- [Session-based Authentication](02-session-based-authentication/README.md): session store, session identifier và cookie trình duyệt.
-- [Single Sign-On (SSO)](03-single-sign-on/README.md): mục tiêu đăng nhập một lần, các ứng dụng tin cậy một identity provider và giới hạn của SSO.
-- [OAuth 2.0](04-oauth-2-0/README.md): ủy quyền truy cập giới hạn; OAuth 2.0 không tự định nghĩa đăng nhập người dùng.
-- [OpenID Connect (OIDC)](05-openid-connect/README.md): lớp danh tính trên OAuth 2.0, ID token và luồng đăng nhập.
+- [JWT-based Authentication](01-session-and-token/01-jwt-based-authentication/README.md): token claims, chữ ký, kiểm tra và vòng đời JWT.
+- [Session-based Authentication](01-session-and-token/02-session-based-authentication/README.md): session store, session identifier và cookie trình duyệt.
+- [Single Sign-On (SSO)](02-sso-and-delegation/03-single-sign-on/README.md): mục tiêu đăng nhập một lần, các ứng dụng tin cậy một identity provider và giới hạn của SSO.
+- [OAuth 2.0](02-sso-and-delegation/04-oauth-2-0/README.md): ủy quyền truy cập giới hạn; OAuth 2.0 không tự định nghĩa đăng nhập người dùng.
+- [OpenID Connect (OIDC)](02-sso-and-delegation/05-openid-connect/README.md): lớp danh tính trên OAuth 2.0, ID token và luồng đăng nhập.
 - [Certificate Authentication / mTLS](06-certificate-mtls/README.md): client certificate trong TLS handshake và certificate-bound access token.
 
 ## Hãy tự nhớ
