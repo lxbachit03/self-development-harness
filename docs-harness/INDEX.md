@@ -93,10 +93,12 @@ Direct English writing notes: [Collocations](mindsets/english/collocations.md) Â
 
 ## Shared learning method
 
-For a requested lesson, course or learning path, use the shared
+For a requested lesson, course, learning path, return session or review, use the shared
 [lesson-path skill](../.agents/skills/lesson-path/SKILL.md). It is the source of
 truth for the six lenses, active recall, error-led feedback, gap checks and the
-seven-day application plan. Routine BALE English practice stays one exercise per
+seven-day application plan. Use its [Teach guide](../.agents/skills/lesson-path/references/teach.md)
+for learner-controlled review and [Visual Explainer](../.agents/skills/visual-explainer/SKILL.md)
+for illustrated lessons. Routine BALE English practice stays one exercise per
 turn according to `BALE.json`.
 
 ## Shared Harness routes
@@ -120,7 +122,7 @@ They await approval and do not apply.
 
 | Folder | Read when |
 | :--- | :--- |
-| [harness-improvements](harness-improvements/general/) | Changing Harness guidance, tools, routing or workflows. |
+| [Harness improvements](../harness-improvements/README.md) | Changing Harness guidance, tools, routing or workflows. |
 | [plans](plans/README.md) | Work spans sessions, contributors or dependencies, or needs recovery. |
 | [plans/active](plans/active/README.md) | Resuming or coordinating work. |
 | [Networking demonstrations](plans/active/1220-networking-interactive-lessons.md) | Deferred rollout across 50 chapters. |
