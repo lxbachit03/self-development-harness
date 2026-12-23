@@ -2,6 +2,12 @@
 
 [Mở bài tương tác](network-devices.html) · [Dữ liệu bài học](lesson-data.json)
 
+### Thử nghiệm Anatomy · Một hộp, ba chức năng
+
+[Mở mô hình tương tác](anatomy.html) hoặc [làm câu 4 ở Level 1](network-devices.html#level-1) để đối chiếu bằng thanh trượt. Dự đoán trước khi phát. Giữ nguyên đích và đổi trạng thái WAN, sau đó giữ nguyên WAN và đổi đích. Chỉ ra nơi hai đường đi bắt đầu khác nhau.
+
+Hình cắt lớp minh họa chức năng, không mô tả cấu tạo của một mẫu router. Xem [WAN là gì?](https://www.cisco.com/site/us/en/learn/topics/networking/what-is-a-wan-wide-area-network.html). Cả hai bản lấy bốn tình huống từ cùng dữ liệu. Khi cập nhật, chạy trình tạo Lesson Path với `--require-visual` rồi chạy `python -I assets/build_anatomy.py` từ thư mục chương.
+
 ## Mục tiêu
 
 Nhìn một mạng gia đình hoặc văn phòng nhỏ và phân biệt chức năng của switch, router, access point, modem và firewall; nhận ra một thiết bị vật lý có thể gộp nhiều chức năng.

@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>Thiết bị mạng · Anatomy — Chương 14</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#142c36;background:#f4f6f5;font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{width:min(1320px,94%);margin:auto;padding-bottom:44px}
+nav,nav div,header,.bar,.choices,.transport,.foot{display:flex;align-items:center;gap:12px}
+nav,header,.bar,.foot{justify-content:space-between}
+nav{padding:18px 0;border-bottom:1px solid #cdd9d7;font-size:14px}
+nav b{font-size:17px;letter-spacing:-.5px}
+nav svg{background:#086658;border-radius:9px}
+a{color:#076655;font-weight:600;text-underline-offset:4px}
+header{padding:30px 0 24px}
+small,.tag,legend,.bar{font:600 12px/1.5 Consolas,monospace;letter-spacing:.09em;text-transform:uppercase}
+small{color:#13675b}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,3.1vw,46px);line-height:1.22;letter-spacing:-.045em;margin:6px 0 9px}
+header p,.foot,details{color:#49636b}
+.tag{border:1px solid #b4cdc7;padding:7px 14px;border-radius:30px;color:#146357}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(314px,29%);background:white;border-radius:22px;overflow:hidden;box-shadow:0 10px 35px #062c3a0c,0 0 0 1px #142f3815}
+.scene{background:radial-gradient(ellipse at 51% 46%,#184653,#0c2636 65%,#091e2c);color:#d3eeeb;position:relative;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+.bar{padding:20px 24px 0;color:#b4d1d8}
+#lamp{color:#85f4cf}
+#lamp.cut{color:#ffb283}
+#drawing{width:100%;display:block}
+svg text{font-family:"Segoe UI",sans-serif;fill:#e9faff;font-size:19px;font-weight:650}
+svg .sub{font:14px Consolas,monospace;fill:#b4d6e0}
+svg .lead{stroke:#91b3c0;stroke-width:1.4;fill:none}
+#trail{stroke:#67f6c3;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;fill:none;filter:drop-shadow(0 0 5px #40e9cd)}
+#pulse{filter:drop-shadow(0 0 6px #36ffd6)}
+#inspect{padding:14px 24px 18px;border-top:1px solid #ffffff20;background:#04111b45;min-height:106px}
+#inspect b{color:#8af9d3}
+#inspect p{font-size:15px;margin-top:4px}
+aside{padding:clamp(18px,2vw,32px);display:flex;flex-direction:column;gap:20px;justify-content:center}
+h2{font-size:21px;letter-spacing:-.03em}
+fieldset{margin:0;padding:0;border:0;min-width:0}
+legend{color:#556c72;margin:0 0 8px;padding:0}
+.choices{gap:7px}
+button{line-height:1.35;font-family:inherit;font-size:15px;font-weight:600;border:1px solid #c8d7d5;border-radius:10px;padding:11px 8px;color:inherit;background:white;cursor:pointer;min-height:44px}
+button:hover:not(:disabled){border-color:#13705d;background:#effaf6;color:#105344}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #e08123;outline-offset:3px}
+.choices button{flex:1}
+button[aria-pressed=true]{color:#065c4e;background:#e2f5ed;border-color:#0c8066;box-shadow:inset 0 0 0 1px #0c8066}
+#wan button:last-child[aria-pressed=true]{color:#924423;background:#fff1e5;border-color:#af5220;box-shadow:inset 0 0 0 1px #af5220}
+#start{background:#076957;color:white;border:0;width:100%;padding:14px}
+#start:hover:not(:disabled){background:#104d45;color:white}
+#feedback{font-size:14px;min-height:42px;color:#52686c;margin-top:8px}
+.transport{gap:6px;margin-top:10px}
+.transport button{font-size:14px;flex:1;padding-inline:4px}
+.foot{margin:20px 0;align-items:flex-start;font-size:14px}
+.foot a{flex:none}
+details{border-top:1px solid #ccd9d6;padding:14px 0;font-size:15px}
+summary{cursor:pointer;font-weight:600;color:#25444b}
+details p{max-width:85ch;margin:10px 0}
+#sources{display:flex;gap:12px;flex-wrap:wrap}
+@media(max-width:910px){.lab{grid-template-columns:1fr}aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}aside h2{display:none}.tag{display:none}.foot{flex-wrap:wrap}}
+@media(max-width:620px){main{width:94%}nav{font-size:13px}nav div{gap:7px}nav span{display:none}header{padding:15px 0}header p{font-size:14px}aside{gap:13px;padding:14px}.bar{padding:14px 14px 0;font-size:10px}#inspect{padding:10px 14px;min-height:92px}#inspect p{font-size:14px}aside fieldset:last-of-type,aside>div{grid-column:1/-1}legend{font-size:10px}button{font-size:13px;padding:7px 2px}.choices{gap:4px}#feedback{min-height:0}svg text{font-size:24px}svg .sub{display:none}#drawing{cursor:zoom-in}.scene.zoom{overflow-x:auto}.zoom #drawing{width:780px;cursor:zoom-out}.zoom .bar,.zoom #inspect{position:sticky;left:0}}
+@media(min-width:911px){
+  main{width:min(1220px,94%)}
+  #drawing{max-height:clamp(365px,55vh,490px)}
+  header{padding:18px 0}nav{padding:12px 0}
+  aside{gap:15px;padding-block:16px}
+  #inspect{min-height:102px}
+}
+@media(max-height:800px) and (min-width:911px){
+  header{padding:12px 0}h1{font-size:32px;margin:3px 0}nav{padding:8px 0}
+  aside{gap:10px}#drawing{max-height:48vh}
+}
+</style>
+<main>
+<nav><div><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M7 12 17 7 27 12 17 17Z M7 17 17 22 27 17M7 22 17 27 27 22" stroke="#b6ffe5" stroke-width="2" fill="none"/></svg><b>SDH</b><span> / &nbsp; Computer Networking</span></div><a href="network-devices.html">Bài học đầy đủ ↗</a></nav>
+<header><div><small>Chương 14 &nbsp; / &nbsp; Thiết bị mạng</small>
+<h1>Rút dây WAN, còn in được không?</h1>
+<p>Laptop dùng Wi-Fi. Máy in nối dây trong cùng mạng LAN. Website nằm ngoài mạng.</p></div><span class="tag">Anatomy · 01</span></header>
+<div class="lab">
+<section class="scene" aria-label="Mô hình mạng gia đình">
+<div class="bar">Một hộp · Ba chức năng <span id="lamp"></span></div>
+<svg id="drawing" viewBox="0 0 840 490" role="img" aria-labelledby="desc">
+<title id="desc">Hộp mạng mở nắp, bên trong là ba chức năng AP, switch và router. Laptop dùng Wi-Fi, máy in nối cổng LAN, đường WAN nối với nhà cung cấp Internet.</title>
+<defs>
+<pattern id="grid" width="44" height="22" patternUnits="userSpaceOnUse"><path d="M0 0 44 22 M0 22 44 0" stroke="#82c6d9" stroke-opacity=".08" fill="none"/></pattern>
+<filter id="shadow" x="-40%" y="-40%" width="180%" height="200%"><feGaussianBlur stdDeviation="11"/></filter>
+<linearGradient id="metal" x2=".2" y2="1"><stop stop-color="#f3fbff"/><stop offset="1" stop-color="#9eb6c8"/></linearGradient>
+<linearGradient id="screen" x2=".85" y2="1"><stop stop-color="#154459"/><stop offset="1" stop-color="#12776f"/></linearGradient>
+</defs>
+<rect width="840" height="490" fill="url(#grid)"/>
+<g id="objects"></g>
+<g id="leads">
+<path class="lead" d="M306 190V116L285 95H234 M404 253V397L430 423H485 M532 248V167L555 144H592"/>
+<text x="230" y="85">AP</text><text class="sub" x="249" y="115">Wi-Fi</text>
+<text x="490" y="430">Switch</text><text x="490" y="451" class="sub">LAN · MAC</text>
+<text x="596" y="151">Router</text><text x="596" y="171" class="sub">IP</text>
+<text x="42" y="68">Laptop</text><text x="66" y="455">Máy in</text><text x="681" y="51">Website</text>
+<text x="697" y="309">WAN</text><text x="697" y="328" class="sub">Modem / ISP</text>
+</g>
+<path id="trail"/><circle id="pulse" r="8" fill="white" stroke="#27e6b4" stroke-width="4"/>
+</svg>
+<div id="inspect" aria-live="polite"><b id="stage"></b><p id="note"></p></div>
+</section>
+<aside>
+<h2>Thử đường truyền</h2>
+<fieldset><legend>01 · Đích đến</legend><div class="choices" id="target"><button>Máy in</button><button>Website</button></div></fieldset>
+<fieldset><legend>02 · Dây WAN</legend><div class="choices" id="wan"><button>Nối</button><button>Ngắt</button></div></fieldset>
+<fieldset><legend>03 · Dự đoán kết quả</legend><div class="choices" id="guess"><button>Đến đích</button><button>Không đến</button></div></fieldset>
+<div><button id="start">▶ &nbsp; Phát mô phỏng</button>
+<div class="transport"><button id="back">← Lùi</button><button id="next">Tiếp →</button><button id="reset">Từ đầu</button></div>
+<p id="feedback" role="status"></p></div>
+</aside>
+</div>
+<div class="foot"><span>Hình minh họa chức năng, không mô tả vị trí linh kiện thật. Giả sử chỉ có một đường ra Internet.</span><a href="network-devices.html#level-1">Bản đối chứng · Câu 4 →</a></div>
+<details><summary>Giả định và nguồn của mô hình</summary><p id="assumptions"></p>
+<p>WAN là mạng diện rộng. Mô hình gộp modem và nhà cung cấp dịch vụ Internet (ISP) vào một chặng. Theo dõi chiều đi, bỏ qua đường về. Trên màn hình nhỏ, chạm vào hình để phóng to.</p>
+<div id="sources"></div></details>
+<details><summary>Thử áp dụng vào mạng khác</summary><p>Thay máy in bằng máy chủ ở chi nhánh khác, chỉ tới được qua WAN. Hãy giải thích điều gì thay đổi, thiết bị nào chọn đường và vì sao.</p></details>
+</main>
+<script>
+"use strict";
+const data = __FLOW_DATA__;
+const el = id => document.getElementById(id);
+const svg = el("drawing");
+function shape(tag, attrs, parent=el("objects")){
+  const node=document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for(const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+  parent.append(node);
+  return node;
+}
+// Orthographic projection. Board coordinates are shared by pads and traces.
+const iso=(x,y,z=0)=>[374+.91*(x-y),144+.45*(x+y)-z];
+function poly(points,fill,stroke="none"){
+  return shape("polygon",{points:points.join(" "),fill,stroke,"stroke-linejoin":"round"});
+}
+function path(points,stroke,width=2,dash=""){
+  return shape("polyline",{points:points.join(" "),fill:"none",stroke,"stroke-width":width,
+    "stroke-linejoin":"round","stroke-linecap":"round","stroke-dasharray":dash});
+}
+const dot=([cx,cy],r,fill)=>shape("circle",{cx,cy,r,fill});
+const silver=["url(#metal)","#93aab9","#607e95"];
+const ink=["#253e4d","#162838","#0b1c2b"];
+function box(x,y,z,w,d,h,colors=silver,project=iso){
+  const face=height=>[[x,y],[x+w,y],[x+w,y+d],[x,y+d]].map(([a,b])=>project(a,b,height));
+  const [a,b,c,e]=face(z),[,f,g,i]=face(z-h);
+  poly([e,c,g,i],colors[1]);poly([b,c,g,f],colors[2]);poly([a,b,c,e],colors[0],"#ffffff38");
+}
+const shadow=(cx,cy,rx,ry)=>shape("ellipse",{cx,cy,rx,ry,fill:"#020d1b",opacity:".65",filter:"url(#shadow)"});
+const project=(cx,cy)=>(x,y,z)=>[cx+x-y,cy+(x+y)*.48-z];
+const pc=[135,177],ap=iso(60,134,20),sw=iso(159,126,20),rt=iso(229,57,20);
+const lan=iso(158,212,-17),wan=iso(302,56,-12),printer=[159,373],server=[749,144];
+const cable=[wan,[653,257],[699,234],[749,211],server];
+const local=[lan,[289,383],[217,415],printer];
+shadow(411,312,222,103);
+function wire(points){
+  path(points,"#061525",13);path(points,"#809eac",8);path(points,"#adcedb",2);
+}
+wire(local);
+wire(cable);
+const plug=shape("g",{});
+for(let i=0;i<2;i++){
+  const [x,y]=i?[684,242]:[666,251];
+  shape("rect",{x:x-9,y:y-7,width:18,height:14,rx:3,fill:"#f6ba70",stroke:"#4e392d",transform:"rotate(-26 "+x+" "+y+")"},plug);
+}
+const cut=shape("g",{});
+shape("circle",{cx:675,cy:246,r:15,fill:"#762f23",stroke:"#ffad79","stroke-width":2},cut);
+shape("path",{d:"M669 240l12 12m0-12-12 12",stroke:"#ffdcc3","stroke-width":3},cut);
+for(const [x,y] of [[18,172],[44,12]]){
+  const [cx,cy]=iso(x,y);
+  path([[cx,cy],[cx,cy-113]],"#061827",17);
+  path([[cx-2,cy],[cx-2,cy-111]],"#637f90",10);
+  path([[cx-4,cy-7],[cx-4,cy-109]],"#9eb6c8",2);
+  dot([cx,cy-114],6,"#abc9d6");
+}
+box(0,0,0,300,210,45);
+box(7,7,1,286,196,5,ink);
+box(12,12,3,276,186,4,["#18675f","#225456","#25414a"]);
+for(const x of [21,279])for(const y of [21,189]){
+  const [cx,cy]=iso(x,y,5);
+  dot([cx,cy],6,"#112a37");dot([cx,cy],4.5,"#cfdbdf");
+  path([[cx-2,cy-1],[cx+2,cy+1]],"#465870",1.5);
+}
+for(let i=0;i<6;i++){
+  const k=i*4;
+  for(const points of [[[24,60+k],[92,60+k],[111+k,81+k],[111+k,115]],
+    [[144+k,33],[144+k,75],[192+k,75],[210+k,57]],
+    [[231,130+k],[263,130+k],[271,122+k],[271,76]],
+    [[74+k,147],[74+k,170],[131+k,170],[131+k,188]]]){
+    path(points.map(([x,y])=>iso(x,y,4)),"#7fbdae",1);
+    dot(iso(...points[0],4),1.8,"#c3e8cd");
+  }
+}
+for(let i=0;i<8;i++)box(33+i*12,29,9,7,18,5,ink);
+for(let i=0;i<5;i++)box(220+i*12,169,12,8,15,9,silver);
+for(const [x,y] of [[60,134],[159,126],[229,57]]){
+  for(let i=-20;i<=20;i+=5)for(const side of [-1,1]){
+    box(x+i,y+side*28,9,2,8,4,silver);
+    box(x+side*28,y+i,9,8,2,4,silver);
+  }
+  box(x-26,y-26,15,52,52,10,ink);
+  box(x-19,y-19,17,38,38,2,["#35576a","#172d40","#2b3a49"]);
+  dot(iso(x-20,y-20,16),1.7,"#fff");
+}
+for(let i=0;i<4;i++){
+  const x=107+i*38;
+  box(x,186,6,31,27,26,silver);
+  const face=(a,b)=>iso(x+a,214,b);
+  poly([face(3,2),face(28,2),face(28,-16),face(3,-16)],"#0c2031");
+  for(let j=0;j<6;j++)path([face(6+3*j,0),face(6+3*j,-5)],"#ecc583",1.5);
+  dot(face(5,-23),2,i===1?"#6bffd2":"#49687a");
+}
+for(let j=0;j<9;j++)path([iso(26+6*j,210,-11),iso(26+6*j,210,-28)],"#4e7285",2.6);
+for(let j=0;j<10;j++)path([iso(301,110+7*j,-11),iso(301,110+7*j,-28)],"#334d60",3);
+box(275,40,7,29,33,27,["#efb96e","#b77443","#905529"]);
+poly([[304,44,3],[304,69,3],[304,69,-16],[304,44,-16]].map(p=>iso(...p)),"#122833");
+const led=dot(iso(304,48,-26),3.5,"#80f5bd");
+wire([wan,cable[1]]);
+wire(local.slice(0,2));
+path([pc,ap],"#81cace",3,"3 10");
+for(const pair of [[ap,sw],[sw,rt],[sw,lan],[rt,wan]]){
+  path(pair,"#112939",7);path(pair,"#7daca9",2);
+}
+for(const p of [ap,sw,rt]){
+  dot(p,10,"#122c3e");dot(p,7,"#b0e1d5");dot(p,4,"#345b67");
+}
+// Laptop, local printer and a remote server.
+shadow(109,206,69,19);
+const laptop=project(89,148);
+box(0,0,0,90,48,6,silver,laptop);
+box(8,5,1,74,24,1,ink,laptop);
+for(let i=0;i<4;i++)for(let j=0;j<10;j++)
+ box(10+j*7,6+i*5,2,5,3,1,["#648091","#42586f","#444"],laptop);
+box(35,32,1,22,12,1,silver,laptop);
+poly([[89,148],[179,191],[172,124],[82,81]],"#b3cad5");
+poly([[93,145],[174,184],[168,127],[87,88]],"url(#screen)");
+for(let i=0;i<3;i++)shape("path",{d:"M"+(111+5*i)+" "+(119+7*i)+"q"+(16-5*i)+" -7 "+(32-10*i)+" "+(16-5*i),stroke:"#9bffdc","stroke-width":3,fill:"none"});
+dot([128,144],3,"#9bffdc");
+shadow(139,403,75,19);
+const print=project(125,337);
+box(0,0,1,88,66,30,silver,print);box(2,3,13,84,59,12,ink,print);
+box(5,7,17,78,48,5,silver,print);
+box(15,12,18,60,8,2,ink,print);
+poly([[123,336],[173,360],[176,308],[126,284]],"#f7f8ec");
+for(let i=0;i<4;i++)path([[133,298+i*6],[163,312+i*6]],"#9eb7ba",2);
+box(15,52,12,52,8,3,ink,print);
+dot([72,378],3,"#055441");
+shadow(738,167,59,15);
+const rack=project(731,124);
+for(let j=0;j<3;j++){
+  box(0,0,j*21,65,49,18,silver,rack);
+  path([rack(6,50,j*21-8),rack(41,50,j*21-8)],"#26465b",7);
+  dot(rack(55,50,j*21-8),3,"#047564");
+}
+const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+let web=0, unplugged=1, prediction=null, tries=0, unlocked=false;
+let route=[], step=0, frame=0, elapsed=0, previous=0;
+const trail=el("trail"), pulse=el("pulse"), start=el("start");
+const points=i=>route.slice(0,i+1).map(stop=>stop[0]);
+function buildRoute(){
+  const stops=[
+    [pc,"Laptop","Laptop gửi dữ liệu qua Wi-Fi. Mạng không dây vẫn hoạt động."],
+    [ap,"Access point","AP chuyển dữ liệu từ Wi-Fi vào mạng nội bộ."],
+    [sw,"Switch",web?"Đích ở ngoài LAN. Switch chuyển frame đến cổng của router theo địa chỉ MAC.":"Switch tra địa chỉ MAC và chuyển frame ra cổng LAN của máy in."]
+  ];
+  if(web){
+    stops.push([rt,"Router","Router kiểm tra đường chuyển tiếp cho địa chỉ IP đích."]);
+    if(unplugged) stops.push([wan,"Dừng tại router",""]);
+    else stops.push([wan,"Cổng WAN","Router chuyển packet ra cổng WAN."],
+      [[749,211],"Modem và ISP","Modem kết nối với nhà cung cấp dịch vụ Internet."],[server,"Website",""]);
+  }else stops.push([lan,"Cổng LAN","Frame đi qua dây mạng tới máy in."],[printer,"Máy in",""]);
+  return stops;
+}
+function mark(group,n){
+  [...el(group).children].forEach((b,i)=>b.setAttribute("aria-pressed",String(n===i)));
+}
+const labels = { "Access point":"AP", "Cổng WAN":"WAN", "Dừng tại router":"Router" };
+function stop(){
+  cancelAnimationFrame(frame);frame=0;previous=0;
+}
+function line(i){
+  const pairs=points(i);
+  if(!web&&i===route.length-1)pairs.splice(-1,0,...local.slice(1,-1));
+  if(web&&!unplugged&&i>=5)pairs.splice(5,0,...cable.slice(1,3));
+  return "M"+pairs.join(" L");
+}
+function position(x,y){
+  pulse.setAttribute("cx",x);pulse.setAttribute("cy",y);
+}
+function draw(){
+  const last=step===route.length-1;
+  mark("target",web);mark("wan",unplugged);mark("guess",prediction);
+  el("lamp").textContent=unplugged?"× WAN ngắt":"● WAN nối";
+  el("lamp").classList.toggle("cut",!!unplugged);
+  cut.style.display=unplugged?"":"none";plug.style.display=unplugged?"none":"";
+  led.setAttribute("fill",unplugged?"#ff865f":"#7dffc3");
+  trail.setAttribute("d",line(step));
+  trail.style.strokeDasharray="";
+  position(...route[step][0]);
+  const current=route[step][1];
+  for(const label of svg.querySelectorAll("#leads text")){
+    label.style.fill=label.textContent===(labels[current]||current)?"#85ffd6":"";
+  }
+  el("stage").textContent=unlocked?(step+1)+" / "+route.length+"  ·  "+route[step][1]:"Dự đoán trước khi phát";
+  el("note").textContent=!unlocked?"Từ laptop tới "+(web?"website":"máy in")+", dữ liệu có đến đích khi dây WAN "+(unplugged?"bị ngắt":"đang nối")+" không? Vì sao?":
+    last?data.cases[2*web+unplugged][1]:route[step][2];
+  el("back").disabled=!unlocked||step===0;
+  el("next").disabled=!unlocked||last;
+  for(const b of el("guess").children)b.disabled=unlocked;
+  start.disabled=prediction===null;
+  start.textContent=frame?"Ⅱ  Tạm dừng":last?"↻  Phát lại":!unlocked?"▶  Kiểm tra dự đoán":reduced.matches?"Đi từng bước →":"▶  Tiếp tục";
+}
+function restart(){
+  stop();unlocked=false;tries=0;prediction=null;step=0;elapsed=0;
+  route=buildRoute();draw();
+  el("feedback").textContent="Chọn dự đoán để bắt đầu. Chỉ thay một điều kiện mỗi lần.";
+}
+for(const group of ["target","wan","guess"]){
+  [...el(group).children].forEach((b,i)=>b.onclick=()=>{
+    if(group==="guess"){prediction=i;draw();return}
+    if(group==="target")web=i;else unplugged=i;
+    restart();
+  });
+}
+function jump(i){
+  stop();elapsed=0;step=i;draw();
+}
+el("back").onclick=()=>jump(step-1);
+el("next").onclick=()=>jump(step+1);
+el("reset").onclick=restart;
+const guide=shape("path",{fill:"none",stroke:"none"});
+function tick(now){
+  if(previous)elapsed+=Math.min(100,now-previous);
+  previous=now;
+  if(elapsed>=2000){
+    step++;elapsed=0;
+    if(step===route.length-1){stop();draw();return}
+    draw();
+  }
+  if(elapsed>1250){
+    guide.setAttribute("d",line(step));
+    const from=guide.getTotalLength();
+    trail.setAttribute("d",line(step+1));
+    const to=trail.getTotalLength();
+    const distance=from+(to-from)*(elapsed-1250)/750;
+    trail.style.strokeDasharray=distance+" "+to;
+    const pt=trail.getPointAtLength(distance);
+    position(pt.x,pt.y);
+  }
+  frame=requestAnimationFrame(tick);
+}
+function pause(){
+  if(!frame)return;
+  stop();start.textContent="▶  Tiếp tục";
+}
+start.onclick=()=>{
+  if(frame){pause();return}
+  if(!unlocked){
+    const correct=prediction===Number(web&&unplugged);
+    if(!correct && ++tries<2){
+      prediction=null;draw();
+      el("feedback").textContent="Thử lại. Đích có nằm cùng mạng với laptop không?";
+      return;
+    }
+    unlocked=true;
+    el("feedback").textContent=correct?"Dự đoán đúng. Hãy giải thích quyết định tại "+(web?"router.":"switch."):"Theo dõi đường đi để tìm chỗ dự đoán khác kết quả.";
+    draw();
+    if(reduced.matches)return;
+  }else if(step===route.length-1)jump(0);
+  if(reduced.matches){jump(step+1);return}
+  frame=requestAnimationFrame(tick);start.textContent="Ⅱ  Tạm dừng";
+};
+reduced.onchange=()=>jump(step);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
+const narrow=matchMedia("(max-width:620px)");
+function zoom(){
+  if(!narrow.matches)return;
+  const active=svg.parentElement.classList.toggle("zoom");
+  svg.setAttribute("aria-pressed",String(active));
+}
+function sizeDrawing(){
+  svg.parentElement.classList.remove("zoom");
+  svg.setAttribute("role",narrow.matches?"button":"img");
+  if(narrow.matches){
+    svg.setAttribute("tabindex","0");svg.setAttribute("aria-pressed","false");
+  }else{
+    svg.removeAttribute("tabindex");svg.removeAttribute("aria-pressed");
+  }
+}
+sizeDrawing();narrow.onchange=sizeDrawing;
+svg.onclick=zoom;
+svg.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();zoom()}};
+el("assumptions").textContent=data.caption;
+data.sources.forEach((src,i)=>{
+  const link=document.createElement("a");
+  if(new URL(src).origin!=="https://www.cisco.com")return;
+  link.href=src;link.textContent=["Switch","Router","Access point","WAN"][i];
+  el("sources").append(link);
+});
+restart();
+</script>
+</html>

@@ -4,7 +4,7 @@
   "lead": "Bạn sẽ phân biệt vai trò của switch, router, access point, modem và firewall bằng cách lần theo một frame trong LAN và một packet đi ra Internet.",
   "subject": "network devices for a complete beginner",
   "slug": "network-devices",
-  "source": {"label": "Cisco networking device guides", "revision": "Cisco networking guides; accessed 2026-12-20", "date": "2026-12-20", "url": "https://www.cisco.com/site/us/en/learn/topics/networking/what-is-computer-networking.html"},
+  "source": {"label": "Cisco networking device guides", "revision": "Cisco networking guides + WAN · 2026-12-23", "date": "2026-12-23", "url": "https://www.cisco.com/site/us/en/learn/topics/networking/what-is-computer-networking.html"},
   "station1": {
     "learn_first": [
       "Switch kết nối thiết bị trong cùng LAN và chuyển frame dựa trên MAC address.",
@@ -60,13 +60,24 @@
       "lens": "flow",
       "keyline": "Frame nội bộ đi qua AP hoặc switch; packet tới mạng khác được router tra routing table rồi chuyển tiếp.",
       "analogy": "Thư trong cùng khu đi qua người phát thư, còn thư sang khu khác qua cổng điều phối tuyến.",
-      "scenario": "Điện thoại muốn in tới printer cùng LAN rồi mở một website bên ngoài.",
-      "question": "Mô tả hai đường đi khác nhau của request tới printer và request tới website.",
-      "fallback": "Đường nào dừng ở switch, và đường nào cần router, modem hoặc ISP?",
+      "scenario": "Laptop kết nối Wi-Fi. Máy in có dây cùng mạng nội bộ (LAN). Website nằm ngoài mạng. Một hộp tích hợp AP, switch và router. Cổng WAN nối ra mạng diện rộng qua modem.",
+      "question": "Nếu rút riêng dây WAN, yêu cầu nào còn đến đích? Giải thích đường đi và quyết định chuyển tiếp trong từng trường hợp.",
+      "fallback": "Đích nào đòi hỏi dữ liệu phải rời mạng nội bộ? Hãy lần theo từng chức năng trong hộp.",
+      "visual": {
+        "kind": "simulate",
+        "caption": "Dự đoán trước khi đổi đích hoặc trạng thái WAN. Giả sử Wi-Fi và LAN vẫn hoạt động, đã biết địa chỉ, không có luật chặn, không có đường dự phòng. Các thiết bị và dịch vụ khác đều hoạt động.",
+        "items": [
+          ["Máy in · WAN nối", "Đến máy in. AP nối Wi-Fi với LAN. Switch chuyển frame theo địa chỉ MAC tới cổng máy in."],
+          ["Máy in · WAN ngắt", "Vẫn đến máy in. Hai thiết bị cùng LAN nên đường đi qua AP và switch không cần đường WAN."],
+          ["Website · WAN nối", "Đến website. Switch chuyển frame tới router. Router dùng IP đích để chọn đường ra WAN qua modem và nhà cung cấp Internet."],
+          ["Website · WAN ngắt", "Không đến website. Router không có đường ra ngoài khả dụng. Wi-Fi vẫn kết nối nhưng dữ liệu không thể đi qua đường WAN đã ngắt."]
+        ]
+      },
       "points": [
         {"t": "Switch chuyển traffic giữa các thiết bị trong LAN tới port phù hợp.", "src": "https://www.cisco.com/site/us/en/learn/topics/networking/what-is-network-switching.html"},
         {"t": "Router nhìn destination IP, tra routing table và forward packet qua outgoing interface.", "src": "https://www.cisco.com/site/us/en/learn/topics/small-business/how-does-a-router-work.html"},
-        {"t": "AP nhận tín hiệu từ wireless device rồi truyền vào wired network.", "src": "https://www.cisco.com/site/us/en/learn/topics/small-business/what-is-an-access-point.html"}
+        {"t": "AP nhận tín hiệu từ wireless device rồi truyền vào wired network.", "src": "https://www.cisco.com/site/us/en/learn/topics/small-business/what-is-an-access-point.html"},
+        {"t": "WAN nối các mạng trên phạm vi rộng. Theo giả định của bài, ngắt đường WAN duy nhất làm mất đường tới website nhưng không cắt đường nội bộ tới máy in.", "src": "https://www.cisco.com/site/us/en/learn/topics/networking/what-is-a-wan-wide-area-network.html"}
       ]
     },
     {
