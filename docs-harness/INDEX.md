@@ -101,6 +101,13 @@ for learner-controlled review and [Visual Explainer](../.agents/skills/visual-ex
 for illustrated lessons. Routine BALE English practice stays one exercise per
 turn according to `BALE.json`.
 
+Use [Anatomy](../.agents/skills/anatomy/SKILL.md) for a requested interactive
+isometric figure. Keep the lesson builder and mentor reveal timing for saved
+courses. For explicit [matt-teach](../.agents/skills/matt-teach/SKILL.md)
+requests, ask for a private workspace outside repositories and shared Vaults
+before writing personal records. Keep shared `Lessons/` and BALE handoffs
+free of personal learning history.
+
 ## Shared Harness routes
 
 ## TAG: [CONSTRAINTS]
